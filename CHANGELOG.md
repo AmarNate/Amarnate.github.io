@@ -1,0 +1,63 @@
+# The Scribe · changelog
+
+Carried from memory on 5 Dec 2026 (the builds before this file existed). Newest first. Track code versions in brackets.
+
+## α1.4 mark · 23 Nov 2026
+Renamed only, to stay in sync with Ay-Vee α1.4. The Scribe's redesign is next, right after Ay-Vee α1.4.
+
+## α1.3.1 · 4 Oct 2026 [SCR11]
+Built from α1.3; his rulings: "problems no, restructure and iterate on lamp"; yes on Q1–Q4; ships with the sideways card strip; "Leave Scribes green slider"; lamp = C. The full change note is CHANGE_NOTE.md.
+- **Code restructured first, alone:** one statement to a line, the 20 long functions cut into 44 named steps, a line above every one of the 314 functions, the script opens with its 29 sections. Proven 196 of 196 captures identical to α1.3 before any look went on.
+- **The look:** glass panes (header, layers, work panel, keyboard, dock) with a lit rim that bends the field in Chrome on a computer; console type for labels and read numbers; a layer's tick is a lamp; drawn icons; his mark (runic th in its chip seat, "α1.3.1 · alpha") in the PC header and at the top of the Menu; phone cracks moved clear of anything read or pressed; the lamp C; sliders, bays, switches and sheets unchanged.
+- **Beyond the ask:** a one-notch frame guard (two counts under 50 fps PC / 28 phone and the glass goes flat for the visit, with one line of copy); dark scroll bars (his Chrome drew them white).
+- **Not touched:** every sound, colour, slider, stamp, touch and help note; what it plays, records and writes; every pane's place and size; saved sketches open as before.
+- **Checks:** function check 54 of 54; behaviour 196 of 196; code check passes (statements per line 10 → 1, longest line 232 → 140, longest function 106 → 80); HUD check — phone cracks over ink 3 → 0.
+- **Frames on his GTX 1080** (probe, his Chrome, 1920 × 815, four layers playing): at rest 144 fps; playing with glass 143 (worst frame 28 ms); glass flat 140. The glass costs his card nothing. Not measured: an iPhone.
+
+## α1.3 · 29 Sept 2026 [SCR11]
+The complete run ("Gogog"), alongside Ay-Vee α1.3. Clean grand added first in Keys (the MusyngKite grand, its own shelf key; falls back to the stand-in if that server folder refuses it). A sound no layer and not the keyboard uses lets go of its decoded audio (the reload's real fix; never while the picker is auditioning). The PC layout got the bays, deeper: bigger chamfers, a second machined rim, a larger band.
+
+## α1.2.1 · 28 Sept 2026 [SCR11]
+While catching a melody the page kept reloading mid-play and came back on Layers with the keyboard on Ooh choir (the sketch was always autosaved, only the place was lost). Now the place is kept across a reload: view, keyboard sound and octave, picked layer and notes, open folds.
+
+## α1.2 · 28 Sept 2026 [SCR11, reads SCR1–10]
+The sub-menu design pass, phone only: every fold and sheet is a chamfered pinned bay with a th/dz band (from his Matherin script), a console well with a prompt line, faders, cut angular titles, glass over the sliders; touches are switches with LEDs. Presets stack as stamps in order (later wins, each value shows which stamp set it, × takes one off, "As it is" clears). Nine new touches: roll (the rolled R: "trrRRRrr-trRRr-trRR", every r a hard R, chopped, bursts shrinking), wub, wah, stairs, slide from, hiccup, choke, one echo, and "wooow" as the fourth vibrato word ("why not everything?"). Ay-Vee renamed α1.2 to match.
+
+## α1.1 · 26 Sept 2026
+Locked with Ay-Vee at α1.1. Only change: the lamp became his pick B, the light itself with no fanned copies or feather.
+
+## α1.0 (was 0.26) · 25 Sept 2026 [SCR10]
+Left 0.x for Alpha 1.0: title, on-screen mark "α1.0 · alpha", exports, a version line at the top of the file. 0.26 content: the instrument "Hum" renamed "Ooh choir" (id stays ooh; the mic "hum" button keeps its name); a PC layout with its own, deeper design; WAV mix + stems export; MIDI import; a "Tell Nate" report button (no email address set yet); a first-visit tour.
+
+## 0.24 · 23 Sept 2026 [SCR10]
+Projects (groups of layers, each with its own song and tempo); ▶ plays the ticked/picked layers by default, plus "play the whole project"; Song as its own full page; nudging moves exactly one sixteenth; repeats take his own number, and blocks chain one after another; a clearer anchor / "delayed beat" explanation; the landscape keyboard's clipped white keys fixed; instruments past their real range no longer play silence.
+
+## 0.23.1 · 23 Sept 2026 [SCR9]
+After a headless review: the stuck note after stop fixed (held notes rang out their whole recording); an empty anchor layer no longer throws off other loops during a retake; another take / keep adding switch the keyboard to the layer's sound (drum layers only take pads); undo/½/play refused while a take or hum is live; take order kept by birth; the ½ tile class clash; an empty retake is dropped.
+
+## 0.23 · 23 Sept 2026 [SCR9, reads SCR1–8]
+Sounds kept in IndexedDB (they re-downloaded after every push); every layer loads its own sound on open and before play (layer cards played the stand-in); raw bytes kept and decoded on demand (the landing-layout bug after "download all"). Save now in the menu, a six-deep backup ring + Recover, autosave always on (also on page hide/close and every five minutes) with an IndexedDB mirror; Select all / Copy on the code sheet and one-tap Paste. A layer owns its sound; Try it as (live swaps under the picker, "back to X", Keep); Hum it first (mic → new layer with YIN-detected notes on the nearest key, the hum kept as a memo, "hear my hum"; "play the others while I hum" off by default); Fit to key (his tap, never automatic; ties down); Keep your takes; Keep adding (overdub into a looping layer); Keys that fit (dots on in-key keys, green root); Slow it down (½ tile: play and record at half speed); the lamp on held keys and the playhead.
+
+## 0.22 · 18 Sept 2026
+Rail reads pick many · pick all · pick none · ↩; trim handles no longer swallow the note under them; sideways scope 64 px (60 on the shortest phones); the last time label kept inside the picture.
+
+## 0.21.1 · 17 Sept 2026
+Bite/Fade range widened (slow swell in, a smack past 60%, squared fade); picked notes or the whole layer move ▼/▲ a step or an octave (drums excluded).
+
+## 0.21 · 17 Sept 2026
+The Shape rebuilt as audio: Auto-tune steps semitone by semitone from the previous note; Digital = ring modulator + crush; Darken works on every sound; Harmonies / Breath / Grit / Swirl / Double / Pulse in five folds ("The machine" holds Digital, Harmonies, Pulse); presets Mythic / Hide and seek / Robot / Auto-tuned (12 total); five voices (Lead voice, Synth choir, Choir pad, Halo, Whistle; 34 sounds).
+
+## 0.20 · 17 Sept 2026
+After 0.14–0.19 were built with Grok: his names put back (Room, the six presets, tempo from this layer / tighten to the beat), touches back in Shape, every tile with shape (domed face, lit edges, a lip) plus an electricity spark on anything selected (his idea); effects-not-applying causes fixed; folds keep their scroll. Grok's additions kept and named plainly (per-layer volume, empty layers, drag/pick notes, even the holds, per-note shape, undo, drift/digital/tune-lock); "hand the ending to" flagged as never agreed.
+
+## 0.13 · 17 Sept 2026 [SCR8]
+Touches moved into Shape ("Just one note"); the Song ruler labelled as bars, zoom, blocks drag and snap to beats, 8 empty bars to the right; "tempo from this layer" and "tighten to the beat"; cracks calmed. Delivered pre-named index.html for Pages. His first beat in it the same day.
+
+## 0.12 / 0.12.1 [SCR8]
+Per-note touches (vibrato with Speed + Width and the word presets vibrate / viBRate / viBRRRate, swell, fade, bend up/down, trill), real audio, into MusicXML and ABC; the Song tab with lanes, blocks and repeats; Duplicate layer.
+
+## 0.11
+A repeating layer cycles on whole bars at the tempo; "repeats on whole bars"; bar counts; phone landscape grid; "Hear it" plays a selected layer as shaped.
+
+## 0.10 and before
+0.10 base: one tempo (default 128, 40–240, tap-tempo) for count-in, click, MIDI and sheet; the Menu in three sections; Write it down (MusicXML, MIDI, ABC, note list); Settings; a real meter on the master bus. 0.9: Claude picked up from 0.8, which was built on someone else's app-builder tool (Hz meter, scope, trim, play-one-layer).
