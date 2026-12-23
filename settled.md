@@ -33,7 +33,7 @@ Every ruling he gave, in his words where they were kept. Every pass re-runs this
 - Hum it first = an audio memo AND notes. Fit to key is manual, never automatic.
 - "Ooh choir" is the instrument (id ooh); the mic button keeps "hum".
 - The IP elements in the apps are an homage for now, not the universe: bands stay in the Scribe's own light, labels stay English with Matherin marks beside them (28 Sept).
-- Presets stack as stamps in order (later wins; × takes one off; "As it is" clears).
+- Presets stack as stamps in order ("later wins" retired 23 Dec 2026: they add up; × takes one off; "As it is" clears).
 - "Leave Scribes green slider" (4 Oct). Lamp = C: no object on a held key, the key lit from behind its face; the playhead's line is the light.
 - Version shared with Ay-Vee: a release with updates is reshaped and renamed; one without updates is still renamed to match (26 Sept).
 - Real vocals wanted (gentle and feminine first, raspy feminine and male too), plus auto-tune and the Imogen Heap harmonizer sound; "digital" = sci-fi voice / sound overlays. General MIDI has no solo woman or man, so feminine = higher octave + Breath, raspy = Grit.
