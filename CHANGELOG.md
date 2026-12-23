@@ -2,6 +2,45 @@
 
 Carried from memory on 5 Dec 2026 (the builds before this file existed). Newest first. Track code versions in brackets.
 
+## α1.3.1b · 23 Dec 2026 [SCR11]
+Asked: "we can't allow it like dis", after the health check of α1.3.1a. Everything marked "First" there, and no sketch may sound different.
+
+**What the test before touching showed:** every control works (129 of 129 on the phone, 133 of 133 on the PC). Of 41 ways to lose work, 5 were stopped. Of 13 lines on fingers and sound, 2 passed.
+
+**Saving**
+- Both places a sketch is kept (the browser's quick save and the device shelf) carry the same stamp, and the newer one opens. Nothing is written before both were looked at. A shelf that answers late never loses its sketch, and never swaps one in during a take.
+- A tab writes only what it changed. Two tabs follow each other; a tab that is being played, typed in or touched waits. What a tab never saw goes to Recover before anything is written over it. A tab that slept looks again when he comes back to it.
+- "Saved" is said after the device said so. When it kept nothing, the app says NOT saved, the menu button turns red, and the way out (Copy track code) is named.
+- New sketch, Open, Paste (both buttons), Delete project and Recover put the open sketch in Recover first, and wait until it is there. No room for that: it asks. Recover keeps twelve instead of six.
+- Saving under a taken name asks, and so does deleting a saved sketch. New sketch no longer keeps the old name and notepad.
+- A save or a list of saved sketches that can't be read is set aside untouched, and the app says so.
+- A deleted layer's hum stays on the shelf, so undo brings all of it back. Hums nothing knows any more go after ninety days.
+- The limits on a sketch opened again went from 32 layers, 24 projects, 17 takes, 4,000 notes and 8,000 letters to 500, 500, 500, 100,000 and 500,000. A MIDI file brings in 10,000 notes a track (4,000 before) and says when it cut something.
+
+**Undo**
+- It remembers every change by itself. One press, drag, slider pull, take or tapped tempo is one step. There is a way forward on the phone now: ↪ beside ↩, and "redo" on the Song page.
+
+**Under the fingers**
+- A finger that lifts ends its own note and nobody else's.
+- The phone's keyboard shows whole keys with their names; while recording they stand at full height.
+- Red pressed again in the four ticks calls the take off. Play pressed again while the sounds load calls it off. "Start humming" twice opens one microphone. A drag the phone interrupts is let go of.
+- Stop ends the echoes too. A sound that failed to download gets another go when the network is back, when he comes back to the app, or when it is picked again.
+
+**Before strangers get it:** a track code can no longer carry code that runs. Everything that comes from outside is cleaned on the way in.
+
+**Beyond the ask:** the redo buttons; "pick many" no longer folds onto two lines when a layer has a long name (it did before); the linters live in the repo (`tools/lint/`).
+
+**Not touched:** every sound, slider, stamp and touch. The same sketch written to a file by both builds differs by -108.7 dB, the old build against itself by -109.8; the song -115.6 against -113.9; the track code is the same letter for letter.
+
+**Checks:** phone 131 of 131, PC 135 of 135, work kept 59 of 60, fingers and sound 10 of 13, the mail sheet all lines, linter clean, longest function 80 lines. A cold reviewer found 11 faults in the first pass of this build; all fixed, and what a test here can show has its own line. Reading the change line by line found one more.
+- **Not a pass, on purpose:** a hum is only kept once stop is pressed (it belongs to the singing recorder). Swell and fade do nothing on drums, and drums don't get choke (the effects step, because it changes how sketches sound).
+- **Not a pass, new to the list:** a finger that slides from one key to the next doesn't play the next one. It never did.
+- **Not changed:** the last of the four views is cut by 5 pixels on the phone, and some prompt lines in Shape are cut (the new look).
+
+**Needs his hands, on the iPhone:** two fingers; a key held while the view is changed; a real hum; the headphones' delay; the silent switch; Mail and Share; whether everything is there after the phone dropped the page.
+
+Web guidance looked up for saving on close, tabs in step, full storage and several fingers: nothing that fits.
+
 ## α1.3.1a · 23 Dec 2026 [SCR11]
 - **Tell Nate can send a mail.** The report goes to innate.app.builds@gmail.com, the address made for his apps, and the sheet says so. The maker's name, InNate Corporus, stands under it.
 - **A sketch is never cut.** The button that was waiting for an address would have cut every report at 1,800 characters, in the middle of the track code. Now a report that fits goes whole; a longer one is copied whole, and the mail says to paste it. Where copying is blocked it is saved as a file, and the mail says to attach it.

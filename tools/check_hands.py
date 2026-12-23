@@ -29,7 +29,7 @@ def _(b, u):
     pg = open_app(b, "phone", u); ready(pg); ev(pg, "() => { $('bRec').click() }"); pg.wait_for_timeout(700); ev(pg, "() => { window.__n = 0; const s = startRec; window.__starts = []; const o = clickStart; $('bRec').click() }"); 
     st = []; t0 = time.time(); last = None
     while time.time() - t0 < 4.5: r = ev(pg, "[layers.length, recording, Math.round(recT0)]"); (st.append(r) if r != last else None); last = r; pg.wait_for_timeout(40)
-    ev(pg, "() => { if (recording) stopRec() }"); return st[-1][0] <= 5 and len({x[2] for x in st if x[1]}) <= 1, f"layers / recording / the take's zero, as it went: {st}"
+    ev(pg, "() => { if (recording) stopRec() }"); return (st[-1][0] == 4 or st[-1][0] == 5) and len({x[2] for x in st if x[1]}) <= 1, f"layers / recording / the take's zero, as it went: {st}"
 @line("Stop means silence: one echo, held long, stopped")
 def _(b, u):
     pg = open_app(b, "phone", u); ready(pg); ev(pg, "() => { layers = [layers[0]]; layers[0].ev = [{midi:60,pad:null,start:0,dur:700,fx:{e:1}}]; playLayer('La') }"); pg.wait_for_timeout(300); ev(pg, "stop()"); pg.wait_for_timeout(1400); a = peak(pg, 700); ev(pg, "() => { layers[0].ev[0].fx = undefined; playLayer('La') }"); pg.wait_for_timeout(300); ev(pg, "stop()"); pg.wait_for_timeout(1400); c = peak(pg, 700); return a < max(.004, c * 2), f"1.4 s after stop: {a} with one echo, {c} without"

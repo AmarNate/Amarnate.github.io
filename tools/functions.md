@@ -44,8 +44,10 @@ Run: `python3 tools/get_sounds.py` once, then `check_functions.py phone`, `check
 | A tap on a note picks it; a drag slides it | both |  |
 | The green marks trim the start and the end | both |  |
 | A tap on the time under the picture: play starts there | both |  |
+| The buttons beside the note picture stay on one line, with the longest name and notes picked | both |  |
 | pick many, pick all, pick none | both |  |
 | ↩ by the picture undoes | both |  |
+| ↪ goes forward again after an undo, from the picture and from the Song page | both |  |
 | Folds open and close | both |  |
 | ‹ › step through the notes | both |  |
 | earlier, later: exactly one sixteenth | both |  |
@@ -154,6 +156,20 @@ Run: `python3 tools/get_sounds.py` once, then `check_functions.py phone`, `check
 - Killed in the middle of a hum: what was hummed so far
 - Two tabs: the older one does not write over the newer one
 - Two tabs: only looking away from the old tab does not write over the newer one
+- Two tabs: the one he isn't in takes the newer sketch over by itself, and stays on its own layer
+- Two tabs: taking the other one's sketch over is not answered back, undo stays, Recover does not fill up
+- Two tabs: news waits while a finger is on a note or he is typing
+- Two tabs: one that slept through the news looks again when he comes back to it
+- A shelf that answers after six seconds: its newer sketch is not lost
+- A shelf that answers late, in the middle of a take: the take goes on, the shelf's sketch is in Recover
+- A shelf that never answers, and no quick save: it is said, and Save now does not go quiet
+- No room for the backup: New sketch asks before it goes on
+- Delete a project pressed twice while the backup is on its way: one goes, not two
+- Words in another project count as work: New sketch keeps a backup of them
+- Recover opens the one he pressed, also when the list grew meanwhile
+- Paste from clipboard keeps a backup too
+- A tapped tempo is one step, and never pulls an older change along
+- Two tabs: a take in one while the other changes something: both are there after
 - Two tabs: both keep their backups
 - The quick save cannot be read: the good copy on the shelf opens, nothing is written over
 - The saved sketches cannot be read: a new save does not wipe them
@@ -180,6 +196,11 @@ Run: `python3 tools/get_sounds.py` once, then `check_functions.py phone`, `check
 - Undo takes back exactly: another sound for the layer
 - Undo takes back exactly: the tempo
 - Undo takes back exactly: even out the holds, the second time
+- Undo after a take: the take is one step, and forward brings all of it back
+- Undo with nothing changed: opening, looking around and picking make no steps
+- Typing in the notepad: undo takes a stretch, not a letter
+- A slider pushed under a finger is one step, however far it went
+- Storage has room again: it saves again and the warning goes
 - On the phone there is a way forward again after an undo
 - A track code that carries code runs nothing
 - Wrong, empty, cut-off and noise MIDI files: said in plain words, the sketch untouched

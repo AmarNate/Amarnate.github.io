@@ -51,3 +51,10 @@ Every ruling he gave, in his words where they were kept. Every pass re-runs this
 | 1 | 23 Dec 2026 | Reports go to the address made for his apps, innate.app.builds@gmail.com. | `tools/check_tell.py`: the mail has his address and the version |
 | 2 | 23 Dec 2026 | The maker's name is InNate Corporus, small, next to the feedback spot. | `MADE_BY` in `index.html`, one place; the still of the sheet |
 | 3 | 23 Dec 2026 | Options stack; none overwrites another. Replaces "a later stamp wins" (α1.2). Not built yet, see NEXT.md. | `tools/probe_mix.py` finds no pair wiped out |
+
+## α1.3.1b · 23 Dec 2026
+
+| # | Date | Ruling | What proves it |
+| --- | --- | --- | --- |
+| 4 | 23 Dec 2026 | "we can't allow it like dis": work that can be lost, undo that skips and a finger that cuts other notes don't stay in the live app. | `tools/check_kept_work.py`, `tools/check_hands.py` |
+| 5 | 23 Dec 2026 | A build that fixes saving and fingers doesn't change how a sketch sounds. What does change the sound waits for the effects step, where he hears old next to new. | `tools/check_same_sound.py` with the folder of the version before |

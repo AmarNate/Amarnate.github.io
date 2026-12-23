@@ -48,9 +48,8 @@ def _(pg, sz):
     tap(pg, "#projBtn"); tap(pg, "[data-pj=copy]"); ev(pg, "() => { layers[0].ev[0].midi = 99; }"); r = ev(pg, "[projects.length, layers.length, projects[0].data.layers[0].ev[0].midi]"); return r == [2, 4, 60], r
 @line("Delete a project asks first; the last one stays", "data-pj=del")
 def _(pg, sz):
-    tap(pg, "#projBtn"); tap(pg, "[data-pj=del]"); t = toast(pg); tap(pg, "[data-pj=new]"); tap(pg, "#projBtn"); dlg(pg, False); tap(pg, "[data-pj=del]"); a = ev(pg, "projects.length"); dlg(pg, ""); 
-    pg.once("dialog", lambda d: d.accept()); 
-    return a == 2 and "last project stays" in t, f"{a} {t}"
+    tap(pg, "#projBtn"); tap(pg, "[data-pj=del]"); t = toast(pg); tap(pg, "[data-pj=new]"); tap(pg, "#projBtn"); dlg(pg, False); tap(pg, "[data-pj=del]"); a = ev(pg, "projects.length")
+    dlg(pg, ""); tap(pg, "[data-pj=del]"); c = ev(pg, "[projects.length, layers.length]"); return a == 2 and c == [1, 4] and "last project stays" in t, f"{a} {c} {t}"
 @line("Move the picked layer to a new project from the Projects sheet", "data-movep2")
 def _(pg, sz): tap(pg, "#projBtn"); tap(pg, "[data-movep2=new]"); r = ev(pg, "[layers.length, projects.length, projects[1].data.layers.length]"); return r == [3, 2, 1], r
 @line("▶ all plays every layer, ticked or not, and stops", "#playAll")
@@ -143,6 +142,9 @@ def _(pg, sz):
     pg.mouse.move(r["x"] + r["width"] - 5, y); pg.mouse.down(); pg.mouse.move(r["x"] + r["width"] * .7, y, steps=4); pg.mouse.up(); b = L(pg)["trimOut"]; raw = ev(pg, "rawLen(layers[0])"); return abs(a / raw - .25) < .03 and b and abs(b / raw - .7) < .03, f"{a} {b} of {raw}"
 @line("A tap on the time under the picture: play starts there", "#scopeX")
 def _(pg, sz): r = pg.locator("#scopeX").bounding_box(); pg.mouse.click(r["x"] + r["width"] * .5, r["y"] + r["height"] / 2); a = ev(pg, "mainFrom"); pg.mouse.click(r["x"] + 2, r["y"] + r["height"] / 2); return a > 1000 and ev(pg, "mainFrom") == 0, a
+@line("The buttons beside the note picture stay on one line, with the longest name and notes picked", "")
+def _(pg, sz):
+    ev(pg, "() => { layers[0].inst = 'cgrand'; pickMore = true; selNs = [0, 1, 2]; paint() }"); r = ev(pg, "[...document.querySelectorAll('.rail-bar > *')].map(e => e.offsetHeight)"); return len(set(r)) == 1, r
 @line("pick many, pick all, pick none", "data-act=pickmore data-act=pickall data-act=clearpick")
 def _(pg, sz):
     tap(pg, A("pickall")); a = ev(pg, "selNs.length"); tap(pg, A("clearpick")); b = ev(pg, "selNs.length"); tap(pg, A("pickmore")); 
@@ -150,6 +152,9 @@ def _(pg, sz):
     return (a, b, sorted(ev(pg, "selNs"))) == (6, 0, [0, 3]), f"{a} {b} {ev(pg,'selNs')}"
 @line("↩ by the picture undoes", "data-act=undo")
 def _(pg, sz): tap(pg, A("mute")); tap(pg, A("undo")); return not L(pg)["mute"], ""
+@line("↪ goes forward again after an undo, from the picture and from the Song page", "data-act=redo")
+def _(pg, sz):
+    tap(pg, A("mute")); tap(pg, A("undo")); a = L(pg)["mute"]; tap(pg, A("redo")); b = L(pg)["mute"]; ev(pg, "setView('song')"); tap(pg, A("undo")); c = L(pg)["mute"]; tap(pg, A("redo")); return [a, b, c, L(pg)["mute"]] == [False, True, False, True], [a, b, c]
 @line("Folds open and close", "data-fold")
 def _(pg, sz): a = pg.locator("#panel .fold.open").count(); tap(pg, "#panel [data-fold=fit]"); return pg.locator("#panel .fold.open").count() == a - 1, a
 @line("‹ › step through the notes", "data-nn=-1 data-nn=1")
@@ -299,7 +304,7 @@ def _(pg, sz): setg(pg); tap(pg, "[data-m=menu]"); a = ev(pg, "!!document.queryS
 # ---------------------------------------------------------------- menu
 @line("Save this sketch, open it, delete it", "data-m=save data-m=load data-open data-drop")
 def _(pg, sz):
-    tap(pg, "#bMenu"); dlg(pg, "Prva 'noć'"); tap(pg, "[data-m=save]"); a = ev(pg, "Object.keys(slots())"); ev(pg, "() => { layers = []; renderStrip(); }"); ev(pg, "openMenu()"); tap(pg, "[data-m=load]"); tap(pg, "[data-open]"); b = ev(pg, "layers.length"); ev(pg, "openMenu()"); tap(pg, "[data-m=load]"); tap(pg, "[data-drop]"); return a == ["Prva 'noć'"] and b == 4 and ev(pg, "Object.keys(slots()).length") == 0, f"{a} {b}"
+    tap(pg, "#bMenu"); dlg(pg, "Prva 'noć'"); tap(pg, "[data-m=save]"); a = ev(pg, "Object.keys(slots())"); ev(pg, "() => { layers = []; renderStrip(); }"); ev(pg, "openMenu()"); tap(pg, "[data-m=load]"); tap(pg, "[data-open]"); b = ev(pg, "layers.length"); ev(pg, "openMenu()"); tap(pg, "[data-m=load]"); dlg(pg, ""); tap(pg, "[data-drop]"); return a == ["Prva 'noć'"] and b == 4 and ev(pg, "Object.keys(slots()).length") == 0, f"{a} {b}"
 @line("Copy track code, select all, copy; it opens the same sketch", "data-m=copy data-cd=all data-cd=copy #cd")
 def _(pg, sz):
     tap(pg, "#bMenu"); tap(pg, "[data-m=copy]"); pg.wait_for_timeout(150); c = ev(pg, "navigator.clipboard.readText()"); tap(pg, "[data-cd=all]"); s = ev(pg, "$('cd').selectionEnd - $('cd').selectionStart"); tap(pg, "[data-cd=copy]"); return c == ev(pg, "pack()") and s == len(c) and ev(pg, "(c) => unpack(c).projects[0].st.layers.length", c) == 4, len(c)

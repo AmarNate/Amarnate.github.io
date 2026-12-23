@@ -2,6 +2,7 @@
    python3 tools/check_tell.py [the version before, as a file, to compare the other screens with]"""
 import re, sys, pathlib, urllib.parse
 from playwright.sync_api import sync_playwright
+from lib import serve
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHOTS = pathlib.Path("/tmp/scribe_shots"); SHOTS.mkdir(exist_ok=True)
@@ -25,7 +26,7 @@ def open_app(browser, size, file=ROOT / "index.html", clipboard=True):
     page.on("pageerror", lambda e: page.errors.append(str(e)))
     cdp = ctx.new_cdp_session(page); cdp.send("Page.enable")
     cdp.on("Page.frameRequestedNavigation", lambda e: page.mails.append(e["url"]) if e["url"].startswith("mailto") else None)
-    page.goto("http://localhost:8123/" + pathlib.Path(file).name if file == ROOT / "index.html" else "http://localhost:8124/" + pathlib.Path(file).name)
+    page.goto(serve(pathlib.Path(file).parent) + pathlib.Path(file).name)
     ctx.grant_permissions(["clipboard-read", "clipboard-write"])
     page.wait_for_timeout(900)
     page.evaluate("() => { try { closeSheet(); } catch (e) {} document.querySelectorAll('[data-tour=skip],[data-t=skip]').forEach(b => b.click()); }")

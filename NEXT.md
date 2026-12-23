@@ -5,14 +5,42 @@ and two new things of his. It gets its own orchestration. It moves in pieces, on
 
 ## The order
 
-1. **Health check** of the live app, and the function list it never had. Nothing is changed. How the options act on each
-   other is part of it, with the real recordings (see "Nothing overwrites anything").
+1. ~~**Health check** of the live app, and the function list it never had.~~ Done 23 Dec 2026. What it found is under "What
+   the health check found", by the step it belongs to. What couldn't wait went out as α1.3.1b.
 2. **The split** of the one big file into pieces. Its own pass; nothing he sees or hears changes.
 3. **Tempo, agreed with him first.** What it means, in words, before any code.
 4. **One shared beat grid** that every layer snaps to. The new song building and the singing both stand on it.
 5. **The effects:** everything stacks, works on every sound, and says exactly what it does. Then **the recorder for singing.**
 6. **Song building.**
 7. **The new look,** designed around all of it. The bugs below go wherever their part is being worked on.
+
+## What the health check found (α1.3.1a, 23 Dec 2026)
+
+Saving, backups, undo, two fingers, the phone's keyboard, double presses and code hidden in a track code are fixed in α1.3.1b.
+The rest waits for its step:
+
+- **The split:** a reader for typed notes that nothing uses goes out. A second pair of eyes reads it cold.
+- **The effects**
+  - Held notes go silent after three seconds: every recording is 3.1 seconds long and nothing keeps it going, while the picture
+    shows a long note.
+  - Drum pads ignore seven sliders and every touch. Shape shows swell and fade on a drum note and they do nothing; choke's own
+    note says "Drums and stabs love it" and drums don't get it.
+  - Grit at 30% makes a recorded sound about five times louder (+14 to +15 dB).
+  - The sounds don't start level: next to the kick, the piano plays at about a fortieth.
+  - Length does almost nothing between halfway and full on piano and timpani: the note has already died.
+  - The list of options that wipe each other out holds on the real recordings (see "Nothing overwrites anything").
+  - All of it changes how old sketches sound, so he hears old next to new before any of it stays.
+- **The singing recorder:** it keeps what is sung while it is being sung (a hum is kept only after stop), and it knows how late
+  the headphones are.
+- **The new look**
+  - The first or last of the four views is cut by 5 pixels on the phone. Some prompt lines in Shape end in the middle of a word.
+  - On a layer card the tick answers inside 17 pixels, ▶ and ♪ inside 23. A fingertip needs about 44.
+  - "done with this block" is 567 pixels tall on the PC.
+  - An icon for the home screen, and opening without a network. Neither exists.
+- **No step yet, his call:** a finger that slides from one key onto the next doesn't play it.
+
+**For his hands:** headphones on and record along (does the layer land late?); hum something real; two fingers on the phone; the
+silent switch; Mail and Share; whether everything is there after the phone drops the page.
 
 ## New, his ideas (23 Dec 2026)
 
@@ -22,8 +50,8 @@ and two new things of his. It gets its own orchestration. It moves in pieces, on
 ## Nothing overwrites anything (23 Dec 2026)
 
 His word: the options don't stack, they overwrite. It is true. `tools/probe_mix.py` plays every pair of the 16 sliders and 13
-touches into a file with the app's own voices and compares them (α1.3.1a, one held note, the stand-in tone, because the
-recordings couldn't be downloaded there: the health check runs it again with real ones, a struck drum and a piano included).
+touches into a file with the app's own voices and compares them (α1.3.1a, one held note; run again in the health check on the
+real recordings, and the table below holds).
 
 **Stamps.** Stacking any two overwrites something in 110 of 110 orders. On average two thirds of the first stamp is gone:
 all 11 set Length and Tail, 10 set Bite, 9 set Room. The cause is the rule from α1.2, "a later stamp wins on a shared slider".
@@ -89,7 +117,7 @@ He knows what reverb is. Others are hard to understand even in their simple vers
 ## Missing against the statute, to build along the way
 
 - The version with its patch notes inside the app (today it only shows its number).
-- DESIGN.md, the db in one place, and checks that run from a fresh clone.
+- DESIGN.md, and the db in one place.
 - On the iPhone: the black strip under the home-screen app has always been there and is not a fault. Chrome's bottom row now hides on scroll, so whatever stands at the bottom has to stay in reach both ways.
 
 ## Open for his feel check, carried from earlier builds
