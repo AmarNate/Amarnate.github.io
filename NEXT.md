@@ -5,11 +5,12 @@ and two new things of his. It gets its own orchestration. It moves in pieces, on
 
 ## The order
 
-1. **Health check** of the live app, and the function list it never had. Nothing is changed.
+1. **Health check** of the live app, and the function list it never had. Nothing is changed. How the options act on each
+   other is part of it, with the real recordings (see "Nothing overwrites anything").
 2. **The split** of the one big file into pieces. Its own pass; nothing he sees or hears changes.
 3. **Tempo, agreed with him first.** What it means, in words, before any code.
 4. **One shared beat grid** that every layer snaps to. The new song building and the singing both stand on it.
-5. **The recorder for singing.**
+5. **The effects:** everything stacks, works on every sound, and says exactly what it does. Then **the recorder for singing.**
 6. **Song building.**
 7. **The new look,** designed around all of it. The bugs below go wherever their part is being worked on.
 
@@ -17,6 +18,49 @@ and two new things of his. It gets its own orchestration. It moves in pieces, on
 
 - **A recorder for actual singing:** his voice, recorded and kept as a layer of its own. (Today's hum only turns into notes, and the hum itself stays a memo.)
 - **Song building made much faster:** layers sync to the beat, transitions can be added between parts, and more along that line.
+
+## Nothing overwrites anything (23 Dec 2026)
+
+His word: the options don't stack, they overwrite. It is true. `tools/probe_mix.py` plays every pair of the 16 sliders and 13
+touches into a file with the app's own voices and compares them (α1.3.1a, one held note, the stand-in tone, because the
+recordings couldn't be downloaded there: the health check runs it again with real ones, a struck drum and a piano included).
+
+**Stamps.** Stacking any two overwrites something in 110 of 110 orders. On average two thirds of the first stamp is gone:
+all 11 set Length and Tail, 10 set Bite, 9 set Room. The cause is the rule from α1.2, "a later stamp wins on a shared slider".
+**That rule is retired.** Two stamps together have to be heard together. How they add up is for that session to work out and
+prove by the probe; taking one off still gives back what was there before.
+
+**Sliders and touches.** Turning on the right one leaves nothing of the left one:
+
+| This | is wiped out by |
+| --- | --- |
+| Fade (slider) | the swell touch, the fade touch |
+| Drift | Auto-tune |
+| bend | Auto-tune, hiccup |
+| slide from | Auto-tune, bend, hiccup |
+| fade (touch) | choke |
+| choke | the Fade slider; roll leaves about a sixth of it |
+| Length | the Fade slider, the fade touch, choke (the note is already over, so this may be right: decide per pair) |
+
+Why: the pitch touches all write over one pitch, and swell and fade throw away the loudness the sliders had already set.
+
+**Drum pads.** Seven sliders do nothing there: Bite, Fade, Auto-tune, Length, Breath, Drift, Harmonies. The touches never reach
+the pads at all.
+
+**A shape on a single note** is a full copy of the layer's. After that, changing the layer no longer changes that note.
+
+**Passes when** the probe finds no pair where one option wipes out another, on a held voice, a piano, a timpani and a pad, except
+pairs written down here with the reason. An option that can't do anything on a sound says so instead of pretending.
+
+## The words (23 Dec 2026)
+
+He knows what reverb is. Others are hard to understand even in their simple version, because they don't say exactly what they do.
+
+- **A name people already know wins** where there is one (reverb, echo, vibrato). Where there is none, the name says what is heard.
+- **Every option says exactly what it does, in one line:** what changes in the sound, and what the two ends of the slider do. No
+  picture words standing in for it ("smacks", "a cathedral", "full T-Pain" can stay beside it, not instead of it).
+- **He can hear it:** one tap plays the note without the option and then with it.
+- All of it, old next to new, goes to him as one table before it goes into the app: names are his.
 
 ## What he found playing α1.3.1 (19 Nov 2026)
 
