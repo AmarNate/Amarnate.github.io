@@ -43,3 +43,10 @@ Every ruling he gave, in his words where they were kept. Every pass re-runs this
 
 ## Calibration
 - The Growing Pain "woosh" bass recorded as a Bass layer (F2, ~30 hits over 12 s, eighths at roughly 76 bpm) is the timing reference for the Growing Pain video and Ay-Vee's analyser (18 Sept).
+
+## α1.3.1a · 23 Dec 2026
+
+| # | Date | Ruling | What proves it |
+| --- | --- | --- | --- |
+| 1 | 23 Dec 2026 | Reports go to the address made for his apps, innate.app.builds@gmail.com. | `tools/check_tell.py`: the mail has his address and the version |
+| 2 | 23 Dec 2026 | The maker's name is InNate Corporus, small, next to the feedback spot. | `MADE_BY` in `index.html`, one place; the still of the sheet |

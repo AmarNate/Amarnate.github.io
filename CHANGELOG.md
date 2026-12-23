@@ -2,6 +2,14 @@
 
 Carried from memory on 5 Dec 2026 (the builds before this file existed). Newest first. Track code versions in brackets.
 
+## α1.3.1a · 23 Dec 2026 [SCR11]
+- **Tell Nate can send a mail.** The report goes to innate.app.builds@gmail.com, the address made for his apps, and the sheet says so. The maker's name, InNate Corporus, stands under it.
+- **A sketch is never cut.** The button that was waiting for an address would have cut every report at 1,800 characters, in the middle of the track code. Now a report that fits goes whole; a longer one is copied whole, and the mail says to paste it. Where copying is blocked it is saved as a file, and the mail says to attach it.
+- **Not touched:** everything else. The numbering stays on the app's own α1.3.1 (the α1.4 below was a name on paper, the live app never carried it).
+- **Checks:** `tools/check_tell.py`, every line passes on phone and PC sizes; the start screen, menu, guide and settings carry the same words and the same controls in the same places as before. Needs his hands: that Mail opens on the iPhone, in Chrome and from the home screen.
+- **Still owed:** the app has no function list in this repo. It is the first job of the next session.
+- Web guidance looked up: nothing on mail links.
+
 ## α1.4 mark · 23 Nov 2026
 Renamed only, to stay in sync with Ay-Vee α1.4. The Scribe's redesign is next, right after Ay-Vee α1.4.
 

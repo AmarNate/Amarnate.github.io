@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- The Scribe · α1.3.1 (alpha 1.3.1) · 4 Oct 2026 · the code restructured, the α1.3.1 look · track code SCR11 ·
-     moves together with Ay-Vee Utopia α1.3.1 · was 0.26, then α1.0, α1.1, α1.2, α1.3 -->
+<!-- The Scribe · α1.3.1a (alpha 1.3.1a) · 23 Dec 2026 · Tell Nate can send a mail · track code SCR11 ·
+     was 0.26, then α1.0, α1.1, α1.2, α1.3, α1.3.1 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -9,9 +9,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#07060b">
-<title>The Scribe α1.3.1</title>
-<meta name="version" content="α1.3.1">
-<meta name="release" content="4 Oct 2026: the code restructured, the α1.3.1 look (glass panes, console type, lamps, drawn icons, his mark); synced with Ay-Vee Utopia α1.3.1">
+<title>The Scribe α1.3.1a</title>
+<meta name="version" content="α1.3.1a">
+<meta name="release" content="23 Dec 2026: Tell Nate can send a mail, to the address made for the apps. Nothing else changed since α1.3.1">
 <style>
 /* ---- UI FREQUENCY REALISM ---------------------------------------------------
    The screen is a dark field, not a page. Mist in uneven pockets, grain like a
@@ -4566,7 +4566,7 @@ svg.ic-repeat {
   <div class="mark desk" aria-hidden="true">
     <i class="spark"></i>
     <span class="seat"><svg class="rune"><use href="#rune" /></svg></span><svg class="lead"><use href="#i-lead" /></svg>
-    <span class="name"><span class="n1">The <b>Scribe</b></span><span class="n2">α1.3.1 · alpha</span></span>
+    <span class="name"><span class="n1">The <b>Scribe</b></span><span class="n2">α1.3.1a · alpha</span></span>
   </div>
   <div id="readout">
     <div id="nRow">
@@ -4833,6 +4833,9 @@ svg.ic-repeat {
         keyboard sound and octave, the same layer and notes picked, the same folds
         open. The sketch itself was always saved after every change. Track code
         unchanged (SCR11).
+   α1.3.1a (23 Dec 2026): Tell Nate has an address, so its report can go out as a mail. A sketch too long
+        for a mail is never cut: the whole report is copied and the mail says to paste it. Nothing else
+        changed. Track code still SCR11.
    α1.3.1 (4 Oct 2026, synced with Ay-Vee Utopia α1.3.1): the code restructured (same picture, same
         sound, proven capture by capture), then the α1.3.1 look: glass panes, console type, lamps on
         the layer cards, drawn icons, his mark. No new features. Track code still SCR11.
@@ -4929,7 +4932,7 @@ const STAMPS = Object.freeze([
 ]);
 /* =========================== THE DB ==================================== */
 const DB = Object.freeze({
-  version: "α1.3.1",
+  version: "α1.3.1a",
   code: "SCR11",
   oldCodes: Object.freeze(["SCR10", "SCR9", "SCR8", "SCR7", "SCR6", "SCR5", "SCR4", "SCR3", "SCR2", "SCR1"]),
   SF: "https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/",
@@ -5388,7 +5391,7 @@ const DB = Object.freeze({
       "A stem is one layer on its own, as sound. Every stem starts at the same instant and has the same length, so dropped at the start of a music app's timeline they play back together exactly as the Scribe does, but each on its own track to mix, cut and effect. The MIDI file has the same notes as notes, if you would rather play them with your own instruments.",
     midiIn:
       "Opens a .mid file (from FL Studio, a keyboard, anywhere) as a new project: one layer per part, channel 10 as drums on the nearest pads, the instrument guessed from the file, the tempo from the file. On a computer you can also drop the file anywhere on the app.",
-    tell: "The report carries the version, your device and screen, what view you were in, what you wrote, and if you say yes, the track code of the sketch, so Nate can open exactly what you had. Nothing is sent by itself: you copy it, share it or save it.",
+    tell: "The report carries the version, your device and screen, what view you were in, what you wrote, and if you say yes, the track code of the sketch, so Nate can open exactly what you had. Nothing is sent by itself: you email it, copy it, share it or save it. A long sketch does not fit in a mail, so then the whole report is copied for you and you paste it in.",
     tour: "The tour walks the screen one control at a time. Afterwards it lives here as an index: tap a line and the app shows you where that thing is.",
     keysPC:
       "On a computer the keyboard plays from your keys: the bottom row Z to M is one octave (S, D, G, H, J are the black keys), Q to U is the next one up (2, 3, 5, 6, 7 are its black keys). The letters are printed on the keys. Space plays, Enter records, Ctrl+Z undoes.",
@@ -13642,8 +13645,12 @@ document.addEventListener("drop", (e) => {
 /* =========================== TELL NATE (0.26) ===========================
    A tester found something. This packs what Nate needs to see it himself:
    the version, the device, what they were doing, and the sketch as it is now.
-   REPORT_TO: put an email address here and an "Email it" button appears. */
-const REPORT_TO = "";
+   REPORT_TO: the address made for his apps; without one the "Email it" button hides.
+   MADE_BY: who is behind the app, in one place. (α1.3.1a) */
+const REPORT_TO = "innate.app.builds@gmail.com";
+const MADE_BY = "InNate Corporus";
+/* a mail link longer than about two thousand characters can fail to open without a word */
+const MAIL_ROOM = 1900;
 /* what Tell Nate sends: the version, the device, what happened */
 function reportText(what, withCode) {
   const scr = window.screen || {},
@@ -13687,15 +13694,48 @@ function reportText(what, withCode) {
     (withCode ? "\nTRACK CODE\n" + pack() + "\n" : "")
   );
 }
+/* the link that opens a mail with this text already in it */
+function mailLink(body) {
+  const subject = encodeURIComponent("The Scribe " + DB.version + " report");
+  return "mailto:" + REPORT_TO + "?subject=" + subject + "&body=" + encodeURIComponent(body);
+}
+/* a report too long for a mail: a line on where the whole of it is, then as much as fits */
+function shortMail(what, whereItIs) {
+  const letters = Array.from(whereItIs + "\n\n" + reportText(what, false));
+  while (mailLink(letters.join("")).length > MAIL_ROOM) letters.splice(-20);
+  return mailLink(letters.join(""));
+}
+/* Email it: the whole report when it fits, otherwise it is copied (or saved) and the mail says so */
+function mailReport(what, withCode) {
+  const txt = reportText(what, withCode),
+    whole = mailLink(txt);
+  if (whole.length <= MAIL_ROOM) {
+    location.href = whole;
+    return;
+  }
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
+    .then(() => {
+      toast("the whole report is copied · paste it in the mail");
+      location.href = shortMail(what, "(The whole report did not fit here. It is copied: paste it below this line.)");
+    })
+    .catch(() => {
+      dl("scribe-report.txt", txt);
+      toast("the whole report is saved as a file · attach it to the mail");
+      location.href = shortMail(what, "(The whole report did not fit here. It is saved as scribe-report.txt: please attach it.)");
+    });
+}
 /* the Tell Nate sheet */
 function openTell() {
   sheet(
     "<h2>Tell Nate</h2><p>Something odd, broken or brilliant? Say what you did and what you expected. The version, your device and (if you like) the sketch go with it, so he can open exactly what you see.</p>" +
       '<textarea id="tellWhat" spellcheck="true" placeholder="I pressed play in the song and the drums came in a beat late…" style="height:130px;color:var(--ink);font-family:inherit;font-weight:600"></textarea>' +
       '<div class="row" style="margin:8px 0"><button class="btn sm on" data-tell="code" id="tellCode">send the sketch with it: yes</button><button class="qm" data-help="tell" aria-label="What gets sent">?</button></div>' +
-      '<div class="grid2"><button class="btn sm go" data-tell="copy">Copy the report</button><button class="btn sm zap" data-tell="share">Share it…</button></div>' +
-      (REPORT_TO ? '<button class="btn sm" data-tell="mail" style="width:100%;margin-top:6px">Email it</button>' : "") +
+      (REPORT_TO ? '<button class="btn sm go" data-tell="mail" style="width:100%;margin-bottom:6px">Email it</button>' : "") +
+      '<div class="grid2"><button class="btn sm' +
+      (REPORT_TO ? "" : " go") +
+      '" data-tell="copy">Copy the report</button><button class="btn sm zap" data-tell="share">Share it…</button></div>' +
       '<button class="btn sm" data-tell="save" style="width:100%;margin-top:6px">Save it as a file</button>' +
+      (REPORT_TO ? '<p class="note">It goes to ' + REPORT_TO + "<br>" + MADE_BY + "</p>" : "") +
       '<button class="big ghost" data-close>Close</button>',
   );
 }
@@ -13713,7 +13753,7 @@ $("sheetIn").addEventListener("click", (e) => {
   }
   if (a === "copy") {
     (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
-      .then(() => toast("report copied · paste it to Nate"))
+      .then(() => toast(REPORT_TO ? "report copied · paste it in a mail to Nate" : "report copied · paste it to Nate"))
       .catch(() => {
         dl("scribe-report.txt", txt);
         toast("saved as a file instead");
@@ -13729,13 +13769,7 @@ $("sheetIn").addEventListener("click", (e) => {
     return;
   }
   if (a === "mail") {
-    location.href =
-      "mailto:" +
-      REPORT_TO +
-      "?subject=" +
-      encodeURIComponent("The Scribe " + DB.version + " report") +
-      "&body=" +
-      encodeURIComponent(txt.slice(0, 1800));
+    mailReport(($("tellWhat") || {}).value, withCode);
     return;
   }
   if (a === "save") {

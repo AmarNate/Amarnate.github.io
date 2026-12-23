@@ -1,20 +1,52 @@
-# The Scribe · next pass (open)
+# The Scribe · next (the overhaul)
 
-The redesign, right after Ay-Vee α1.4 (order set 23 Nov 2026). Carried from memory on 5 Dec 2026.
+His one major thing once the fixes on the other four apps are done (23 Dec 2026): a visual overhaul, a function overhaul,
+and two new things of his. It gets its own orchestration. It moves in pieces, one per chat.
+
+## The order
+
+1. **Health check** of the live app, and the function list it never had. Nothing is changed.
+2. **The split** of the one big file into pieces. Its own pass; nothing he sees or hears changes.
+3. **Tempo, agreed with him first.** What it means, in words, before any code.
+4. **One shared beat grid** that every layer snaps to. The new song building and the singing both stand on it.
+5. **The recorder for singing.**
+6. **Song building.**
+7. **The new look,** designed around all of it. The bugs below go wherever their part is being worked on.
+
+## New, his ideas (23 Dec 2026)
+
+- **A recorder for actual singing:** his voice, recorded and kept as a layer of its own. (Today's hum only turns into notes, and the hum itself stays a memo.)
+- **Song building made much faster:** layers sync to the beat, transitions can be added between parts, and more along that line.
 
 ## What he found playing α1.3.1 (19 Nov 2026)
-- The UI is annoying and he felt lost: folds and elements can't be retracted, layer and shape edits are crammed; he wants either an overhaul or a way to hide elements.
-- The look is too washed, not enough depth; the green reads toxic rather than electric.
-- The Notes tab takes ~40% of the screen and he won't use it (he lives in Layers, Shape, Song).
-- Naming is confusing (e.g. vibrato "width").
-- Tempo is unclear even with the help: agree on what it means before any code.
-- Bugs: roll on a drum silences it with bursts; Darken/Grit change how swell behaves (silent, then sudden volume).
-- Wants a continuous timpani roll intro (hand-tapped hits restart audibly).
 
-## Brief rules (22 Nov, still standing)
-- Functions untouched; track code SCR11 kept; tempo left out until it is agreed.
-- A full out-of-the-box redesign.
-- No renames: new labels are left as [NAME?] for him to name.
+**Sound**
+- Roll on a drum silences it and brings it back in bursts. He wants one continuous rumble for a timpani intro, with no hit heard starting over; tapping it by hand restarts audibly.
+- Darken and Grit change how swell behaves: silence, then a sudden jump in volume. No setting may change another.
+- Every setting and touch has to work on every sound: drums, keys, voices.
+
+**Words**
+- Some names don't say what will be heard (vibrato's "width" is how far it wobbles). Each gets a plain line on what it does.
+- Tempo is unclear even with its help.
+
+**Screen**
+- He feels lost: everything is open all the time. Whatever isn't being used can be hidden.
+- Layer and Shape edits are crammed. The folds themselves work; the window they sit in is too small.
+- Notes takes about 40% of the screen and he won't use it. That space goes to Layers, Shape and Song.
+- Washed out, not enough depth. The green reads toxic; it should be electric.
+
+## Rules
+
+- He names every new thing: a new label is left as [NAME?]. Nothing is renamed without him.
+- Old sketches always open (track code SCR11 and before).
+- A full out-of-the-box redesign, from what the Scribe is.
+- The function overhaul (23 Dec) replaces the older rule that functions stay untouched. What works today still has to work after.
+
+## Missing against the statute, to build along the way
+
+- The version with its patch notes inside the app (today it only shows its number).
+- DESIGN.md, the db in one place, and checks that run from a fresh clone.
+- On the iPhone: the black strip under the home-screen app has always been there and is not a fault. Chrome's bottom row now hides on scroll, so whatever stands at the bottom has to stay in reach both ways.
 
 ## Open for his feel check, carried from earlier builds
 - Clean grand's top end at G#5; PC bay depth; whether the reloads stopped.
