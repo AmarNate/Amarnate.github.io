@@ -26,7 +26,7 @@ The rest waits for its step:
 - **The singing recorder:** it keeps what is sung while it is being sung (a hum is kept only after stop), and it knows how late
   the headphones are.
 - **The new look**
-  - The first or last of the four views is cut by 5 pixels on the phone. Some prompt lines in Shape end in the middle of a word.
+  - Some prompt lines in Shape end in the middle of a word.
   - On a layer card the tick answers inside 17 pixels, ▶ and ♪ inside 23. A fingertip needs about 44.
   - "done with this block" is 567 pixels tall on the PC.
   - An icon for the home screen, and opening without a network. Neither exists.

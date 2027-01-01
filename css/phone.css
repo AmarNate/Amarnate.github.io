@@ -27,6 +27,13 @@
   #strip .lay {
     width: 122px;
   }
+  /* α1.4: all four views fit, none of them is cut */
+  #dock .seg button {
+    flex: 1 1 auto;
+    font-size: 11px;
+    letter-spacing: -0.02em;
+    padding: 0;
+  }
   #zKb .zhead {
     padding: 5px 8px;
   }

@@ -144,7 +144,7 @@ def _(pg, sz):
 def _(pg, sz): r = pg.locator("#scopeX").bounding_box(); pg.mouse.click(r["x"] + r["width"] * .5, r["y"] + r["height"] / 2); a = ev(pg, "mainFrom"); pg.mouse.click(r["x"] + 2, r["y"] + r["height"] / 2); return a > 1000 and ev(pg, "mainFrom") == 0, a
 @line("The buttons beside the note picture stay on one line, with the longest name and notes picked", "")
 def _(pg, sz):
-    ev(pg, "() => { layers[0].inst = 'cgrand'; pickMore = true; selNs = [0, 1, 2]; paint() }"); r = ev(pg, "[...document.querySelectorAll('.rail-bar > *')].map(e => e.offsetHeight)"); return len(set(r)) == 1, r
+    ev(pg, "() => { layers[0].inst = DB.IDS.slice().sort((a, b) => IN(b).n.length - IN(a).n.length)[0]; pickMore = true; selNs = [0, 1, 2]; paint() }"); r = ev(pg, "[...document.querySelectorAll('.rail-bar > *')].map(e => e.offsetHeight)"); return len(set(r)) == 1, r
 @line("pick many, pick all, pick none", "data-act=pickmore data-act=pickall data-act=clearpick")
 def _(pg, sz):
     tap(pg, A("pickall")); a = ev(pg, "selNs.length"); tap(pg, A("clearpick")); b = ev(pg, "selNs.length"); tap(pg, A("pickmore")); 

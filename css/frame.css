@@ -446,11 +446,13 @@
 }
 #panel .rail-bar .name {
   flex: 0 1 auto;
-  max-width: 92px;
-  line-height: 1.15;
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  max-width: 104px;
+  /* two lines at most, and never taller than the buttons beside it */
+  height: 30px;
+  display: grid;
+  align-items: center;
+  line-height: 1.05;
+  font-size: 10.5px;
   color: var(--blue);
   font-weight: 800;
   /* 0.23: the name is the layer's sound button: a small plate, the sound's colour on it */
@@ -458,8 +460,7 @@
   border-radius: 8px;
   background: var(--face);
   box-shadow: var(--lift);
-  padding: 6px 7px;
-  min-height: 30px;
+  padding: 0 7px;
   text-align: left;
 }
 #panel .rail-bar .name:active {
