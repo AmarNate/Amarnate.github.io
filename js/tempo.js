@@ -225,4 +225,4 @@ const useSong = () => song.length > 0 && songMix().length > 0;
 const activeMix = () => (useSong() ? songMix() : mix());
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("tempo", "1.3.1c");
+window.SCRIBE_FILES.arrived("tempo", "1.4");

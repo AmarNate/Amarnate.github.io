@@ -646,7 +646,7 @@ function textOut() {
         "  " +
         (i + 1) +
         ". " +
-        IN(l.inst).n.padEnd(11) +
+        IN(l.inst).n.padEnd(22) +
         l.ev.length +
         " notes, " +
         (layLen(l) / 1000).toFixed(1) +
@@ -714,4 +714,4 @@ function wireWriteDown() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("write-down", "1.3.1c");
+window.SCRIBE_FILES.arrived("write-down", "1.4");

@@ -331,4 +331,4 @@ function mixJoin(buf, end, len) {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("sounds", "1.3.1c");
+window.SCRIBE_FILES.arrived("sounds", "1.4");

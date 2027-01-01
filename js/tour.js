@@ -211,7 +211,7 @@ function openGuide() {
       '<p class="gl"><b>2.</b> <b>+</b> opens an empty layer if you want to pick the sound first. The <b>red button</b> is what records. Four ticks count you in, then play. That is one layer. <b>hum</b> next to it records your voice into a layer as notes, with <b>fit to key</b> to fix what your voice got wrong.</p>' +
       '<p class="gl"><b>3.</b> Hit red again for a second layer. What you already did plays along, so parts stack. A layer set to <b>repeat</b> cycles on whole bars at the tempo, so play to the click and it lands.</p>' +
       '<p class="gl"><b>4.</b> Tap a layer in the strip to work on it: trim the start, play only that layer, make it <b>repeat</b>, silence it. Punched the drums by feel? <b>Tempo from this layer</b> reads the speed out of your hits. Tap a note in the picture to move it or hold it longer.</p>' +
-      '<p class="gl"><b>5.</b> <b>Shape</b> changes how a sound behaves. Try a preset first, nudge sliders after. With a note picked, Shape works on just that note: vibrato, a swell, a bend, or its own shape.</p>' +
+      '<p class="gl"><b>5.</b> <b>Shape</b> changes how a sound behaves. Try a preset first, nudge sliders after. With a note picked, Shape works on just that note: make it shake, grow, slide in, or give it its own shape.</p>' +
       '<p class="gl"><b>6.</b> The <b><svg class=ic-find aria-hidden=true><use href=#i-find></use></svg></b> up top finds a note by ear. Higher or lower until it matches, then it names it.</p>' +
       '<p class="gl"><b>7.</b> Menu, then <b>Write it down</b>: your layers become sheet music, a MIDI file for a music app, or text to paste into an AI.</p>' +
       '<p class="gl"><b>8.</b> <b>Song</b> tab: lay layers out along the bars into a whole track. Same layer as many times as you like. The arrow in the dock undoes the last change.</p>' +
@@ -257,4 +257,4 @@ function wireGuide() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("tour", "1.3.1c");
+window.SCRIBE_FILES.arrived("tour", "1.4");

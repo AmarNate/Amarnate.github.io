@@ -125,4 +125,4 @@ function mix(minTotal, keep) {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("layers", "1.3.1c");
+window.SCRIBE_FILES.arrived("layers", "1.4");

@@ -649,4 +649,4 @@ function wirePanel() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("panel-taps", "1.3.1c");
+window.SCRIBE_FILES.arrived("panel-taps", "1.4");

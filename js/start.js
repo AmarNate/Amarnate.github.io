@@ -4,7 +4,7 @@
 /* α1.3.1c: the Scribe comes in files. None of them does anything while it loads: they only say how things are done. This one
    starts it all in one go, in the order the single file had, so no tap, closing page or other tab can land on half a Scribe.
    And with a file missing nothing starts at all, so nothing that was made can be written over. */
-if (!window.SCRIBE_FILES.allHere("1.3.1c"))
+if (!window.SCRIBE_FILES.allHere("1.4"))
   throw new Error("a file of the Scribe did not arrive, or is from another version, so nothing was started");
 wireUndo();
 wireShelf();

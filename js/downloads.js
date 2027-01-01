@@ -88,4 +88,4 @@ function wireDownloads() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("downloads", "1.3.1c");
+window.SCRIBE_FILES.arrived("downloads", "1.4");

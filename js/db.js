@@ -87,7 +87,7 @@ const STAMPS = Object.freeze([
 const MUSYNG = "https://gleitz.github.io/midi-js-soundfonts/MusyngKite/";
 /* =========================== THE DB ==================================== */
 const DB = Object.freeze({
-  version: "α1.3.1c",
+  version: "α1.4",
   code: "SCR11",
   oldCodes: Object.freeze(["SCR10", "SCR9", "SCR8", "SCR7", "SCR6", "SCR5", "SCR4", "SCR3", "SCR2", "SCR1"]),
   SF: "https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/",
@@ -194,20 +194,20 @@ const DB = Object.freeze({
   V1_IDS: Object.freeze(["piano", "synth", "violin", "bass", "drums"]),
   ALIAS: Object.freeze({ pluck: "pizz", saw: "synth", lead: "synth", choir: "aah", voice: "ooh" }),
   INST: Object.freeze({
-    piano: Object.freeze({ n: "Piano", c: "#4ad2ff", o: 4, pg: 0, sf: "acoustic_grand_piano", hold: 0 }),
-    synth: Object.freeze({ n: "Synth", c: "#b96bff", o: 5, pg: 81, sf: "lead_2_sawtooth", hold: 1 }),
-    pizz: Object.freeze({ n: "Pizzicato", c: "#ff8adf", o: 5, pg: 45, sf: "pizzicato_strings", hold: 0 }),
+    piano: Object.freeze({ n: "Piano, wooden", c: "#4ad2ff", o: 4, pg: 0, sf: "acoustic_grand_piano", hold: 0 }),
+    synth: Object.freeze({ n: "Buzzy synth", c: "#b96bff", o: 5, pg: 81, sf: "lead_2_sawtooth", hold: 1 }),
+    pizz: Object.freeze({ n: "Plucked violins", c: "#ff8adf", o: 5, pg: 45, sf: "pizzicato_strings", hold: 0 }),
     harp: Object.freeze({ n: "Harp", c: "#9fe8c8", o: 4, pg: 46, sf: "orchestral_harp", hold: 0 }),
-    organ: Object.freeze({ n: "Organ", c: "#d7a8ff", o: 4, pg: 19, sf: "church_organ", hold: 1 }),
+    organ: Object.freeze({ n: "Church organ", c: "#d7a8ff", o: 4, pg: 19, sf: "church_organ", hold: 1 }),
     violin: Object.freeze({ n: "Violin", c: "#ffc24a", o: 4, pg: 40, sf: "violin", hold: 1 }),
     cello: Object.freeze({ n: "Cello", c: "#e8a33d", o: 3, pg: 42, sf: "cello", hold: 1 }),
     contrabass: Object.freeze({ n: "Contrabass", c: "#c98a2e", o: 2, pg: 43, sf: "contrabass", hold: 1, base: MUSYNG }),
-    strings: Object.freeze({ n: "Strings", c: "#ffe08a", o: 4, pg: 48, sf: "string_ensemble_1", hold: 1 }),
-    bass: Object.freeze({ n: "Bass", c: "#3affa3", o: 2, pg: 33, sf: "electric_bass_finger", hold: 1 }),
+    strings: Object.freeze({ n: "String orchestra", c: "#ffe08a", o: 4, pg: 48, sf: "string_ensemble_1", hold: 1 }),
+    bass: Object.freeze({ n: "Bass guitar", c: "#3affa3", o: 2, pg: 33, sf: "electric_bass_finger", hold: 1 }),
     trumpet: Object.freeze({ n: "Trumpet", c: "#ffd24a", o: 4, pg: 56, sf: "trumpet", hold: 1 }),
-    horn: Object.freeze({ n: "Horn", c: "#f0b23c", o: 3, pg: 60, sf: "french_horn", hold: 1 }),
+    horn: Object.freeze({ n: "French horn", c: "#f0b23c", o: 3, pg: 60, sf: "french_horn", hold: 1 }),
     trombone: Object.freeze({ n: "Trombone", c: "#e0952f", o: 3, pg: 57, sf: "trombone", hold: 1 }),
-    brass: Object.freeze({ n: "Brass", c: "#ffb03a", o: 4, pg: 61, sf: "brass_section", hold: 1 }),
+    brass: Object.freeze({ n: "All the brass", c: "#ffb03a", o: 4, pg: 61, sf: "brass_section", hold: 1 }),
     timpani: Object.freeze({
       n: "Timpani",
       c: "#ff9a6b",
@@ -219,22 +219,22 @@ const DB = Object.freeze({
       base: MUSYNG,
     }),
     taiko: Object.freeze({ n: "Taiko", c: "#ff7a5b", o: 2, pg: 116, sf: "taiko_drum", hold: 0, struck: 1 }),
-    aah: Object.freeze({ n: "Choir", c: "#8affd8", o: 4, pg: 52, sf: "choir_aahs", hold: 1 }),
-    ooh: Object.freeze({ n: "Ooh choir", c: "#a0e8ff", o: 4, pg: 53, sf: "voice_oohs", hold: 1 }),
+    aah: Object.freeze({ n: "Choir, aah", c: "#8affd8", o: 4, pg: 52, sf: "choir_aahs", hold: 1 }),
+    ooh: Object.freeze({ n: "Choir, ooh", c: "#a0e8ff", o: 4, pg: 53, sf: "voice_oohs", hold: 1 }),
     drums: Object.freeze({ n: "Drums", c: "#ff6b8a", o: 3, pg: 0, sf: null, hold: 0, ch: 9 }),
     /* 0.9.1 guitars: all electric, one family of reds */
-    gclean: Object.freeze({ n: "Electric", c: "#ff6068", o: 3, pg: 27, sf: "electric_guitar_clean", hold: 0 }),
-    gjazz: Object.freeze({ n: "Jazz gtr", c: "#ffa3a3", o: 3, pg: 26, sf: "electric_guitar_jazz", hold: 0 }),
-    gmuted: Object.freeze({ n: "Muted gtr", c: "#d9455f", o: 3, pg: 28, sf: "electric_guitar_muted", hold: 0 }),
-    gdrive: Object.freeze({ n: "Overdrive", c: "#ff2d3f", o: 3, pg: 29, sf: "overdriven_guitar", hold: 1 }),
-    gdist: Object.freeze({ n: "Distortion", c: "#e01e37", o: 3, pg: 30, sf: "distortion_guitar", hold: 1 }),
-    gharm: Object.freeze({ n: "Harmonics", c: "#ffc2cc", o: 4, pg: 31, sf: "guitar_harmonics", hold: 0 }),
+    gclean: Object.freeze({ n: "Electric guitar", c: "#ff6068", o: 3, pg: 27, sf: "electric_guitar_clean", hold: 0 }),
+    gjazz: Object.freeze({ n: "Jazz guitar", c: "#ffa3a3", o: 3, pg: 26, sf: "electric_guitar_jazz", hold: 0 }),
+    gmuted: Object.freeze({ n: "Muted guitar", c: "#d9455f", o: 3, pg: 28, sf: "electric_guitar_muted", hold: 0 }),
+    gdrive: Object.freeze({ n: "Crunchy guitar", c: "#ff2d3f", o: 3, pg: 29, sf: "overdriven_guitar", hold: 1 }),
+    gdist: Object.freeze({ n: "Heavy guitar", c: "#e01e37", o: 3, pg: 30, sf: "distortion_guitar", hold: 1 }),
+    gharm: Object.freeze({ n: "Guitar chimes", c: "#ffc2cc", o: 4, pg: 31, sf: "guitar_harmonics", hold: 0 }),
     /* 0.10 */
-    bright: Object.freeze({ n: "Bright piano", c: "#8fe9ff", o: 4, pg: 2, sf: "electric_grand_piano", hold: 0 }),
-    epiano: Object.freeze({ n: "Electric piano", c: "#6fb0ff", o: 4, pg: 4, sf: "electric_piano_1", hold: 0 }),
+    bright: Object.freeze({ n: "Piano, glassy", c: "#8fe9ff", o: 4, pg: 2, sf: "electric_grand_piano", hold: 0 }),
+    epiano: Object.freeze({ n: "70s piano", c: "#6fb0ff", o: 4, pg: 4, sf: "electric_piano_1", hold: 0 }),
     /* α1.3: the same grand from the other set of recordings on the server (MusyngKite). base = its own folder */
     cgrand: Object.freeze({
-      n: "Clean grand",
+      n: "Piano, clean",
       c: "#dff3ff",
       o: 4,
       pg: 0,
@@ -242,27 +242,41 @@ const DB = Object.freeze({
       hold: 0,
       base: MUSYNG,
     }),
-    acoustic: Object.freeze({ n: "Acoustic", c: "#fbe3c4", o: 3, pg: 25, sf: "acoustic_guitar_steel", hold: 0 }),
-    nylon: Object.freeze({ n: "Nylon", c: "#d9b691", o: 3, pg: 24, sf: "acoustic_guitar_nylon", hold: 0 }),
+    acoustic: Object.freeze({
+      n: "Guitar, steel strings",
+      c: "#fbe3c4",
+      o: 3,
+      pg: 25,
+      sf: "acoustic_guitar_steel",
+      hold: 0,
+    }),
+    nylon: Object.freeze({
+      n: "Guitar, soft strings",
+      c: "#d9b691",
+      o: 3,
+      pg: 24,
+      sf: "acoustic_guitar_nylon",
+      hold: 0,
+    }),
     /* 0.21 voices: everything the FluidR3 set has that sings */
-    lvoice: Object.freeze({ n: "Lead voice", c: "#b0f0ff", o: 4, pg: 85, sf: "lead_6_voice", hold: 1 }),
-    svoice: Object.freeze({ n: "Synth choir", c: "#7fe0ea", o: 4, pg: 54, sf: "synth_choir", hold: 1 }),
-    cpad: Object.freeze({ n: "Choir pad", c: "#8ad9c0", o: 4, pg: 91, sf: "pad_4_choir", hold: 1 }),
-    halo: Object.freeze({ n: "Halo", c: "#d4fff2", o: 4, pg: 94, sf: "pad_7_halo", hold: 1 }),
+    lvoice: Object.freeze({ n: "Synth singer", c: "#b0f0ff", o: 4, pg: 85, sf: "lead_6_voice", hold: 1 }),
+    svoice: Object.freeze({ n: "Machine choir", c: "#7fe0ea", o: 4, pg: 54, sf: "synth_choir", hold: 1 }),
+    cpad: Object.freeze({ n: "Choir mist", c: "#8ad9c0", o: 4, pg: 91, sf: "pad_4_choir", hold: 1 }),
+    halo: Object.freeze({ n: "Glow", c: "#d4fff2", o: 4, pg: 94, sf: "pad_7_halo", hold: 1 }),
     whistle: Object.freeze({ n: "Whistle", c: "#e0fbe8", o: 5, pg: 78, sf: "whistle", hold: 1 }),
     /* 0.25 air and space: pads, atmospheres and rain, the same FluidR3 set. a violet-to-ice family */
-    padwarm: Object.freeze({ n: "Warm pad", c: "#c59bff", o: 4, pg: 89, sf: "pad_2_warm", hold: 1 }),
-    padnew: Object.freeze({ n: "New age", c: "#a9b8ff", o: 4, pg: 88, sf: "pad_1_new_age", hold: 1 }),
-    padbow: Object.freeze({ n: "Bowed pad", c: "#b98cdb", o: 4, pg: 92, sf: "pad_5_bowed", hold: 1 }),
-    padsweep: Object.freeze({ n: "Sweep pad", c: "#8f9cff", o: 4, pg: 95, sf: "pad_8_sweep", hold: 1 }),
-    padpoly: Object.freeze({ n: "Poly pad", c: "#d4a6ff", o: 4, pg: 90, sf: "pad_3_polysynth", hold: 1 }),
-    padmetal: Object.freeze({ n: "Metal pad", c: "#a3b3cc", o: 4, pg: 93, sf: "pad_6_metallic", hold: 1 }),
-    atmos: Object.freeze({ n: "Atmosphere", c: "#7fc4ff", o: 4, pg: 99, sf: "fx_4_atmosphere", hold: 1 }),
-    sndtrk: Object.freeze({ n: "Soundtrack", c: "#9d8cff", o: 4, pg: 97, sf: "fx_2_soundtrack", hold: 1 }),
-    crystal: Object.freeze({ n: "Crystal", c: "#cfe6ff", o: 5, pg: 98, sf: "fx_3_crystal", hold: 0 }),
-    echoes: Object.freeze({ n: "Echoes", c: "#8aa4ff", o: 4, pg: 102, sf: "fx_7_echoes", hold: 1 }),
-    scifi: Object.freeze({ n: "Sci-fi", c: "#a6f0ff", o: 4, pg: 103, sf: "fx_8_scifi", hold: 1 }),
-    rain: Object.freeze({ n: "Rain", c: "#7fb4d6", o: 4, pg: 96, sf: "fx_1_rain", hold: 1 }),
+    padwarm: Object.freeze({ n: "Blanket", c: "#c59bff", o: 4, pg: 89, sf: "pad_2_warm", hold: 1 }),
+    padnew: Object.freeze({ n: "Bell and mist", c: "#a9b8ff", o: 4, pg: 88, sf: "pad_1_new_age", hold: 1 }),
+    padbow: Object.freeze({ n: "Singing glass", c: "#b98cdb", o: 4, pg: 92, sf: "pad_5_bowed", hold: 1 }),
+    padsweep: Object.freeze({ n: "Slow opening", c: "#8f9cff", o: 4, pg: 95, sf: "pad_8_sweep", hold: 1 }),
+    padpoly: Object.freeze({ n: "80s synth", c: "#d4a6ff", o: 4, pg: 90, sf: "pad_3_polysynth", hold: 1 }),
+    padmetal: Object.freeze({ n: "Humming metal", c: "#a3b3cc", o: 4, pg: 93, sf: "pad_6_metallic", hold: 1 }),
+    atmos: Object.freeze({ n: "Strings in fog", c: "#7fc4ff", o: 4, pg: 99, sf: "fx_4_atmosphere", hold: 1 }),
+    sndtrk: Object.freeze({ n: "Opening scene", c: "#9d8cff", o: 4, pg: 97, sf: "fx_2_soundtrack", hold: 1 }),
+    crystal: Object.freeze({ n: "Tiny bells", c: "#cfe6ff", o: 5, pg: 98, sf: "fx_3_crystal", hold: 0 }),
+    echoes: Object.freeze({ n: "Answering itself", c: "#8aa4ff", o: 4, pg: 102, sf: "fx_7_echoes", hold: 1 }),
+    scifi: Object.freeze({ n: "Spaceship", c: "#a6f0ff", o: 4, pg: 103, sf: "fx_8_scifi", hold: 1 }),
+    rain: Object.freeze({ n: "Ice rain", c: "#7fb4d6", o: 4, pg: 96, sf: "fx_1_rain", hold: 1 }),
   }),
   GROUPS: Object.freeze([
     Object.freeze({ g: "Voices", ids: Object.freeze(["ooh", "aah", "lvoice", "svoice", "cpad", "halo", "whistle"]) }),
@@ -298,35 +312,37 @@ const DB = Object.freeze({
   /* one line under each family in the sound picker, so the names make sense */
   GROUP_NOTES: Object.freeze({
     Voices:
-      "Ooh choir is closed-mouth singers, Choir is open-mouth, both a whole group. Lead voice is the closest thing to one singer. Synth choir and Choir pad are softer, wider. Halo is air. Whistle is a whistle. Nothing here is a solo woman or man: the recordings do not exist in this set, so gentle, feminine, raspy all come from Shape (Breath, Grit, Harmonies, the octave you play in).",
+      "Choir, ooh is a group with round mouths, Choir, aah the same group with open ones, and it comes in slowly. Synth singer is one singer, but a machine. Machine choir is a whole group of them, even and steady. Choir mist is a blurry choir behind everything. Glow is air and voices that shimmer while you hold. Whistle is somebody whistling. There is no solo woman or man here, those recordings don't exist in this set: gentle and raspy come from Shape (Breath, Grit, Choir of you, and the octave you play in).",
     "Keys and plucked":
-      "Clean grand is the crisp, clean grand from the newer recordings: dry, so the room is yours to add. Piano is the wooden grand. Bright piano is a harder, glassier grand from the same recordings — same house, different room. Electric piano is the warm 70s one. Harp and Pizzicato are plucked strings; Synth is the only sound here that is not a recording of a real instrument.",
+      "Piano, clean is dry and clear. Piano, wooden is warmer. Piano, glassy is harder and sharper. 70s piano is warm and round, a bit like a bell. Harp is a harp. Church organ is the one from a church. Plucked violins are fingers instead of the bow: dum, dum. Buzzy synth is a machine: bzzzz.",
     Strings:
-      "Bowed. Violin high, Cello mid, Contrabass low, Strings is a whole section. Bass is the electric bass guitar.",
+      "Violin is one violin, Cello one cello, Contrabass the biggest and lowest of the family. String orchestra is all of them at once. Bass guitar is the electric one, played with fingers.",
     Guitars:
-      "These are not effects: each is a real recording of a guitar played a different way. Acoustic and Nylon are unplugged (steel strings vs soft strings). Electric is plugged in and clean. Jazz is the hollow, round one. Muted is played with the palm resting on the strings. Overdrive and Distortion are through an amp turned up, gentle then heavy. Harmonics are the bell-like chimes you get by touching a string lightly.",
-    "Mythic brass": "Trumpet bright, Horn round, Trombone low, Brass is the whole section.",
-    "Big hits": "Timpani and Taiko are big drums with pitch. Drums is a kit: pads instead of keys.",
+      "Each one is a real guitar, played its own way. Guitar, steel strings is the campfire one. Guitar, soft strings is the Spanish one. Electric guitar is plugged in with no dirt on it. Jazz guitar is hollow and round. Muted guitar has a palm on the strings: chk, chk. Crunchy guitar is the amp turned up, Heavy guitar is the amp turned all the way up. Guitar chimes is a string barely touched, so it rings.",
+    "Mythic brass":
+      "Trumpet is bright, in front. French horn is round, further back. Trombone is low and broad. All the brass is the whole lot of them together.",
+    "Big hits":
+      "Timpani is the big orchestra drum that has a note. Taiko is the big Japanese one: doom. Drums are pads instead of keys.",
     "Air and space":
-      "Beds, not melodies: hold a key and they fill the room. Warm pad is round and soft, New age is glassy, Bowed pad is strings played slowly, Sweep pad opens as it holds, Poly pad is a synth chord, Metal pad rings. Atmosphere, Soundtrack, Crystal, Echoes and Sci-fi are more a place than an instrument. Rain is rain tuned to the note. Put one on a repeating layer with long holds and everything else sits on top of it.",
+      "Hold a key and these fill the room. Blanket is dark and soft, it lies under everything. Bell and mist is a little bell, then air. Singing glass is a wet finger on the rim of a glass. Slow opening starts closed and opens: mmmwaaah. 80s synth is wide and buzzy. Humming metal is a big sheet of metal left to hum. Strings in fog is a plucked string with air behind it. Opening scene is the first shot of a film. Tiny bells are small and glass. Answering itself is one note that keeps coming back. Spaceship is strange and humming. Ice rain is sparkles falling around the note.",
   }),
   /* touches: things one note can do. k = key in the note's fx object */
   TOUCHES: Object.freeze([
     Object.freeze({ k: "v", n: "vibrato", h: "vibrato" }),
-    Object.freeze({ k: "s", n: "swell", h: "swell" }),
-    Object.freeze({ k: "f", n: "fade", h: "fadeout" }),
-    Object.freeze({ k: "bu", n: "bend up", h: "bend" }),
-    Object.freeze({ k: "bd", n: "bend down", h: "bend" }),
+    Object.freeze({ k: "s", n: "grows", h: "swell" }),
+    Object.freeze({ k: "f", n: "dies away", h: "fadeout" }),
+    Object.freeze({ k: "bu", n: "slides up into it", h: "bend" }),
+    Object.freeze({ k: "bd", n: "slides down into it", h: "bend" }),
     Object.freeze({ k: "t", n: "trill", h: "trill" }),
     /* α1.2, his batch of 28 Sept: nine more, all stackable with the old ones */
     Object.freeze({ k: "r", n: "roll", h: "roll" }),
     Object.freeze({ k: "w", n: "wub", h: "wub" }),
     Object.freeze({ k: "wa", n: "wah", h: "wah" }),
     Object.freeze({ k: "st", n: "stairs", h: "stairs" }),
-    Object.freeze({ k: "sl", n: "slide from", h: "slidefrom" }),
+    Object.freeze({ k: "sl", n: "slide from the last one", h: "slidefrom" }),
     Object.freeze({ k: "h", n: "hiccup", h: "hiccup" }),
-    Object.freeze({ k: "c", n: "choke", h: "choke" }),
-    Object.freeze({ k: "e", n: "one echo", h: "oneecho" }),
+    Object.freeze({ k: "c", n: "cut off", h: "choke" }),
+    Object.freeze({ k: "e", n: "repeats", h: "oneecho" }),
   ]),
   /* the extra knobs a touch carries once it is on. k = key in fx, lo/hi = the words at the ends */
   TOUCH_KNOBS: Object.freeze({
@@ -401,22 +417,22 @@ const DB = Object.freeze({
   ]),
   PRESETS: Object.freeze(STAMPS.map((p) => Object.freeze({ n: p.n, s: P(p.s) }))),
   SLIDERS: Object.freeze([
-    Object.freeze({ k: "bite", n: "Bite", lo: "soft in", hi: "smacks", h: "shapeBite" }),
-    Object.freeze({ k: "fade", n: "Fade", lo: "rings on", hi: "collapses", h: "shapeFade" }),
+    Object.freeze({ k: "bite", n: "Punch", lo: "soft in", hi: "smacks", h: "shapeBite" }),
+    Object.freeze({ k: "fade", n: "Dies out", lo: "rings on", hi: "collapses", h: "shapeFade" }),
     Object.freeze({ k: "tune", n: "Auto-tune", lo: "as played", hi: "full T-Pain", h: "shapeTune" }),
-    Object.freeze({ k: "len", n: "Length", lo: "clipped", hi: "held", h: "shapeLen" }),
-    Object.freeze({ k: "tail", n: "Tail", lo: "none", hi: "hangs", h: "shapeTail" }),
-    Object.freeze({ k: "room", n: "Room", lo: "right here", hi: "a cathedral", h: "shapeRoom" }),
+    Object.freeze({ k: "len", n: "Rings on", lo: "clipped", hi: "held", h: "shapeLen" }),
+    Object.freeze({ k: "tail", n: "Small room", lo: "none", hi: "hangs", h: "shapeTail" }),
+    Object.freeze({ k: "room", n: "Big room", lo: "right here", hi: "a cathedral", h: "shapeRoom" }),
     Object.freeze({ k: "echo", n: "Echo", lo: "once", hi: "many times", h: "shapeEcho" }),
-    Object.freeze({ k: "dbl", n: "Double", lo: "one of you", hi: "two of you", h: "shapeDouble" }),
+    Object.freeze({ k: "dbl", n: "Two of you", lo: "one of you", hi: "two of you", h: "shapeDouble" }),
     Object.freeze({ k: "swirl", n: "Swirl", lo: "still", hi: "whooshing", h: "shapeSwirl" }),
-    Object.freeze({ k: "dark", n: "Darken", lo: "stays open", hi: "closes down", h: "shapeDark" }),
+    Object.freeze({ k: "dark", n: "Behind a door", lo: "stays open", hi: "closes down", h: "shapeDark" }),
     Object.freeze({ k: "grit", n: "Grit", lo: "smooth", hi: "raspy", h: "shapeGrit" }),
     Object.freeze({ k: "breath", n: "Breath", lo: "none", hi: "all air", h: "shapeBreath" }),
-    Object.freeze({ k: "warp", n: "Drift", lo: "still", hi: "seasick", h: "shapeWarp" }),
-    Object.freeze({ k: "chrome", n: "Digital", lo: "clean", hi: "dalek", h: "shapeChrome" }),
-    Object.freeze({ k: "harm", n: "Harmonies", lo: "alone", hi: "a choir of you", h: "shapeHarm" }),
-    Object.freeze({ k: "pulse", n: "Pulse", lo: "steady", hi: "beating", h: "shapePulse" }),
+    Object.freeze({ k: "warp", n: "Seasick", lo: "still", hi: "seasick", h: "shapeWarp" }),
+    Object.freeze({ k: "chrome", n: "Digital", lo: "clean", hi: "drrrrr", h: "shapeChrome" }),
+    Object.freeze({ k: "harm", n: "Choir of you", lo: "alone", hi: "a choir of you", h: "shapeHarm" }),
+    Object.freeze({ k: "pulse", n: "Beating", lo: "steady", hi: "beating", h: "shapePulse" }),
   ]),
   HELP: Object.freeze({
     layers:
@@ -438,33 +454,26 @@ const DB = Object.freeze({
     onoff: "Silences this layer without deleting it.",
     empty: "Removes the notes but keeps the layer, so you can record into it again.",
     shapeBite:
-      "How the note starts, on every sound but drums. Low is a slow swell in (nearly a second). The middle eases. High smacks: the note comes in over its own loudness for a moment, so even a recording with a soft start hits.",
-    shapeFade:
-      "How fast a note dies on its own, on every sound but drums. Halfway already cuts a long note to half a second; all the way up and it collapses the instant you hit it.",
-    shapeLen: "How long a note carries on after you let go of the key.",
-    shapeTail: "A tiny bit of room right after the note, so silence never fully lands before the next one.",
-    shapeRoom:
-      "How big the room is. Low is the note sitting next to you. High is the note in a big stone hall, hanging in the air after.",
-    shapeEcho: "The note answers itself a moment later, quieter each time.",
-    shapeDark:
-      "Closes the top of the sound down. A little and the note is duller from the first moment; all the way and it sinks into a muffled hum as it goes. Works on every sound, drums too.",
-    shapeWarp:
-      "The pitch drifts a little while the note sounds, like the take is breathing. Low is a slow sway, high is seasick. Auto-tune switches it off while it is stepping.",
+      "How hard a note starts, on every sound. Down: it fades in. The middle: it comes in by itself. Up: it smacks you, and a slow sound (a choir, an orchestra) stops being slow.",
+    shapeFade: "How fast the note gives up by itself, even while you hold it: taaa or ta. Works on drums too.",
+    shapeLen:
+      "How long the note keeps going after you let go. In the middle it lets go like a hand leaving a key. At the top it rings for seconds. On drums it makes the hit shorter or longer.",
+    shapeTail: "A little bit of room right behind the note, so it never stops into dead silence.",
+    shapeRoom: "A stone hall around the note. It hangs in the air after.",
+    shapeEcho: "The note answers itself, quieter each time: hey... hey... hey...",
+    shapeDark: "The party is in the next room: the sound goes dull, and keeps getting duller while it lasts.",
+    shapeWarp: "The note can't stand straight, it sways. Low is a slow sway, high is a ship.",
     shapeHarm:
-      "The same recording sung again on top of itself: first a fifth up, then an octave, then a third, then an octave below. Each copy sits a hair off pitch so the stack breathes. This is the Hide and Seek sound: one voice becoming a choir of itself.",
-    shapeBreath:
-      "Air on the note: a thin, high hiss that comes in with it and settles. What makes a voice sound close and gentle instead of clean and far.",
-    shapeGrit:
-      "Rasp. The sound is pushed until its edges roughen, then brought back down so it is not just louder. A little is warmth, a lot is a torn throat.",
-    shapeSwirl:
-      "A slow whoosh moving through the sound, like it is turning in the air. Low is a gentle turn, high is a jet going over.",
-    shapeDouble:
-      "A second copy of the note a few thousandths of a second behind, wandering. One voice becomes two people singing the same line.",
-    shapePulse: "The loudness beats. Low is a slow shimmer, high is a hard throb.",
+      "The same voice stacked on itself: first a bit higher, then an octave up, then one in between, then an octave down. One of you becomes a choir.",
+    shapeBreath: "Air on top of the sound: haaa. It makes a voice sound close.",
+    shapeGrit: "A raspy throat: khhh. It gets rougher, not louder.",
+    shapeSwirl: "Something turning in the air: wheeeooow.",
+    shapeDouble: "A second one singing the same thing, a hair behind.",
+    shapePulse: "Loud, quiet, loud, quiet: wa wa wa wa. Higher is faster and deeper.",
     shapeChrome:
-      "The sci-fi voice. The note is multiplied by a low tone so it turns metallic and robotic, with a crunchy stepped copy underneath. Low is a hint of machine, high is a dalek. Stack it with Auto-tune for the full robot.",
+      "A ruler line with teeth: drrrrrr. The note stands completely still, rubs against itself very fast, and jumps to the next note without sliding. Goes well with Echo and a lower voice under it.",
     shapeTune:
-      "The auto-tune sound. When one note runs straight into the next, the pitch does not slide there, it steps there, one semitone at a time: the yodel. Past halfway it also flicks a semitone now and then while a note holds. Play notes back to back (or hold one key while pressing the next) to hear it.",
+      "T-Pain. When one note runs into the next it climbs there in steps, one key at a time. Past the middle it also flicks up or down for a blink while a note holds.",
     dressNotes:
       "If notes are picked in the picture, Shape changes only those notes and the rest of the layer stays as it was. If nothing is picked, Shape changes the whole layer. With no layer selected it shapes the keyboard.",
     pickMore:
@@ -488,15 +497,15 @@ const DB = Object.freeze({
     notes: "A notepad for writing a line down when you have no time to play it. Your own shorthand, nothing to learn.",
     preset:
       "A stamp is a whole shape in one tap. Stamps add up: put two on and you hear both, each one pushes the sliders further from where they are. A value shows who moved it (\u00b7 01 + 02 = the first and the second together). The x on a stamp takes it back off and gives back exactly what was there. As it is clears the whole stack. A slider you move yourself stays where you put it; a stamp you add after that pushes it on from there.",
-    roll: "The rolled R. The note is held but chopped at tongue-trill speed, and every burst swells in the middle: quiet r's rising into hard R's and back. Then a gap, then the next burst, each one shorter. Speed is the tongue, Bursts how many, Between bursts runs from a dip to dead silence. Stack it with bend down for the drop.",
-    wub: "The pitch holds, the tone opens and closes: muffled to bright to muffled, over and over. The dubstep bass thing. Speed is how fast it opens, Depth is how far.",
-    wah: "One sweep, muffled to bright, across the note. Sweep is how much of the note it takes.",
-    stairs: "A bend down that drops in semitone steps instead of sliding. A robotic fall. Drop is how far it falls.",
+    roll: "On a voice it is your R: quiet r's rising into hard R's and back, then a gap, then the next burst. Speed is the tongue, Bursts is how many, Between bursts goes from a dip to dead silence. On a drum, a timpani or a taiko it is a drum roll, one long rumble: brrrrrr. There only Speed counts.",
+    wub: "wub wub wub wub. The note stays, its mouth opens and closes. Speed is how fast, Depth is how far it opens.",
+    wah: "One mouth opening once: wooOOAAH. Sweep is how much of the note it takes.",
+    stairs: "Falls down the stairs, one key at a time. Drop is how many.",
     slidefrom:
-      "The note glides in from the pitch of the note before it instead of starting on its own. What your voice does when you hum. Glide is how long it takes to arrive. The first note of a line has nothing to slide from.",
-    hiccup: "A tiny octave-up blip at the very start, then the real note.",
-    choke: "The note is cut dead at a point you pick, instead of fading. Drums and stabs love it.",
-    oneecho: "Just this note repeats, fading, two or three times, without the whole layer having echo.",
+      "Doesn't start over, it slides here from the note before, like your voice does when you hum. Glide is how long that takes. The first note of a line has nothing to slide from.",
+    hiccup: "A tiny yelp, then the note.",
+    choke: "Somebody grabs it. Gone. Cut at is where.",
+    oneecho: "Just this note again, two or three times, quieter.",
     trim: "The layer starts when the first note lands, so the second you spent getting ready is not part of the take. Drag the green marks on the picture, or use Start from and Cut after, to keep or cut more. A note you move outside the cut opens the cut back up.",
     playLayer: "Plays only this layer, with its trim. The big play button still plays everything together.",
     tempo:
@@ -518,13 +527,13 @@ const DB = Object.freeze({
     guitars:
       "They are not effects: each is a real recording of a guitar played a different way. See the note under Guitars in the sound picker.",
     touches:
-      "Tap a note in the picture to pick it, then give just that note something: vibrato, a swell, a fade, a bend, a trill. Nothing else in the layer changes. 'All notes' copies this note's touches to every note in the layer.",
+      "Tap a note in the picture to pick it, then give just that note something. Put on as many as you like, they all happen. Each one that is on has its own slider. 'All notes' copies this note's touches to every note in the layer.",
     vibrato:
-      "The wobble a singer or a violin puts on a held note. Speed is how fast it shakes: slow is 'vibrate', medium 'viBRate', fast 'viBRRRate'. Width is how far the pitch moves. Fast vibrato sets in sooner, and on a short note it sets in at once.",
-    swell: "Crescendo: the note starts quiet and grows. Amount is how much of the note it spends growing.",
-    fadeout: "The note dies away before its end instead of stopping. Amount is how early it starts going.",
-    bend: "Slides into the note from below (bend up) or from above (bend down), like a guitar string being pushed. Amount is how far it slides from.",
-    trill: "Flutters quickly between the note and the one just above it, the whole time it sounds.",
+      "A singer's shake: aaAaAaAaa. Speed is how fast it shakes: slow is 'vibrate', medium 'viBRate', fast 'viBRRRate'. Width is how far the note wobbles each time.",
+    swell: "Starts tiny and comes at you: mmmMMMM. Grows for is how much of the note it takes to get there.",
+    fadeout: "Leaves slowly: AAAaaa... Starts going is how early it begins to leave.",
+    bend: "Slides up into it: the note starts a bit low and pushes up to where it belongs. Slides down into it: it starts a bit high and falls there. From how far is where it starts, up to two keys away.",
+    trill: "Two neighbours, very fast: dididididi.",
     song: "Numbers along the top are bars; the lines inside are beats. The Song is your layers laid out on that line. Tap an empty spot on a lane to put that layer there, or use Add at the end. Tap a block to work on it: the arrows move it one sixteenth, repeats are any number, and Put after the one before starts it exactly where the block before it ends, so layers chain with no gap and no guessing. Everything snaps to sixteenths. The same layer can appear as many times as you like, and fixing the layer fixes every copy. Write it down uses the Song whenever it has blocks.",
     block:
       "One appearance of a layer in the Song. Its length is the layer's whole-bar cycle times its repeats: a 2-bar layer at x3 is 6 bars long. A layer that lasts 3.9 bars counts as 4, so the next block waits for the bar line (switch whole-bar repeats off in Settings to use the exact length).",
@@ -579,4 +588,4 @@ const fixId = (v) => (DB.IDS.includes(v) ? v : DB.ALIAS[v] || "piano");
 const IN = (id) => DB.INST[id] || DB.INST[DB.ALIAS[id]] || DB.INST.piano;
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("db", "1.3.1c");
+window.SCRIBE_FILES.arrived("db", "1.4");

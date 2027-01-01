@@ -561,4 +561,4 @@ const FX_ON = ["v", "s", "f", "b", "t", "r", "w", "wa", "st", "sl", "h", "c", "e
 const fxAny = (fx) => !!fx && FX_ON.some((k) => !!fx[k]);
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("shape-sound", "1.3.1c");
+window.SCRIBE_FILES.arrived("shape-sound", "1.4");

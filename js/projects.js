@@ -201,4 +201,4 @@ function wireProjects() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("projects", "1.3.1c");
+window.SCRIBE_FILES.arrived("projects", "1.4");

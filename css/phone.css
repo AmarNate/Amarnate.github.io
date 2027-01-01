@@ -25,7 +25,7 @@
     padding: 0 8px 6px;
   }
   #strip .lay {
-    width: 108px;
+    width: 122px;
   }
   #zKb .zhead {
     padding: 5px 8px;
@@ -217,5 +217,5 @@
 
 /* this file's own sign: index.html looks for it to know the file arrived, and from which version */
 :root {
-  --in-phone: "1.3.1c";
+  --in-phone: "1.4";
 }

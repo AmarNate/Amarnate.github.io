@@ -10,7 +10,7 @@ Music arrives in my head as whole tracks: beat, melody, background layers. I can
 - **Layers.** Record one part at a time (drums, bass, keys, voices, guitars) and hear them together or alone
 - **Tempo from feel.** Tap the drums by feel; the Scribe works out the tempo from your hits, then tightens them to the beat
 - **Hum it first.** Hum a melody into the mic and it becomes notes, with tools to fix what the voice got wrong
-- **Per-note touches.** Give a single note vibrato, a swell, a bend, a trill, a roll and more
+- **Per-note touches.** Make a single note shake, grow, slide in, roll, fall down the stairs and more, all at once if you like
 - **Song view.** Arrange layers into a full song with repeats
 - **Exports for humans and machines.** Sheet music (MusicXML), MIDI, a text score (ABC), WAV mix and stems
 - **Never lose a sketch.** Autosave, backups and a shareable track code

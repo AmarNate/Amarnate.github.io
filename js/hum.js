@@ -412,4 +412,4 @@ function wireHum() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("hum", "1.3.1c");
+window.SCRIBE_FILES.arrived("hum", "1.4");

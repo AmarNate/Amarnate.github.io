@@ -237,4 +237,4 @@ function wireMidiIn() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("midi-in", "1.3.1c");
+window.SCRIBE_FILES.arrived("midi-in", "1.4");

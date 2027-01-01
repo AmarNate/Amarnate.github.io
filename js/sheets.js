@@ -377,4 +377,4 @@ function wireFind() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("sheets", "1.3.1c");
+window.SCRIBE_FILES.arrived("sheets", "1.4");

@@ -2,6 +2,31 @@
 
 Carried from memory on 5 Dec 2026 (the builds before this file existed). Newest first. Track code versions in brackets.
 
+## α1.4 · 1 Jan 2027 [SCR11]
+Asked: "the effects are overwriting each other", "can you just check if they like should sound as they are supposed to", "better names". He heard all of it on a listening page before it went in: 12 of 12 fixes "that's it", every name kept or taken.
+
+**What the test before touching showed:** many pairs of options where one left nothing of the other, every pair of stamps among them; 7 sliders and every touch did nothing on drums; held notes went silent after three seconds; Grit made a sound up to 15 dB louder; single notes were up to half a key out of tune (the choir) and the sounds 19 dB apart in loudness.
+
+**The effects**
+- **Every option is a step of its own** (`js/shape-sound.js`). Whatever moves the pitch adds to one sum; filters and colours stand in a row; whatever moves the loudness is a gain of its own in a row. Nothing sets a value somebody else set.
+- **Digital is new.** A tiny slice of the recording goes round on a whole number of waves: the pitch is a straight line, it rubs against itself 33 to 41 times a second, and moves between notes are stairs.
+- **Drums go through the same row**, so all 16 sliders and all 14 touches work on them.
+- **A roll on a drum, a timpani or a taiko** is many strokes that carry each other, one rumble. On anything else it is still the rolled R.
+- **Stamps add up.** "A later stamp wins" (α1.2) is gone. Two that push the same way go further than either; taking one off gives back exactly what was there. A slider moved by hand is where the later stamps push from (the track code keeps that as `at`).
+- Swell, fade and bend have a slider each. One Amount used to set all three.
+- Length works past the middle, Punch makes slow recordings start at once, Dies out waits until a slow recording has come up.
+
+**The sounds**
+- Every note of every recording is tuned and levelled (`js/tuned.js`, written by `tools/measure_sounds.py`). Contrabass and Timpani come from the second set on the sound server: the first had no contrabass above middle C, and its timpani were not in tune with each other.
+- A held note goes round instead of going silent, where the sound is one that can be held.
+- **Old sketches:** their layers are turned by as much as their sound moved, the other way, so the balance stays. A layer whose sound had to come down and was already at the top can't be turned up further and comes back a little quieter. Every sketch sounds a bit different, because the effects in it now do what they say.
+
+**The names.** Sounds: Ooh choir → Choir, ooh, Choir → Choir, aah, Lead voice → Synth singer, Synth choir → Machine choir, Choir pad → Choir mist, Halo → Glow, Warm pad → Blanket, New age → Bell and mist, Bowed pad → Singing glass, Sweep pad → Slow opening, Poly pad → 80s synth, Metal pad → Humming metal, Atmosphere → Strings in fog, Soundtrack → Opening scene, Crystal → Tiny bells, Echoes → Answering itself, Sci-fi → Spaceship, Rain → Ice rain, Clean grand → Piano, clean, Piano → Piano, wooden, Bright piano → Piano, glassy, Electric piano → 70s piano, Organ → Church organ, Pizzicato → Plucked violins, Synth → Buzzy synth, Strings → String orchestra, Bass → Bass guitar, Acoustic → Guitar, steel strings, Nylon → Guitar, soft strings, Electric → Electric guitar, Jazz gtr → Jazz guitar, Muted gtr → Muted guitar, Overdrive → Crunchy guitar, Distortion → Heavy guitar, Harmonics → Guitar chimes, Horn → French horn, Brass → All the brass. Sliders: Bite → Punch, Fade → Dies out, Length → Rings on, Tail → Small room, Room → Big room, Double → Two of you, Darken → Behind a door, Drift → Seasick, Harmonies → Choir of you, Pulse → Beating. Touches: swell → grows, fade → dies away, bend up → slides up into it, bend down → slides down into it, slide from → slide from the last one, choke → cut off, one echo → repeats. Every help line behind them is rewritten: what you hear, sounds spelled out. Names take two lines where one was too short.
+
+**Checks:** `tools/check_sound.py` is new (54 lines: in tune, held, Digital, Grit, rolls, stamps). `tools/probe_mix.py` finds no pair wiped out except where the sound is already over (nothing is left to cut when Dies out has ended the note).
+
+**No guide was looked up for sound:** modern-web-guidance has nothing on it that fits.
+
 ## α1.3.1c · 1 Jan 2027 [SCR11]
 Asked: "do we do Scribe finally, like full on?" Step 2 of NEXT.md, the split, first and alone.
 

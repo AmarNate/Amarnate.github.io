@@ -497,4 +497,4 @@ function wireRecover() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("saving", "1.3.1c");
+window.SCRIBE_FILES.arrived("saving", "1.4");

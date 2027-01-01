@@ -236,5 +236,5 @@ body.song-view .toast {
 
 /* this file's own sign: index.html looks for it to know the file arrived, and from which version */
 :root {
-  --in-song: "1.3.1c";
+  --in-song: "1.4";
 }

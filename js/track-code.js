@@ -372,4 +372,4 @@ function adopt(o, label, at, asIs) {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("track-code", "1.3.1c");
+window.SCRIBE_FILES.arrived("track-code", "1.4");

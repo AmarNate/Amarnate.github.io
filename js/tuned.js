@@ -190,4 +190,4 @@ const TUNED = Object.freeze({
 });
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("tuned", "1.3.1c");
+window.SCRIBE_FILES.arrived("tuned", "1.4");

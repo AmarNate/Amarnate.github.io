@@ -72,42 +72,43 @@ Run: `python3 tools/get_sounds.py` once, then `check_functions.py phone`, `check
 | move the layer to another project, from The layer | both |  |
 | reset shape, empty it, delete | both |  |
 | hand the ending: fade, echo, hall into another layer | both |  |
-| Shape · Bite: the slider sets it and the layer's sound changes | both |  |
-| Shape · Fade: the slider sets it and the layer's sound changes | both |  |
+| Shape · Punch: the slider sets it and the layer's sound changes | both |  |
+| Shape · Dies out: the slider sets it and the layer's sound changes | both |  |
 | Shape · Auto-tune: the slider sets it and the layer's sound changes | both |  |
-| Shape · Length: the slider sets it and the layer's sound changes | both |  |
-| Shape · Tail: the slider sets it and the layer's sound changes | both |  |
-| Shape · Room: the slider sets it and the layer's sound changes | both |  |
+| Shape · Rings on: the slider sets it and the layer's sound changes | both |  |
+| Shape · Small room: the slider sets it and the layer's sound changes | both |  |
+| Shape · Big room: the slider sets it and the layer's sound changes | both |  |
 | Shape · Echo: the slider sets it and the layer's sound changes | both |  |
-| Shape · Double: the slider sets it and the layer's sound changes | both |  |
+| Shape · Two of you: the slider sets it and the layer's sound changes | both |  |
 | Shape · Swirl: the slider sets it and the layer's sound changes | both |  |
-| Shape · Darken: the slider sets it and the layer's sound changes | both |  |
+| Shape · Behind a door: the slider sets it and the layer's sound changes | both |  |
 | Shape · Grit: the slider sets it and the layer's sound changes | both |  |
 | Shape · Breath: the slider sets it and the layer's sound changes | both |  |
-| Shape · Drift: the slider sets it and the layer's sound changes | both |  |
+| Shape · Seasick: the slider sets it and the layer's sound changes | both |  |
 | Shape · Digital: the slider sets it and the layer's sound changes | both |  |
-| Shape · Harmonies: the slider sets it and the layer's sound changes | both |  |
-| Shape · Pulse: the slider sets it and the layer's sound changes | both |  |
+| Shape · Choir of you: the slider sets it and the layer's sound changes | both |  |
+| Shape · Beating: the slider sets it and the layer's sound changes | both |  |
 | Stamps: the pool opens, a stamp goes on, comes off, As it is clears | both |  |
 | Hear it plays the layer in its shape | both |  |
 | Shape with a note picked: only that note, and back to the layer's shape | both |  |
 | Touch · vibrato: on, off, and it rides in the track code | both |  |
-| Touch · swell: on, off, and it rides in the track code | both |  |
-| Touch · fade: on, off, and it rides in the track code | both |  |
-| Touch · bend up: on, off, and it rides in the track code | both |  |
-| Touch · bend down: on, off, and it rides in the track code | both |  |
+| Touch · grows: on, off, and it rides in the track code | both |  |
+| Touch · dies away: on, off, and it rides in the track code | both |  |
+| Touch · slides up into it: on, off, and it rides in the track code | both |  |
+| Touch · slides down into it: on, off, and it rides in the track code | both |  |
 | Touch · trill: on, off, and it rides in the track code | both |  |
 | Touch · roll: on, off, and it rides in the track code | both |  |
 | Touch · wub: on, off, and it rides in the track code | both |  |
 | Touch · wah: on, off, and it rides in the track code | both |  |
 | Touch · stairs: on, off, and it rides in the track code | both |  |
-| Touch · slide from: on, off, and it rides in the track code | both |  |
+| Touch · slide from the last one: on, off, and it rides in the track code | both |  |
 | Touch · hiccup: on, off, and it rides in the track code | both |  |
-| Touch · choke: on, off, and it rides in the track code | both |  |
-| Touch · one echo: on, off, and it rides in the track code | both |  |
+| Touch · cut off: on, off, and it rides in the track code | both |  |
+| Touch · repeats: on, off, and it rides in the track code | both |  |
 | Vibrato's speed and width, and its four words | both |  |
 | Every knob a touch brings with it | both |  |
-| Amount moves swell, fade and bend | both |  |
+| Swell, fade and bend each have their own amount, and one never moves another | both |  |
+| A drum note takes every touch | both |  |
 | all notes copies the touches, clear takes them off | both |  |
 | The notepad keeps what is typed | both |  |
 | Song: a lane picks a layer, place puts it at the cursor | both |  |

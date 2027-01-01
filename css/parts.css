@@ -428,5 +428,5 @@ input[type="range"]::-webkit-slider-thumb {
 
 /* this file's own sign: index.html looks for it to know the file arrived, and from which version */
 :root {
-  --in-parts: "1.3.1c";
+  --in-parts: "1.4";
 }

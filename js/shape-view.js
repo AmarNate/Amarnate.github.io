@@ -22,7 +22,7 @@ function paintShape() {
     (l && notes.length
       ? foldBox("touch", "Touches for this note", touchStrip(l))
       : l && l.ev.length
-        ? '<p class="note">Tap a note in the picture to give just that note a touch (vibrato, swell, bend) or its own shape.</p>'
+        ? '<p class="note">Tap a note in the picture to give just that note a touch (make it shake, grow, slide in) or its own shape.</p>'
         : "") +
     (l
       ? '<div class="sl"><div class="st"><span>Layer volume</span><span class="sv" id="svLayVol">' +
@@ -248,4 +248,4 @@ function stackBox() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("shape-view", "1.3.1c");
+window.SCRIBE_FILES.arrived("shape-view", "1.4");

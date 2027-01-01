@@ -221,4 +221,4 @@ async function exportAudio(stems) {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("audio-out", "1.3.1c");
+window.SCRIBE_FILES.arrived("audio-out", "1.4");

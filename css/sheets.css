@@ -418,9 +418,8 @@ textarea {
   padding: 5px 6px;
   font-size: 11px;
   font-weight: 900;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: 1.15;
+  overflow-wrap: break-word;
   color: currentColor;
 }
 .lane-l small {
@@ -498,5 +497,5 @@ textarea {
 
 /* this file's own sign: index.html looks for it to know the file arrived, and from which version */
 :root {
-  --in-sheets: "1.3.1c";
+  --in-sheets: "1.4";
 }

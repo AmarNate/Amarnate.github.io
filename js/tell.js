@@ -164,4 +164,4 @@ function wireTell() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("tell", "1.3.1c");
+window.SCRIBE_FILES.arrived("tell", "1.4");

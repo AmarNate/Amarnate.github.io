@@ -9,18 +9,8 @@ and two new things of his. It gets its own orchestration. It moves in pieces, on
    the health check found", by the step it belongs to. What couldn't wait went out as α1.3.1b.
 2. ~~**The split** of the one big file into pieces.~~ Done 1 Jan 2027, α1.3.1c: 34 code files, 11 style files, one that starts
    it all. Nothing he sees or hears changed.
-3. **The effects, moved up (1 Jan 2027):** everything stacks, works on every sound, and says exactly what it does. It leans on
-   neither tempo nor the beat grid, and it is what he has brought up most often (19 Nov, 23 Dec, 1 Jan).
-   **Built on the branch `sounds` (1 Jan 2027), not live. Waiting for his ears and his names.** He listens on the page "The Scribe:
-   hear it, name it" (artifact cb3a9ed2-a788-45b8-be9b-84f6a7f46683; his answers are its `picks`: f_ = is it right, the rest = names).
-   In it: every option its own step in a row (pitch bus, tone, loudness), all of them on drums too; Digital from scratch; a real roll
-   on drums, timpani, taiko; stamps add up; swell, fade and bend each with their own amount; held notes go round; every recording
-   tuned and levelled note by note (`js/tuned.js`, written by `tools/measure_sounds.py`); Contrabass and Timpani from the MusyngKite
-   set; an old sketch's layers are turned the other way so its balance stays. Proof: `tools/check_sound.py` 54 of 54, functions 132
-   and 136, kept work 59 of 60, hands 12 of 13 (the two left are for step 5: the next key under a sliding finger, a hum killed midway).
-   Still to do before it goes live: his rulings in, names into the db and every help line (Shape's and the touches' notes still
-   describe the old Digital), the cold review, the records, version, fallback folder, the lesson. Left for the new look: a shape on one
-   note is still a full copy of the layer's.
+3. ~~**The effects:** everything stacks, works on every sound, says what it does, and every sound and option has a name he
+   understands.~~ Done 1 Jan 2027, α1.4.
 4. **Tempo that runs by itself** (his word of 1 January, below).
 5. **One shared beat grid** that every layer snaps to. The new song building and the singing both stand on it. Then **the recorder
    for singing.**
@@ -33,16 +23,6 @@ and two new things of his. It gets its own orchestration. It moves in pieces, on
 Saving, backups, undo, two fingers, the phone's keyboard, double presses and code hidden in a track code are fixed in α1.3.1b.
 The rest waits for its step:
 
-- **The effects**
-  - Held notes go silent after three seconds: every recording is 3.1 seconds long and nothing keeps it going, while the picture
-    shows a long note.
-  - Drum pads ignore seven sliders and every touch. Shape shows swell and fade on a drum note and they do nothing; choke's own
-    note says "Drums and stabs love it" and drums don't get it.
-  - Grit at 30% makes a recorded sound about five times louder (+14 to +15 dB).
-  - The sounds don't start level: next to the kick, the piano plays at about a fortieth.
-  - Length does almost nothing between halfway and full on piano and timpani: the note has already died.
-  - The list of options that wipe each other out holds on the real recordings (see "Nothing overwrites anything").
-  - All of it changes how old sketches sound, so he hears old next to new before any of it stays.
 - **The singing recorder:** it keeps what is sung while it is being sung (a hum is kept only after stop), and it knows how late
   the headphones are.
 - **The new look**
@@ -52,7 +32,7 @@ The rest waits for its step:
   - An icon for the home screen, and opening without a network. Neither exists.
   - The home: the other four apps got an arrival and a quiet idle screen of their own on 7 Dec 2026. The Scribe was left out because
     this overhaul was coming.
-- **No step yet, his call:** a finger that slides from one key onto the next doesn't play it.
+- **With the singing recorder:** a finger that slides from one key onto the next doesn't play it.
 
 **For his hands:** headphones on and record along (does the layer land late?); hum something real; two fingers on the phone; the
 silent switch; Mail and Share; whether everything is there after the phone drops the page.
@@ -89,60 +69,19 @@ Everything may be reworked. What has to come out of it: the Song part lots bette
 - **A recorder for actual singing:** his voice, recorded and kept as a layer of its own. (Today's hum only turns into notes, and the hum itself stays a memo.)
 - **Song building made much faster:** layers sync to the beat, transitions can be added between parts, and more along that line.
 
-## Nothing overwrites anything (23 Dec 2026)
+## The rule for every option from now on
 
-His word: the options don't stack, they overwrite. It is true. `tools/probe_mix.py` plays every pair of the 16 sliders and 13
-touches into a file with the app's own voices and compares them (α1.3.1a, one held note; run again in the health check on the
-real recordings, and the table below holds).
+Nothing overwrites anything: a new option is a step of its own in `js/shape-sound.js` and `tools/probe_mix.py` has to find no pair
+it wipes out (except where the sound is already over). It works on every sound, drums too. Its name is one he gave or kept; its help
+says what is heard, in plain words, the sound spelled out (brrrr, bRRrrr and BRRR are three different things), and never explains a
+term with a term.
 
-**Stamps.** Stacking any two overwrites something in 110 of 110 orders. On average two thirds of the first stamp is gone:
-all 11 set Length and Tail, 10 set Bite, 9 set Room. The cause is the rule from α1.2, "a later stamp wins on a shared slider".
-**That rule is retired.** Two stamps together have to be heard together. How they add up is for that session to work out and
-prove by the probe; taking one off still gives back what was there before.
-
-**Sliders and touches.** Turning on the right one leaves nothing of the left one:
-
-| This | is wiped out by |
-| --- | --- |
-| Fade (slider) | the swell touch, the fade touch |
-| Drift | Auto-tune |
-| bend | Auto-tune, hiccup |
-| slide from | Auto-tune, bend, hiccup |
-| fade (touch) | choke |
-| choke | the Fade slider; roll leaves about a sixth of it |
-| Length | the Fade slider, the fade touch, choke (the note is already over, so this may be right: decide per pair) |
-
-Why: the pitch touches all write over one pitch, and swell and fade throw away the loudness the sliders had already set.
-
-**Drum pads.** Seven sliders do nothing there: Bite, Fade, Auto-tune, Length, Breath, Drift, Harmonies. The touches never reach
-the pads at all.
-
-**A shape on a single note** is a full copy of the layer's. After that, changing the layer no longer changes that note.
-
-**Passes when** the probe finds no pair where one option wipes out another, on a held voice, a piano, a timpani and a pad, except
-pairs written down here with the reason. An option that can't do anything on a sound says so instead of pretending.
-
-## The words (23 Dec 2026)
-
-He knows what reverb is. Others are hard to understand even in their simple version, because they don't say exactly what they do.
-
-- **A name people already know wins** where there is one (reverb, echo, vibrato). Where there is none, the name says what is heard.
-- **Every option says exactly what it does, in one line:** what changes in the sound, and what the two ends of the slider do. No
-  picture words standing in for it ("smacks", "a cathedral", "full T-Pain" can stay beside it, not instead of it).
-- **Never a term explained with another term.** Sounds written out are clearer to him than any word: brrrr (even and soft), bRRrrr
-  (swells and lets go) and BRRR (hard and stays hard) are three different things. Where a sound can be spelled, it is spelled.
-- **He can hear it:** one tap plays the note without the option and then with it.
-- All of it, old next to new, goes to him as one table before it goes into the app: names are his.
+**Left for the new look:** in the app, one tap plays a note without the option and then with it (the listening page had it, the app
+doesn't). A shape on a single note is a full copy of the layer's, so changing the layer no longer changes that note.
 
 ## What he found playing α1.3.1 (19 Nov 2026)
 
-**Sound**
-- Roll on a drum silences it and brings it back in bursts. He wants one continuous rumble for a timpani intro, with no hit heard starting over; tapping it by hand restarts audibly. The intro is written out in his own notepad, in that sketch: the roll is tuned against it.
-- Darken and Grit change how swell behaves: silence, then a sudden jump in volume. No setting may change another.
-- Every setting and touch has to work on every sound: drums, keys, voices.
-
 **Words**
-- Some names don't say what will be heard (vibrato's "width" is how far it wobbles). Each gets a plain line on what it does.
 - Tempo is unclear even with its help.
 
 **Screen**

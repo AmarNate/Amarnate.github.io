@@ -50,7 +50,7 @@ Every ruling he gave, in his words where they were kept. Every pass re-runs this
 | --- | --- | --- | --- |
 | 1 | 23 Dec 2026 | Reports go to the address made for his apps, innate.app.builds@gmail.com. | `tools/check_tell.py`: the mail has his address and the version |
 | 2 | 23 Dec 2026 | The maker's name is InNate Corporus, small, next to the feedback spot. | `MADE_BY` in `js/tell.js`, one place; the still of the sheet |
-| 3 | 23 Dec 2026 | Options stack; none overwrites another. Replaces "a later stamp wins" (α1.2). Not built yet, see NEXT.md. | `tools/probe_mix.py` finds no pair wiped out |
+| 3 | 23 Dec 2026 | Options stack; none overwrites another. Replaces "a later stamp wins" (α1.2). Built in α1.4. | `tools/probe_mix.py` finds no pair wiped out (built in α1.4) |
 
 ## α1.3.1b · 23 Dec 2026
 
@@ -64,3 +64,12 @@ Every ruling he gave, in his words where they were kept. Every pass re-runs this
 | # | Date | Ruling | What proves it |
 | --- | --- | --- | --- |
 | 6 | 1 Jan 2027 | The one big file is split, first and alone. Nothing he sees, hears or presses changes. | every check of the version before with the same result; `tools/check_same_sound.py` |
+
+## α1.4 · 1 Jan 2027
+
+| # | Date | Ruling | What proves it |
+| --- | --- | --- | --- |
+| 7 | 1 Jan 2027 | Digital is right: a ruler line that rubs against itself and jumps to the next note. Heard on a voice, a bass, and with echo and a second voice under it: "that's it". | `tools/check_sound.py`, the part "Digital" |
+| 8 | 1 Jan 2027 | The rolls, the tuning, the loudness, the held notes and the stacking: "that's it" on all twelve. | `tools/check_sound.py` |
+| 9 | 1 Jan 2027 | The names of every sound, slider, touch and stamp, as in the changelog of α1.4. Nothing gets another name without him. | the names in `js/db.js` |
+| 10 | 1 Jan 2027 | A help line says what is heard, in plain words, with the sound spelled out. Never a term explained with a term. | the help in `js/db.js`, read |

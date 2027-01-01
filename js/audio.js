@@ -56,4 +56,4 @@ const PACKS = {};
 const packState = (id) => (PACKS[id] ? PACKS[id].state : "none");
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("audio", "1.3.1c");
+window.SCRIBE_FILES.arrived("audio", "1.4");

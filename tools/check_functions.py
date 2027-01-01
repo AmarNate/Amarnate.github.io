@@ -224,7 +224,7 @@ def sl(k, n):
     @line(f"Shape · {n}: the slider sets it and the layer's sound changes", f"data-k={k}", view="shape")
     def _(pg, sz, k=k):
         slide(pg, f"#sk_{k}", .85); v = L(pg)["sh"][k]; h = ev(pg, "(k) => mix(0,null).find(e => e.lay==='La').sh[k]", k); return abs(v - .85) < .05 and h == v, v
-for k, n in [("bite", "Bite"), ("fade", "Fade"), ("tune", "Auto-tune"), ("len", "Length"), ("tail", "Tail"), ("room", "Room"), ("echo", "Echo"), ("dbl", "Double"), ("swirl", "Swirl"), ("dark", "Darken"), ("grit", "Grit"), ("breath", "Breath"), ("warp", "Drift"), ("chrome", "Digital"), ("harm", "Harmonies"), ("pulse", "Pulse")]: sl(k, n)
+for k, n in [("bite", "Punch"), ("fade", "Dies out"), ("tune", "Auto-tune"), ("len", "Rings on"), ("tail", "Small room"), ("room", "Big room"), ("echo", "Echo"), ("dbl", "Two of you"), ("swirl", "Swirl"), ("dark", "Behind a door"), ("grit", "Grit"), ("breath", "Breath"), ("warp", "Seasick"), ("chrome", "Digital"), ("harm", "Choir of you"), ("pulse", "Beating")]: sl(k, n)
 @line("Stamps: the pool opens, a stamp goes on, comes off, As it is clears", "data-act=pool data-pre data-unstamp", view="shape")
 def _(pg, sz):
     tap(pg, "#panel [data-act=pool]"); n = pg.locator("[data-pre]").count(); tap(pg, "[data-pre='6']"); a = L(pg)["sh"]["harm"]; tap(pg, "[data-pre='1']"); b = L(pg)["sh"]["st"]; tap(pg, "[data-unstamp='0']"); c = L(pg)["sh"]["st"]; tap(pg, "[data-pre='0']"); d = L(pg)["sh"]; return n == 12 and a == .55 and b == [6, 1] and c == [1] and d["st"] == [] and d["fade"] == 0, f"{n} {a} {b} {c}"
@@ -232,7 +232,7 @@ def _(pg, sz):
 def _(pg, sz): tap(pg, A("hearit")); pg.wait_for_function("playing", timeout=20000); p = peak(pg); ev(pg, "stop()"); return p > .01, p
 @line("Shape with a note picked: only that note, and back to the layer's shape", "data-act=undress", view="shape")
 def _(pg, sz): pick(pg, 1); slide(pg, "#sk_room", .8); l = L(pg); a = l["ev"][1]["sh"]["room"], l["sh"]["room"]; tap(pg, A("undress")); return a[0] > .7 and a[1] == 0 and not L(pg)["ev"][1].get("sh"), a
-TK = [("v", "vibrato"), ("s", "swell"), ("f", "fade"), ("bu", "bend up"), ("bd", "bend down"), ("t", "trill"), ("r", "roll"), ("w", "wub"), ("wa", "wah"), ("st", "stairs"), ("sl", "slide from"), ("h", "hiccup"), ("c", "choke"), ("e", "one echo")]
+TK = [("v", "vibrato"), ("s", "grows"), ("f", "dies away"), ("bu", "slides up into it"), ("bd", "slides down into it"), ("t", "trill"), ("r", "roll"), ("w", "wub"), ("wa", "wah"), ("st", "stairs"), ("sl", "slide from the last one"), ("h", "hiccup"), ("c", "cut off"), ("e", "repeats")]
 def tk(k, n):
     @line(f"Touch · {n}: on, off, and it rides in the track code", f"data-tk={k}", view="shape")
     def _(pg, sz, k=k):

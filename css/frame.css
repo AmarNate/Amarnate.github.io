@@ -390,9 +390,9 @@
   font-size: 13px;
   font-weight: 900;
   color: currentColor;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* α1.4: the names say more now, so they take two lines and are never cut */
+  overflow-wrap: break-word;
+  line-height: 1.14;
 }
 .lay .lm {
   font-size: 11px;
@@ -446,12 +446,10 @@
 }
 #panel .rail-bar .name {
   flex: 0 1 auto;
-  max-width: 84px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: 92px;
+  line-height: 1.15;
   font-size: 10px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--blue);
   font-weight: 800;
@@ -505,5 +503,5 @@
 
 /* this file's own sign: index.html looks for it to know the file arrived, and from which version */
 :root {
-  --in-frame: "1.3.1c";
+  --in-frame: "1.4";
 }
