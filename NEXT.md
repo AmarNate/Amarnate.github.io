@@ -52,6 +52,9 @@ silent switch; Mail and Share; whether everything is there after the phone drops
 Everything may be reworked. What has to come out of it: the Song part lots better, a better look, and names he understands at once
 ("sometimes I'm really confused as to what is what").
 
+- **The Song is built from parts, and a part is made of layers.** He records one instrument at a time, so layers stay exactly as they
+  are: each its own, recorded, heard and shaped alone. A part is a few of them put together; the same layer can be in many parts.
+- **Tempo, proposed to him, not ruled yet:** how fast your head nods. Read from the drums, never a number he has to touch.
 - **"Hand the ending to"** sounds complicated to him. It goes as a thing of its own; what was good in it becomes part of the transitions.
 - **Digital is the wrong sound today.** It is a robot voice (the note multiplied by a low tone, crunch, a metallic band). What he
   means, described by him on two songs in December and confirmed on a picture of the sound:
