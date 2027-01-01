@@ -1,34 +1,7 @@
 "use strict";
-/* The Scribe · tempo.js: tempo from this layer, tighten to the beat, fit to key, and the song as blocks */
+/* The Scribe · tempo.js: tighten to the beat, even holds, fit to key, moving notes, and the song as notes */
 
-/* =========================== TEMPO FROM FEEL ============================ */
-/* read the tempo out of how a layer was punched: try every tempo, score how
-   close the hits fall to an 8th-note grid, how many land on whole beats, and
-   whether the take is a whole number of bars. mild pull toward 90-140. */
-function detectTempo(l) {
-  const on = eventsOf(l)
-    .map((e) => e.start)
-    .sort((a, b) => a - b);
-  if (on.length < 3) return null;
-  const len = layLen(l);
-  let best = null;
-  for (let b = 56; b <= 190; b += 0.5) {
-    const beat = 60000 / b,
-      g = beat / 2;
-    let err = 0,
-      onBeat = 0;
-    on.forEach((t) => {
-      err += Math.abs(t - Math.round(t / g) * g) / g;
-      if (Math.abs(t - Math.round(t / beat) * beat) < beat * 0.18) onBeat++;
-    });
-    err /= on.length;
-    const bars = len / (4 * beat);
-    const s =
-      err + 0.5 * (1 - onBeat / on.length) + 0.12 * Math.abs(bars - Math.round(bars)) + 0.002 * Math.abs(b - 115);
-    if (!best || s < best.s) best = { s, b };
-  }
-  return Math.round(best.b);
-}
+/* =========================== TIMING ===================================== */
 const onGrid = (ms, u) => Math.max(0, Math.round(Math.round(ms / u) * u)); /* whole ms, so the code stays small */
 function tighten(l) {
   const u = unitMs(),
@@ -153,49 +126,18 @@ function stretchPicked(l, ms) {
   keepInside(l, was);
   return true;
 }
-/* tempo from this layer: reads the tempo out of its hits and sets it */
-function fitToBeat(l) {
-  const was = insideNotes(l);
-  const b = detectTempo(l);
-  if (b) setBpm(b);
-  const u = unitMs();
-  l.ev.forEach((e) => {
-    e.start = onGrid(e.start, u);
-    e.dur = Math.max(Math.round(u), onGrid(e.dur, u));
-    e.rawDur = e.dur;
-  });
-  /* a run that was already dead even (a straight roll) gets spaced exactly; a
-     real pattern with long and short gaps is left as it was punched */
-  if (l.ev.length >= 3) {
-    const ev = l.ev.slice().sort((a, b) => a.start - b.start);
-    const gaps = [];
-    for (let i = 1; i < ev.length; i++) gaps.push(ev[i].start - ev[i - 1].start);
-    const mean = gaps.reduce((a, c) => a + c, 0) / gaps.length;
-    const sd = Math.sqrt(gaps.reduce((s, g) => s + (g - mean) * (g - mean), 0) / gaps.length);
-    if (mean > 0 && sd / mean < 0.15) {
-      const step = Math.max(Math.round(u), onGrid(mean, u)),
-        t0 = ev[0].start;
-      ev.forEach((e, i) => {
-        e.start = Math.round(t0 + i * step);
-      });
-    }
-  }
-  l.trimIn = onGrid(l.trimIn || 0, u);
-  keepInside(l, was);
-}
-
 /* =========================== SONG ====================================== */
 /* a block is one appearance of a layer at a bar. its cycle is the layer's
    whole-bar length; reps plays that cycle back to back. the layer is the
    source: nothing is copied into the block. */
 const cycleMs = (l) => loopBars(l) * barMs();
-/* every note the song will sound, block by block */
+/* every note the song will sound: the parts, and the blocks put down by hand */
 function songMix() {
-  const out = [];
+  const out = partsMix();
   song.forEach((b) => {
     const l = layers.find((x) => x.id === b.lay);
     if (!l || !l.ev.length || l.mute) return;
-    const ev = eventsOf(l),
+    const ev = soundsOf(l),
       cyc = cycleMs(l),
       t0 = b.bar * barMs();
     for (let k = 0; k < b.reps; k++)
@@ -205,6 +147,7 @@ function songMix() {
           inst: l.inst,
           sh: noteSh(l, e),
           start: t0 + k * cyc + e.start,
+          at: e.start,
           lay: l.id,
           blk: b.id,
           vol: layVol(l),
@@ -218,11 +161,11 @@ const songLenBars = () =>
     song.reduce((m, b) => {
       const l = layers.find((x) => x.id === b.lay);
       return l ? Math.max(m, b.bar + b.reps * loopBars(l)) : m;
-    }, 0),
+    }, arrEnd()),
   );
 /* what "play" and "write it down" mean right now */
-const useSong = () => song.length > 0 && songMix().length > 0;
+const useSong = () => song.length + arr.length > 0 && songMix().length > 0;
 const activeMix = () => (useSong() ? songMix() : mix());
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("tempo", "1.4");
+window.SCRIBE_FILES.arrived("tempo", "1.5");

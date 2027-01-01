@@ -5,7 +5,10 @@
 const newId = () => "L" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 /* how long a layer is before any trim, to the end of its last note */
 function rawLen(l) {
-  return l.ev.length ? Math.max(...l.ev.map((e) => e.start + e.dur)) : 0;
+  const notes = l.ev.length ? Math.max(...l.ev.map((e) => e.start + e.dur)) : 0;
+  return l.inst === "sing" && l.ev.length
+    ? Math.max(notes, Math.round(voxMs(l)))
+    : notes; /* a voice also has words with no note in them */
 }
 /* where a layer starts and ends after start from and cut after */
 function trimWindow(l) {
@@ -58,6 +61,8 @@ function keepInside(l, notes) {
 const barMs = () => (4 * 60000) / bpm;
 /* how many whole bars a repeating layer lasts at this tempo */
 function loopBars(l) {
+  if (l.round > 0)
+    return Math.max(1, Math.round(l.round / barMs())); /* α1.5: settled when the take ended, so it fits the others */
   return Math.max(1, Math.round(layLen(l) / barMs()));
 }
 /* how long one round of a repeating layer lasts */
@@ -83,7 +88,9 @@ function noteSh(l, e) {
 function layerAudible(l) {
   if (!playing || !l || l.mute || !l.ev.length) return false;
   if (soloId) return soloId === l.id;
-  if (playMode === "song") return song.some((b) => b.lay === l.id);
+  if (playMode === "song")
+    return song.some((b) => b.lay === l.id) || arr.some((a) => partOf(a.p).lays.some((x) => x.id === l.id));
+  if (playMode === "part") return !!partOf(partOn) && partOf(partOn).lays.some((x) => x.id === l.id);
   if (playMode === "ticked") return PICK(l);
   return true;
 }
@@ -97,11 +104,26 @@ function anchorLayer() {
     null
   );
 }
-/* every note that play will sound, repeats unrolled to the anchor's length */
+/* how long one round of this layer is, next to the others. a layer from before α1.5 follows the leading loop, as it did */
+function roundOf(l) {
+  const an = l.round > 0 ? null : anchorLayer();
+  return loopStep(an || l);
+}
+/* one note of a layer, ready for the mix */
+const mixed = (l, e, at) => ({
+  ...e,
+  inst: l.inst,
+  sh: noteSh(l, e),
+  at: e.start,
+  start: e.start + at,
+  lay: l.id,
+  vol: layVol(l),
+});
+/* every note that play will sound, every repeat going round */
 function mix(minTotal, keep) {
   const out = [],
-    an = anchorLayer(),
-    aL = an ? loopStep(an) : 0;
+    loops = layers.filter((l) => l.loop && !l.mute && l.ev.length),
+    aL = loops.length ? Math.max(...loops.map(roundOf)) : 0;
   const solid = layers.filter((l) => !l.loop && !l.mute && (!keep || keep(l))).map(layLen);
   let total = solid.length ? Math.max(...solid, 0) : 0;
   if (total <= 0 && aL > 0) total = aL * 4;
@@ -110,20 +132,35 @@ function mix(minTotal, keep) {
   layers.forEach((l) => {
     if (l.mute || !l.ev.length) return;
     if (keep && !keep(l)) return; /* 0.24: only the layers asked for (the ticked ones, usually) */
-    const ev = eventsOf(l);
-    if (!l.loop) {
-      ev.forEach((e) => out.push({ ...e, inst: l.inst, sh: noteSh(l, e), lay: l.id, vol: layVol(l) }));
-      return;
-    }
-    const step = aL || loopStep(l);
-    const reps = Math.max(1, Math.ceil(Math.max(total, step) / step));
-    for (let k = 0; k < reps; k++)
-      ev.forEach((e) =>
-        out.push({ ...e, inst: l.inst, sh: noteSh(l, e), start: e.start + k * step, lay: l.id, vol: layVol(l) }),
-      );
+    const ev = soundsOf(l),
+      step = roundOf(l);
+    const reps = l.loop ? Math.max(1, Math.ceil(Math.max(total, step) / step - 0.001)) : 1;
+    for (let k = 0; k < reps; k++) ev.forEach((e) => out.push(mixed(l, e, k * step)));
   });
   return out.sort((a, b) => a.start - b.start);
 }
+/* what plays in his ears during a take (α1.5): every layer that is in it goes round for as long as he needs, the ones that play
+   once too, so he is never left alone in the middle of a line. with no beat yet there is no round to go */
+function guideMix(keep) {
+  if (beatUnknown()) return mix(0, keep);
+  const out = [];
+  layers.forEach((l) => {
+    if (l.mute || !l.ev.length || !keep(l)) return;
+    const ev = soundsOf(l),
+      step = l.loop ? roundOf(l) : cycleMs(l);
+    for (let t = 0; t < GUIDE_MS; t += step) ev.forEach((e) => out.push(mixed(l, e, t)));
+  });
+  return out.sort((a, b) => a.start - b.start);
+}
+const GUIDE_MS = 300000;
+/* the longest round among the layers that are in his ears: a take starts on one of these */
+const guideRound = (not) =>
+  Math.max(
+    barMs(),
+    ...layers
+      .filter((l) => l !== not && PICK(l) && !l.mute && l.ev.length)
+      .map((l) => (l.loop ? roundOf(l) : cycleMs(l))),
+  );
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("layers", "1.4");
+window.SCRIBE_FILES.arrived("layers", "1.5");

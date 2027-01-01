@@ -2,6 +2,57 @@
 
 Carried from memory on 5 Dec 2026 (the builds before this file existed). Newest first. Track code versions in brackets.
 
+## α1.5 · 2 Jan 2027 [SCR11]
+Asked: "do your magic and then we do the end test after everything… adding patches doesn't make sense." Steps 4 to 7 of the overhaul in one
+build: tempo by itself, the singing recorder, the Song, and the new look.
+
+**The beat finds itself** (`js/beat.js`)
+- The first thing he plays that has a beat in it sets the tempo. Nothing counts him in before there is one. Later takes are put on the round
+  they were played in; a take that came in late as a whole moves back by that, and nothing inside it is moved against the rest.
+- How long a layer's round is, is kept in time and not in bars, so turning the tempo back and forth changes nothing for good.
+- A tempo set by hand stays, in Settings, and the app keeps its hands off it from then on. Old sketches keep the tempo they were made at.
+- Measured: 95 of 96 rhythms played by hand between 72 and 150 a minute were read right; of 40 rows with no beat in them, 2 were taken for one.
+
+**Singing** (`js/sing.js`, `js/tune.js`, `js/mic.js`)
+- The lit layers play in his ears while he sings. What comes out is a layer: his voice, with the notes that were heard in it. In tune pulls it
+  onto them; one note can be moved; every shape, stamp and touch works on it; it repeats, goes into parts and into every export.
+- The voice is laid out again wave by wave and never stretched, so it stays his. Measured: 38 hundredths of a key off comes back to within 5,
+  an octave up to within 4, and its own colour stays.
+- What is sung goes onto the device every two seconds. An app that gets closed in the middle brings it back as a layer next time. A tap beside
+  the sheet, or Esc, stops the take and keeps it; only Cancel drops it.
+- A voice doesn't fit into a track code, so the sketch can be saved as a file with the recordings inside. Without them the choir sings the notes.
+
+**Song** (`js/parts.js`, `js/parts-view.js`)
+- Layers become a part, parts become the song. The same layer can be in many parts. Between two parts is a knot with six ways: straight in,
+  melts into it, echoes over, holds its breath, drum roll in, wind up to it. "Hand the ending to" is gone as a thing of its own; old sketches
+  that used it still sound the same.
+- Laying layers out by hand is still there, behind its own button.
+
+**The look** (`DESIGN.md`): strings on lacquered silk. Every layer is a string with its melody in it, and it shakes when it sounds. One room at a
+time on the phone. An arrival for an empty sketch. His mark as the icon. It opens with no network.
+
+**Also:** a finger that slides across the keys plays them; the sounds are sorted in families, each with a line on what you hear; What's new is
+inside the app, with what every version brought; the old songs, exports and help were carried over.
+
+**A cold reviewer** found fifteen things, all fixed, each with its own line in `tools/check_song.py` or `tools/check_kept_work.py`. The worst: the
+first play after opening put the voice in late; "Slide it in time" did nothing towards earlier; everything sung after the last clear note was cut off;
+playing from the middle left the voice out.
+
+**Old sketches sound the same:** the sketch -109.1 dB apart (the old build against itself -109.6), the song -113.2 (-112.3). The track code keeps
+everything it held and adds three things (who leads the beat, the parts, their order). α1.4 opens what α1.5 writes.
+
+**Checks:** every control on the phone (142) and on the computer (145); work kept 62 of 62; beat, voice and parts 51 of 51 (new); sound 54 of 54; fingers
+13 of 13; files 10 lines, the offline copy among them; the look on every screen at five sizes (new: `tools/check_look.py`, which replaces
+`check_screens.py`). Two lines failed in the long run and pass alone: one read the message a moment too early, one counted a sound that was still on its
+way to the shelf, and that one was the app's own fault and is fixed.
+
+**The guides:** modern-web-guidance was searched for the offline copy, the home-screen app, the recorder, the moving background and the sheets. It has
+nothing on recording, sound or opening without a network. Two fit: the moving background (the cloth sleeps when nobody looks; it already did) and the
+sheets (one closes only when it was pressed and let go beside it, and it says its name to a screen reader).
+
+**Needs his hands:** his real voice with his headphones on (does it land where he sang it?); two fingers and sliding on the phone; the silent
+switch; the home-screen app and opening it with no network; how smoothly it moves on his own screen.
+
 ## α1.4 · 1 Jan 2027 [SCR11]
 Asked: "the effects are overwriting each other", "can you just check if they like should sound as they are supposed to", "better names". He heard all of it on a listening page before it went in: 12 of 12 fixes "that's it", every name kept or taken.
 

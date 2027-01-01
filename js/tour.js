@@ -10,46 +10,46 @@ const TOUR = [
   {
     sel: "#strip",
     h: "Your layers",
-    t: "Every take stacks here as a card. The tick says whether play includes it, \u25b6 plays it alone, \u266a silences it. + opens an empty layer; hum turns your voice into notes.",
+    t: "Every layer is a string, and its melody is drawn in it. Tap one to open it. The lamp on the left says whether play includes it, \u25b6 plays it alone. Under them: an empty one, sing, hum.",
   },
   {
     sel: "#bRec",
     h: "Record",
-    t: "Four ticks count you in, then play. Whatever you already recorded plays along, so parts stack. Press it again to stop.",
+    t: "The first take starts right away: just play. From the second one on, the rest plays along, round and round, and four ticks count you in. Press it again to stop.",
   },
   {
     sel: "#zKb",
     desk: true,
     h: "The keyboard",
-    t: "Your computer keys play it: the letters are printed on the keys (Z to M, then Q to U). Sound picks the instrument; the arrows move the octaves.",
+    t: "Your computer keys play it: the letters are printed on the keys (Z to M, then Q to U). Its name picks the instrument; the arrows move the octaves.",
   },
   {
     sel: "#zKb",
     desk: false,
     h: "The keyboard",
-    t: "Tap this strip to open it. It opens by itself when you press record. Sound picks the instrument; the arrows move the octaves.",
-  },
-  {
-    sel: "#panel",
-    h: "The work panel",
-    t: "The picture is the selected layer's notes. Tap one to pick it, drag it to move it, the green marks trim the start and the end. Tap the time under the picture to play from there.",
+    t: "Tap this strip and it slides up. It comes up by itself when you record. Its name picks the instrument; the arrows move the octaves.",
   },
   {
     sel: "#seg",
-    h: "Four views",
-    t: "Layers is the take. Shape is how the sound behaves (try a stamp first). Notes is a notepad. Song lays your layers out along the bars into a whole track.",
+    h: "Three screens",
+    t: "Layers is where you play them in. Song turns them into parts, and the parts into a song. Notes is a notepad.",
   },
-  { sel: "#bPlay", h: "Play", t: "Plays the ticked layers. \u00bd is half speed, \u21a9 undoes the last change." },
+  {
+    sel: "#panel",
+    desk: true,
+    h: "An open layer",
+    t: "The picture is its notes: tap one to pick it, drag it to move it. Layer is the take itself. Shape is how it sounds: try a stamp first.",
+  },
+  {
+    sel: "#bPlay",
+    h: "Play",
+    t: "Plays the lit layers. \u00bd is half speed, the arrow takes back the last thing you did.",
+  },
   {
     sel: "#bPlay",
     desk: true,
     h: "Your hands stay on the keys",
     t: "Space plays, Enter records, Ctrl+Z undoes. Esc closes whatever is open.",
-  },
-  {
-    sel: "#bTempo",
-    h: "The tempo",
-    t: "Beats a minute. It sets the click, where the bar lines fall, and how a repeating layer comes round. Tap it for more.",
   },
   {
     sel: "#bFind",
@@ -59,24 +59,12 @@ const TOUR = [
   {
     sel: "#bMenu",
     h: "The menu",
-    t: "Save and open sketches, open a MIDI file, and Write it down: sheet music, MIDI, a .wav of the mix, or stems (one file per layer) for FL Studio. Settings live here too.",
-  },
-  {
-    sel: "#bTell",
-    desk: true,
-    h: "Tell Nate",
-    t: "Found something odd, broken or brilliant? This packs the version, your device and the sketch, so he sees exactly what you saw.",
-  },
-  {
-    sel: "#bMenu",
-    desk: false,
-    h: "Tell Nate",
-    t: "Found something odd, broken or brilliant? Tell Nate is in the menu: it packs the version, your phone and the sketch, so he sees exactly what you saw.",
+    t: "Your sketches, what's new, Settings, and Write it down: audio, one file for every layer, MIDI, sheet music. Tell Nate is here too, for anything odd, broken or brilliant.",
   },
   {
     sel: "#bHelp",
     h: "This ? brings it all back",
-    t: "The tour lives here as an index. And every small ? in the app explains only the thing next to it. Have fun.",
+    t: "The tour lives here. And every small ? in the app explains only the thing next to it. Have fun.",
   },
 ];
 const tourSteps = () => TOUR.filter((st) => st.desk == null || st.desk === isDesk());
@@ -92,7 +80,8 @@ function tourEl(st) {
 function startTour(at) {
   if (tour.on) endTour(false);
   closeSheet();
-  if (view !== "layers") setView("layers");
+  layOpen = false;
+  setView("layers");
   tour.on = true;
   tour.list = tourSteps();
   tour.i = at || 0;
@@ -142,7 +131,7 @@ function tourShow(dir) {
     '<button class="btn sm go" data-tour="next">' +
     (tour.i === L.length - 1 ? "done" : "next") +
     "</button>" +
-    '<button class="btn sm" data-tour="skip" style="margin-left:auto">skip</button></div>';
+    '<button class="btn sm" data-tour="skip">skip</button></div>';
   tourPlace();
   const n = tour.card.querySelector('[data-tour="next"]');
   if (n) n.focus({ preventScroll: true });
@@ -180,7 +169,8 @@ function tourPoint(i) {
   const st = tourSteps()[i];
   if (!st) return;
   closeSheet();
-  if (view !== "layers") setView("layers");
+  layOpen = false;
+  setView("layers");
   const el = tourEl(st);
   if (!el) {
     toast("that one lives in the menu on this screen");
@@ -192,32 +182,38 @@ function tourPoint(i) {
   setTimeout(() => el.classList.remove("pulse"), 2600);
   toast(st.h + ": " + st.t.split(". ")[0] + ".");
 }
+/* the whole thing, in the order he would meet it */
+const GUIDE = [
+  "<b>Get it out of your head.</b> Play it, sing it or hum it. Play goes in on the keys or the drum pads. Sing keeps your voice. Hum turns it into notes for any instrument.",
+  "<b>Nobody counts.</b> The first thing you play that has a beat in it tells the Scribe how fast this is. Everything after that fits itself around it.",
+  "<b>Stack it.</b> Press red again, or sing, and what you already have plays along, round and round, until you stop. That is the next layer.",
+  "<b>Open a layer</b> by tapping its string. Move a note, trim it, let it go round, move it up or down, fit it to the key, give it another sound.",
+  "<b>Shape</b> is how it sounds. Put a stamp on first and nudge the sliders after. With a note picked, only that note changes: it shakes, grows, slides in. <b>Without any of it</b> lets you hear what the shape is really doing.",
+  "<b>Tune your voice.</b> In a sung layer, In tune pulls it onto its notes. Tap one of its notes and move it up or down, and your singing goes there. Auto-tune and Digital are in Shape.",
+  "<b>Song.</b> A new part takes the lit layers. Add the next one. The knot between them says how one goes into the other: straight in, melting, echoing, a held breath, a drum roll, a wind.",
+  "<b>Take it with you.</b> Menu, then Write it down: audio to listen to, stems for FL Studio, MIDI, sheet music. Everything is saved on this device by itself.",
+];
 /* the Tour and guide sheet */
 function openGuide() {
   sheet(
     "<h2>Tour and guide</h2>" +
-      '<button class="big" data-tourgo style="margin:0 0 12px">Take the tour</button>' +
-      '<div class="lbl mh" style="display:flex;align-items:center;gap:6px"><span style="flex:1">Index \u00b7 tap a line to see where it is</span><button class="qm" data-help="tour" aria-label="What the index is">?</button></div>' +
+      '<button class="big" data-tourgo>Take the tour</button>' +
+      '<ol class="guide">' +
+      GUIDE.map((g) => "<li>" + g + "</li>").join("") +
+      "</ol>" +
+      headHtml("Where is it? Tap a line and it lights up", "tour") +
       '<div class="tindex">' +
       tourSteps()
-        .map((st, i) => '<button type="button" data-tstep="' + i + '"><b>' + (i + 1) + "</b>" + esc(st.h) + "</button>")
+        .map((st, i) => '<button type="button" data-tstep="' + i + '">' + esc(st.h) + "</button>")
         .join("") +
       "</div>" +
       (isDesk()
-        ? '<p class="note" style="margin-top:10px">On this computer: Space plays, Enter records, Ctrl+Z undoes, Esc closes. <button class="qm" data-help="keysPC" aria-label="Which keys play what">?</button></p>'
+        ? '<p class="note">On this computer: Space plays, Enter records, Ctrl+Z undoes, Esc closes. ' +
+          qm("keysPC", "Which keys play what") +
+          "</p>"
         : "") +
-      '<h2 style="margin-top:18px">The whole thing in eight lines</h2>' +
-      '<p class="gl"><b>1.</b> Tap <b>Sound</b> and pick an instrument. Real recordings: the first tap downloads it, then it stays on this device. A recorded layer has its own <b>sound</b> button, so you can change its voice later, even while it plays.</p>' +
-      '<p class="gl"><b>2.</b> <b>+</b> opens an empty layer if you want to pick the sound first. The <b>red button</b> is what records. Four ticks count you in, then play. That is one layer. <b>hum</b> next to it records your voice into a layer as notes, with <b>fit to key</b> to fix what your voice got wrong.</p>' +
-      '<p class="gl"><b>3.</b> Hit red again for a second layer. What you already did plays along, so parts stack. A layer set to <b>repeat</b> cycles on whole bars at the tempo, so play to the click and it lands.</p>' +
-      '<p class="gl"><b>4.</b> Tap a layer in the strip to work on it: trim the start, play only that layer, make it <b>repeat</b>, silence it. Punched the drums by feel? <b>Tempo from this layer</b> reads the speed out of your hits. Tap a note in the picture to move it or hold it longer.</p>' +
-      '<p class="gl"><b>5.</b> <b>Shape</b> changes how a sound behaves. Try a stamp first, nudge sliders after. With a note picked, Shape works on just that note: make it shake, grow, slide in, or give it its own shape.</p>' +
-      '<p class="gl"><b>6.</b> The <b><svg class=ic-find aria-hidden=true><use href=#i-find></use></svg></b> up top finds a note by ear. Higher or lower until it matches, then it names it.</p>' +
-      '<p class="gl"><b>7.</b> Menu, then <b>Write it down</b>: your layers become sheet music, a MIDI file for a music app, or text to paste into an AI.</p>' +
-      '<p class="gl"><b>8.</b> <b>Song</b> tab: lay layers out along the bars into a whole track. Same layer as many times as you like. The arrow in the dock undoes the last change.</p>' +
-      "<p>Every <b>?</b> in the app explains only the control next to it. Anything that is a switch or a loudness lives in <b>Menu, then Settings</b>.</p>" +
-      "<p>If you hear nothing at all, check the silent switch. iOS mutes web audio with it on.</p>" +
-      '<button class="big" data-close>Start</button>',
+      '<p class="note">If you hear nothing at all, check the silent switch: an iPhone keeps web pages quiet with it on.</p>' +
+      '<button class="big ghost" data-close>Close</button>',
   );
 }
 
@@ -253,8 +249,7 @@ function wireTour() {
 /* start.js calls this: the ? and the Tell Nate button */
 function wireGuide() {
   $("bHelp").onclick = openGuide;
-  $("bTell").onclick = openTell;
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("tour", "1.4");
+window.SCRIBE_FILES.arrived("tour", "1.5");

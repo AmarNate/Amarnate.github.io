@@ -1,110 +1,328 @@
-/* The Scribe · base.css: the colours and sizes by name, the dark field, the grain, and what every button shares */
-/* ---- UI FREQUENCY REALISM ---------------------------------------------------
-   The screen is a dark field, not a page. Mist in uneven pockets, grain like a
-   noise floor, and light that is additive and hue-preserving and never clips
-   to white. Two colours clash on the chrome the way they do on a motherboard:
-   baby blue is structure (edges, labels, cool light), neon green is what is
-   alive right now (a held note, a running play, a slider you are moving).
-   Ink (a hard hairline) is allowed only where a thing is inert. Anything that
-   emits loses its hard edge and is defined by its bloom. Cracks run across the
-   HUD where the two colours meet; the vias along a crack are the motes.
-   Instrument colours are untouched: they are DB-locked.                    */
-:root {
-  --scopeH: 58px;
-  --bg: #04070b;
-  --p1: #080d15;
-  --p2: #0b1320;
-  --blue: #8fd6ff;
-  --blue-dim: #3f7ea3;
-  --edge: #1c3a4f;
-  --grn: #b6ff3c;
-  --grn-dim: #4f8f1e; /* the lamp: green-yellow core */
-  --shine: rgba(143, 214, 255, 0.65); /* the electricity around it: baby blue */
-  --glow: 0 0 5px rgba(182, 255, 60, 0.9), 0 0 16px var(--shine), 0 0 34px rgba(143, 214, 255, 0.25);
-  /* a tile is a machined thing, not a colour: a domed face, a blue-lit top edge, a
-     faint green-yellow underside, and a lip beneath it that the press sinks into */
-  --face: linear-gradient(180deg, #1b2b3f 0%, #121e2d 34%, #0b1421 68%, #080f19 100%);
-  --lift:
-    inset 0 1px 0 rgba(143, 214, 255, 0.2), inset 0 -1px 0 rgba(182, 255, 60, 0.1),
-    inset 0 2px 3px rgba(255, 255, 255, 0.04), inset 0 -3px 4px rgba(0, 0, 0, 0.45), 0 2px 0 #02050a,
-    0 4px 9px rgba(0, 0, 0, 0.7);
-  --press:
-    inset 0 2px 8px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(143, 214, 255, 0.06),
-    0 0 0 #02050a, 0 1px 2px rgba(0, 0, 0, 0.6);
-  --ink: #e6f2fb;
-  --dim: #7d93a8;
-  --gold: var(--grn);
-  --hot: var(--blue);
-  --rec: #ff3d66;
-  --sT: env(safe-area-inset-top, 0px);
-  --sB: env(safe-area-inset-bottom, 0px);
-  --chromeT: 0px;
-  --chromeB: 0px;
+/* The Scribe · base.css: the colours, the letters, the smallest pieces */
+@font-face {
+  font-family: Lexend;
+  src: url("../fonts/lexend-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
 }
+
+@font-face {
+  font-family: Lexend;
+  src: url("../fonts/lexend-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+  unicode-range: U+0100-024F, U+1E00-1EFF;
+}
+
+@font-face {
+  font-family: "Grenze Gotisch";
+  src: url("../fonts/grenze-gotisch-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Grenze Gotisch";
+  src: url("../fonts/grenze-gotisch-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+  unicode-range: U+0100-024F, U+1E00-1EFF;
+}
+
+:root {
+  /* the lacquer: his deep cosmic teal, from the lit side into the dark */
+  --deep: #04161c;
+  --body: #0a2831;
+  --lift: #113b45;
+  --edge: #2b6b74;
+
+  /* the letters. never white, never grey */
+  --ink: #bfe5e4;
+  --dim: #93c5c8;
+  --low: #79abb1;
+  --bright: #d9f5ee;
+
+  /* the lights */
+  --teal: #7fd8d8;
+  --grn: #52f2a8;
+  --rec: #ff6f84;
+  --gold: #f3c877;
+  --selc: #7fd8d8;
+  --chrome-t: 0px;
+  --chrome-b: 0px;
+  --type: "Lexend", system-ui, sans-serif;
+  --hand: "Grenze Gotisch", "Lexend", serif;
+}
+
 * {
   box-sizing: border-box;
+  margin: 0;
   -webkit-tap-highlight-color: transparent;
-  -webkit-text-size-adjust: 100%;
-  -webkit-touch-callout: none;
 }
-html {
-  background: var(--bg);
-}
+
 html,
 body {
-  margin: 0;
-  padding: 0;
-  color: var(--ink);
-  overscroll-behavior: none;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-body {
-  height: 100dvh;
-  height: 100svh;
-  display: flex;
-  flex-direction: column;
+  height: 100%;
   overflow: hidden;
-  padding: calc(4px + var(--sT) + var(--chromeT)) 8px calc(8px + var(--sB) + var(--chromeB));
-  gap: 6px;
+  color: var(--ink);
+  font: 400 15px/1.45 var(--type);
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
   touch-action: manipulation;
-  background:
-    radial-gradient(70% 45% at 12% 8%, rgba(143, 214, 255, 0.075), transparent 70%),
-    radial-gradient(55% 50% at 88% 92%, rgba(182, 255, 60, 0.05), transparent 70%),
-    radial-gradient(35% 28% at 68% 34%, rgba(143, 214, 255, 0.035), transparent 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%238fd6ff' stroke-opacity='.075' stroke-width='1'%3E%3Cpath d='M8 20h40l12 12v36l-10 10H14'/%3E%3Cpath d='M96 8v30l14 14h42'/%3E%3Cpath d='M70 150v-28l10-10h44'/%3E%3Cpath d='M20 120h26l12-12v-18'/%3E%3Cpath d='M130 96v22l-12 12h-20'/%3E%3C/g%3E%3Cg fill='%238fd6ff' fill-opacity='.14'%3E%3Ccircle cx='8' cy='20' r='2'/%3E%3Ccircle cx='14' cy='78' r='2'/%3E%3Ccircle cx='96' cy='8' r='2'/%3E%3Ccircle cx='152' cy='52' r='2'/%3E%3Ccircle cx='124' cy='112' r='2'/%3E%3Ccircle cx='20' cy='120' r='2'/%3E%3Ccircle cx='58' cy='90' r='2'/%3E%3C/g%3E%3Cg fill='%2339ff8a' fill-opacity='.16'%3E%3Ccircle cx='110' cy='52' r='1.4'/%3E%3Ccircle cx='70' cy='150' r='1.4'/%3E%3C/g%3E%3C/svg%3E")
-      0 0/160px 160px,
-    var(--bg);
 }
-/* grain: the noise floor. one fixed film, additive, over everything but the sheets */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.07;
-  mix-blend-mode: screen;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .85 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E")
-    0 0/220px 220px;
+
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
 }
-button,
-input,
-textarea {
-  font-family: inherit;
-  font-size: 16px;
+
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
 }
-.lbl {
-  font-size: 11px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--dim);
-  font-weight: 800;
-}
+
 .hidden {
   display: none !important;
 }
 
-/* this file's own sign: index.html looks for it to know the file arrived, and from which version */
-:root {
-  --in-base: "1.4";
+h2 {
+  color: var(--bright);
+  font: 500 34px/1 var(--hand);
+  letter-spacing: 0.01em;
+}
+
+.ic {
+  display: block;
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+/* a round button that carries one sign */
+.ib {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--dim);
+  font-size: 19px;
+}
+
+.ib:active {
+  background: rgb(127 216 216 / 14%);
+  color: var(--bright);
+}
+
+.ib.go {
+  background: radial-gradient(circle at 50% 24%, #1d5a63, #0c323b 72%);
+  box-shadow:
+    inset 0 1px 0 rgb(180 245 238 / 24%),
+    0 3px 10px rgb(0 8 12 / 55%);
+  color: var(--bright);
+}
+
+.ib.go.on {
+  color: var(--grn);
+}
+
+/* a button: a small key of the same lacquer, its upper edge caught by the light */
+.btn {
+  display: inline-flex;
+  min-height: 44px;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #144450, #0b2d37);
+  box-shadow:
+    inset 0 1px 0 rgb(170 240 236 / 17%),
+    0 2px 6px rgb(0 8 12 / 40%);
+  color: var(--ink);
+  font-weight: 400;
+  font-size: 14.5px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.btn.sm {
+  min-height: 40px;
+  flex: 0 1 auto;
+  padding: 6px 13px;
+  font-size: 14px;
+}
+
+.btn:active {
+  background: linear-gradient(180deg, #0b2d37, #11404b);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+}
+
+.btn.on {
+  background: linear-gradient(180deg, #12424b, #126069);
+  box-shadow:
+    inset 0 1px 0 rgb(170 240 236 / 16%),
+    inset 0 -2px 0 var(--grn),
+    0 3px 12px rgb(20 160 130 / 20%);
+  color: var(--bright);
+}
+
+.btn.go {
+  background: linear-gradient(180deg, #1d6068, #11424c);
+  color: var(--bright);
+}
+
+.btn.dan {
+  color: #ff9dab;
+}
+
+.btn.wide {
+  width: 100%;
+}
+
+.btn .ic {
+  width: 11px;
+  height: 11px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.row.four {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.row.four .btn {
+  gap: 5px;
+  padding-inline: 2px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.row.four .qm {
+  grid-column: 4;
+  justify-self: end;
+}
+
+.grid2 {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr 1fr;
+  margin: 10px 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+/* the small question mark. the dot is small, the place to touch is not */
+.qm {
+  position: relative;
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(127 216 216 / 10%);
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.qm::after {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  content: "";
+}
+
+.lbl {
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.lbl.mh {
+  display: flex;
+  break-after: avoid;
+  align-items: center;
+  gap: 9px;
+  margin: 20px 0 8px;
+  color: var(--teal);
+  font-size: 13.5px;
+}
+
+.note {
+  margin: 8px 0;
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.says {
+  color: var(--dim);
+  font-size: 14px;
+}
+
+.toast {
+  position: fixed;
+  z-index: 90;
+  bottom: calc(96px + env(safe-area-inset-bottom) + var(--chrome-b));
+  left: 50%;
+  width: max-content;
+  max-width: min(88vw, 440px);
+  padding: 11px 18px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #1a5660, #0e3741);
+  box-shadow:
+    inset 0 1px 0 rgb(190 250 242 / 24%),
+    0 10px 30px rgb(0 8 12 / 60%);
+  color: var(--bright);
+  font-size: 14.5px;
+  line-height: 1.4;
+  opacity: 0;
+  pointer-events: none;
+  text-align: center;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 0.18s,
+    transform 0.18s;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* this file's own sign, in its last lines, so one that was cut short never says it */
+html {
+  --in-base: "1.5";
 }

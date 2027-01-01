@@ -1,240 +1,518 @@
-/* The Scribe · song.css: projects, the tick on every card, the Song as its own page */
-/* ---- 0.24 ------------------------------------------------------------------
-   Projects above the strip, a tick on every card, the Song as its own page,
-   and the keys that show where a sound's real recordings stop. */
-.projb {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 46%;
+/* The Scribe · song.css: the parts, their weaves and their knots, and the lanes */
+.song-h {
   display: flex;
+  min-height: 54px;
   align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 9px;
-  border: 1px solid rgba(143, 214, 255, 0.3);
-  background: var(--face);
-  box-shadow: var(--lift);
-  color: var(--blue);
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.projb span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.projb:active {
-  box-shadow: var(--press);
-  transform: translateY(1px);
-}
-#zLay .zhead #playAll {
-  flex: none;
-  min-height: 28px;
-  padding: 3px 10px;
-  font-size: 11px;
-}
-.lay-pick {
-  display: inline-grid;
-  place-items: center;
-  width: 15px;
-  height: 15px;
-  margin: 0 6px -2px 0;
-  border-radius: 4px;
-  vertical-align: baseline;
-  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
-  background: #03050a;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
-  font-size: 10px;
-  font-weight: 900;
-  line-height: 1;
-  color: #04070b;
-}
-.lay-pick.on {
-  background: var(--grn);
-  border-color: transparent;
-  box-shadow:
-    0 0 6px rgba(182, 255, 60, 0.7),
-    0 0 10px var(--shine);
-}
-.lay .ln {
-  position: relative;
-}
-/* the song page: everything else steps aside */
-body.song-view #head,
-body.song-view #zLay,
-body.song-view #zKb,
-body.song-view #dock {
-  display: none !important;
-}
-body.song-view #panel {
-  flex: 1 1 auto;
-  min-height: 0;
-  grid-column: 1 / -1;
-  grid-row: 1 / -1;
-}
-.songpage {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 8px;
-}
-.sp-top {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-}
-.sp-title {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.sp-play {
-  width: 54px;
-  min-height: 40px;
-  flex: none;
-}
-.songpage .tl {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
-  padding-bottom: 0;
-  overscroll-behavior: contain;
-}
-.songpage .ruler {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  display: flex;
-  height: 20px;
-  margin-left: 0;
-  background: #060a11;
-  border-bottom: 1px solid rgba(143, 214, 255, 0.1);
-}
-.songpage .ruler-c {
-  flex: 0 0 92px;
-  position: sticky;
-  left: 0;
-  z-index: 5;
-  background: #060a11;
-}
-.songpage .ruler-in {
-  flex: none;
-  height: 100%;
-}
-.songpage .lane-l {
-  z-index: 3;
-}
-.blk {
-  --c: #8fd6ff;
-  color: #04070b;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 92%, #fff), color-mix(in srgb, var(--c) 68%, #000));
-}
-.blk.sel {
-  box-shadow:
-    0 0 0 2px var(--grn),
-    0 0 14px var(--shine),
-    0 2px 5px rgba(0, 0, 0, 0.6);
-}
-.sp-tools {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px;
-  border-radius: 12px;
-  border: 1px solid rgba(143, 214, 255, 0.18);
-  background: rgba(6, 12, 20, 0.7);
-  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.4);
-}
-.sp-tools .row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-}
-.sp-tools .row .btn {
-  flex: 1 1 auto;
-  min-height: 40px;
-}
-.sp-pos {
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-.reps {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: 0 0 auto;
-}
-.reps .btn {
-  flex: 0 0 44px !important;
-}
-.reps span {
-  min-width: 44px;
-  text-align: center;
-  font-weight: 900;
-  color: var(--grn);
-  font-variant-numeric: tabular-nums;
-}
-.sp-add {
-  max-height: 92px;
-  overflow-y: auto;
-}
-.sp-add .btn {
-  flex: 0 1 auto;
-  padding: 8px 12px;
-}
-/* range: far = a stretched neighbour covers it, none = nothing within an octave */
-.wk.far {
-  background: linear-gradient(180deg, #b9c6d2 0%, #98a9b8 70%, #76889a 100%);
-}
-.bk.far {
-  filter: brightness(0.8);
-}
-.wk.none {
-  background: linear-gradient(180deg, #5a6874 0%, #48545f 100%);
-  color: #2a333c;
-}
-.bk.none {
-  filter: brightness(0.55);
-}
-.wk.none.hit,
-.wk.far.hit {
-  background: linear-gradient(var(--hi), #dbe7f0);
-}
-@media (orientation: landscape) and (max-height: 560px) and (max-width: 959px) {
-  body.song-view {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  /* the narrow left column: the project name takes the room, the count steps aside */
-  #zLay .zhead .lbl {
-    display: none;
-  }
-  #zLay .zhead .projb {
-    flex: 1 1 auto;
-    max-width: none;
-  }
-  #zLay .zhead .qm {
-    display: none;
-  }
-}
-/* on the song page a toast sits under the top bar, clear of the block tools */
-body.song-view .toast {
-  top: calc(64px + var(--sT, 0px));
-  bottom: auto;
+  gap: 10px;
 }
 
-/* this file's own sign: index.html looks for it to know the file arrived, and from which version */
-:root {
-  --in-song: "1.4";
+.song-h > .ib.go {
+  margin-left: auto;
+}
+
+.song-h > .btn + .ib.go {
+  margin-left: 0;
+}
+
+.song-h > .btn {
+  margin-left: auto;
+}
+
+.song-h .long {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.song-h .ib.go .ic {
+  width: 15px;
+  height: 15px;
+}
+
+.empty-say {
+  max-width: 440px;
+  padding: 20px 0 8px;
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.empty-say b {
+  color: var(--bright);
+  font-weight: 500;
+}
+
+.part {
+  position: relative;
+  border-radius: 20px;
+}
+
+.part.sel {
+  background: linear-gradient(180deg, rgb(20 78 88 / 52%), rgb(6 36 44 / 46%));
+  box-shadow: inset 0 1px 0 rgb(170 240 236 / 16%);
+}
+
+.part-h {
+  display: grid;
+  width: 100%;
+  align-items: baseline;
+  padding: 11px 14px 9px;
+  grid-template: "n l" auto "w w" 62px / 1fr auto;
+  text-align: left;
+}
+
+.part:not(.sel) .part-h {
+  padding-inline: 2px;
+}
+
+.part-h b {
+  overflow: hidden;
+  color: var(--bright);
+  font: 500 23px/1.15 var(--hand);
+  grid-area: n;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.part-h span {
+  color: var(--dim);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  grid-area: l;
+}
+
+.weave {
+  width: 100%;
+  height: 62px;
+  grid-area: w;
+}
+
+/* the knot between two parts */
+.knot {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  color: var(--low);
+  font-size: 14px;
+  text-align: left;
+}
+
+.knot i {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+
+.knot i::before,
+.knot i::after {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 50%;
+  width: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, transparent, var(--low), transparent);
+  content: "";
+}
+
+.knot.tied {
+  color: var(--gold);
+}
+
+.knot.tied i::before,
+.knot.tied i::after {
+  width: 13px;
+  height: 13px;
+  border: 1.6px solid var(--gold);
+  border-radius: 50%;
+  background: none;
+  inset: auto;
+  top: 9px;
+  left: 4px;
+}
+
+.knot.tied i::after {
+  left: 12px;
+}
+
+.part-t {
+  padding: 0 14px 10px;
+}
+
+.part-t .lbl.mh {
+  margin-top: 6px;
+}
+
+.plrs {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* a layer in a part: a strand, whole when it goes round, short when it plays once, dark when it stays out */
+.plr {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-height: 52px;
+  align-content: center;
+  padding: 6px 10px 8px 14px;
+  border-radius: 13px;
+  background: rgb(4 24 30 / 46%);
+  color: var(--low);
+  line-height: 1.25;
+  text-align: left;
+}
+
+.plr b {
+  overflow: hidden;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plr span {
+  font-size: 12.5px;
+}
+
+.plr::before {
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: rgb(91 149 156 / 30%);
+  content: "";
+}
+
+.plr.round,
+.plr.once {
+  background: rgb(24 84 94 / 50%);
+  color: var(--dim);
+}
+
+.plr.round b,
+.plr.once b {
+  color: color-mix(in srgb, var(--c) 76%, #d9f5ee);
+}
+
+.plr.round::before {
+  background: var(--c);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--c) 60%, transparent);
+}
+
+.plr.once::before {
+  bottom: 62%;
+  background: var(--c);
+}
+
+.row.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  border-radius: 14px;
+  background: rgb(4 24 30 / 46%);
+}
+
+.count span {
+  display: grid;
+  flex: 1;
+  color: var(--dim);
+  font-size: 12px;
+  justify-items: center;
+  line-height: 1.2;
+}
+
+.count b {
+  color: var(--bright);
+  font-weight: 400;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.adders {
+  padding-top: 8px;
+}
+
+.quietrow {
+  justify-content: space-between;
+  padding-top: 8px;
+}
+
+.quietrow .btn {
+  background: none;
+  box-shadow: none;
+  color: var(--low);
+  padding-inline: 4px;
+}
+
+/* the ways into the next part */
+.ways {
+  display: grid;
+  margin: 8px 0;
+}
+
+.wayin {
+  position: relative;
+  display: grid;
+  min-height: 58px;
+  align-content: center;
+  padding: 8px 0 8px 18px;
+  text-align: left;
+}
+
+.wayin b {
+  color: var(--ink);
+  font-weight: 400;
+  font-size: 17px;
+}
+
+.wayin span {
+  color: var(--dim);
+  font-size: 14px;
+}
+
+.wayin::before {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: rgb(91 149 156 / 34%);
+  content: "";
+}
+
+.wayin.on::before {
+  background: var(--gold);
+  box-shadow: 0 0 12px rgb(243 200 119 / 50%);
+}
+
+.wayin.on b {
+  color: var(--gold);
+}
+
+/* ---- laid out by hand ---- */
+.songpage {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sp-top {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  gap: 8px;
+}
+
+.sp-top .qm {
+  width: 32px;
+  height: 32px;
+  font-size: 17px;
+}
+
+.sp-top .qm.on {
+  background: rgb(82 242 168 / 20%);
+  color: var(--grn);
+}
+
+.sp-title {
+  overflow: hidden;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sp-word {
+  display: none;
+}
+
+.sp-play {
+  width: 46px !important;
+  height: 46px !important;
+}
+
+.tl {
+  position: relative;
+  overflow: auto;
+  min-height: 130px;
+  flex: 1;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgb(2 15 20 / 70%), rgb(5 30 37 / 56%));
+  overscroll-behavior: contain;
+}
+
+.tl-in {
+  position: relative;
+  min-height: 100%;
+}
+
+.ruler {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: flex;
+  height: 30px;
+  background: #07232b;
+}
+
+.ruler-c {
+  position: sticky;
+  z-index: 6;
+  left: 0;
+  width: 92px;
+  flex: none;
+  background: #07232b;
+}
+
+.ruler-in {
+  position: relative;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.ruler-in span {
+  position: absolute;
+  top: 6px;
+  padding-left: 5px;
+  color: var(--low);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lane {
+  display: flex;
+  height: 48px;
+  color: var(--c);
+}
+
+.lane-l {
+  position: sticky;
+  z-index: 4;
+  left: 0;
+  display: grid;
+  overflow: hidden;
+  width: 92px;
+  flex: none;
+  align-content: center;
+  padding: 0 6px 0 10px;
+  background: #07232b;
+  cursor: pointer;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.lane-l small {
+  overflow: hidden;
+  color: var(--low);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lane.picked .lane-l {
+  background: #114450;
+}
+
+.lane-t {
+  position: relative;
+  border-top: 1px solid rgb(127 216 216 / 9%);
+}
+
+.blk {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  overflow: hidden;
+  padding: 8px 9px;
+  border-radius: 10px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c) 42%, #0a2831),
+    color-mix(in srgb, var(--c) 20%, #0a2831)
+  );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--c) 50%, transparent);
+  color: #e0f6ef;
+  cursor: grab;
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  touch-action: none;
+  white-space: nowrap;
+}
+
+.blk.sel {
+  box-shadow: 0 0 0 1.5px var(--bright);
+}
+
+.blk b {
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.sp-cur,
+.tl-play {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--gold);
+  pointer-events: none;
+}
+
+.tl-play {
+  background: #c9f7ee;
+  box-shadow: 0 0 12px 2px rgb(127 216 216 / 55%);
+  opacity: 0;
+}
+
+.sp-loop {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  background: rgb(82 242 168 / 11%);
+  pointer-events: none;
+}
+
+.sp-tools {
+  overflow-y: auto;
+  max-height: 46%;
+  flex: none;
+  scrollbar-width: none;
+}
+
+.sp-pos {
+  color: var(--dim);
+  font-size: 13.5px;
+}
+
+.sp-pos b {
+  color: var(--c, var(--bright));
+  font-weight: 400;
+}
+
+.reps {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sp-add .btn {
+  color: color-mix(in srgb, var(--c) 76%, #d9f5ee);
+}
+
+/* this file's own sign, in its last lines, so one that was cut short never says it */
+html {
+  --in-song: "1.5";
 }

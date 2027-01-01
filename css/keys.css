@@ -1,0 +1,225 @@
+/* The Scribe · keys.css: the keyboard and the pads */
+#zKb {
+  position: relative;
+  grid-area: kb;
+}
+
+body[data-show="song"] #zKb {
+  display: none;
+}
+
+.zhead {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px 0 4px;
+}
+
+.chev {
+  display: grid;
+  width: 40px;
+  height: 44px;
+  place-items: center;
+  color: var(--dim);
+}
+
+.chev .ic {
+  width: 13px;
+  height: 13px;
+}
+
+#bSound {
+  overflow: hidden;
+  min-height: 44px;
+  flex: 0 1 auto;
+  padding: 0 8px 0 0;
+  color: color-mix(in srgb, var(--c, #7fd8d8) 78%, #d9f5ee);
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#bSound::after {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 8px;
+  border: solid currentcolor;
+  border-width: 0 1.5px 1.5px 0;
+  content: "";
+  opacity: 0.7;
+  transform: translateY(-3px) rotate(45deg);
+}
+
+#kbLbl {
+  overflow: hidden;
+  flex: 1;
+  color: var(--low);
+  font-size: 12.5px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#bKb {
+  padding: 0 11px 4px;
+}
+
+.kb-fold #bKb {
+  display: none;
+}
+
+#kb {
+  position: relative;
+  margin: 0 auto;
+  touch-action: none;
+}
+
+.wk,
+.bk {
+  position: absolute;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: pointer;
+  font-size: 11.5px;
+  touch-action: none;
+}
+
+/* the white ones: pale sea glass, darker where they go under the lid. the black ones: the lacquer itself */
+.wk {
+  padding-bottom: 9px;
+  border-radius: 0 0 9px 9px;
+  background: linear-gradient(180deg, #3f6d74 0%, #749fa4 24%, #8db3b6 80%, #6c989d 100%);
+  background-clip: padding-box;
+  border-inline: 1px solid transparent;
+  box-shadow:
+    inset 0 -4px 0 rgb(28 76 84 / 55%),
+    inset 1px 0 0 rgb(215 250 245 / 24%);
+  color: #0f3d46;
+}
+
+.bk {
+  z-index: 1;
+  padding-bottom: 7px;
+  border-radius: 0 0 7px 7px;
+  background: linear-gradient(180deg, #071e25 0%, #0c3039 70%, #14444f 92%, #092730 100%);
+  box-shadow:
+    inset 1px 0 0 rgb(150 230 228 / 20%),
+    inset 0 -3px 0 rgb(2 14 18 / 70%),
+    0 4px 7px rgb(0 10 14 / 60%);
+  color: var(--dim);
+  font-size: 10.5px;
+}
+
+/* held: lit from behind its own face, in the colour of the sound */
+.wk.hit {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--hi) 50%, #2b6068) 0%,
+    color-mix(in srgb, var(--hi) 78%, #d4efe9) 52%,
+    color-mix(in srgb, var(--hi) 62%, #9cc6c6) 100%
+  );
+  box-shadow:
+    inset 0 -2px 0 rgb(40 92 100 / 45%),
+    0 0 20px color-mix(in srgb, var(--hi) 48%, transparent);
+}
+
+.bk.hit {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--hi) 22%, #071e25) 0%,
+    color-mix(in srgb, var(--hi) 72%, #0c3039) 76%,
+    color-mix(in srgb, var(--hi) 50%, #092730) 100%
+  );
+  box-shadow: 0 0 18px color-mix(in srgb, var(--hi) 46%, transparent);
+  color: #062027;
+}
+
+/* the keys that fit what is there already. the green one is home */
+.fit::before {
+  width: 5px;
+  height: 5px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: #155560;
+  content: "";
+}
+
+.bk.fit::before {
+  background: #63b9bf;
+}
+
+.fit.root::before {
+  width: 7px;
+  height: 7px;
+  background: #0b7d55;
+  box-shadow: 0 0 0 2px rgb(82 242 168 / 45%);
+}
+
+.bk.fit.root::before {
+  background: var(--grn);
+}
+
+.wk.far {
+  filter: brightness(0.84);
+}
+
+.wk.none,
+.bk.none {
+  filter: brightness(0.66) saturate(0.6);
+}
+
+.kk {
+  margin-bottom: 4px;
+  opacity: 0.7;
+  font-style: normal;
+  font-size: 11px;
+}
+
+.pads {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(4, 1fr);
+  touch-action: none;
+}
+
+.dpad {
+  position: relative;
+  min-height: 74px;
+  border-radius: 18px;
+  background: radial-gradient(90% 80% at 50% 8%, #1c5059, #0b2f39 76%);
+  box-shadow:
+    inset 0 1px 0 rgb(180 245 238 / 24%),
+    0 4px 10px rgb(0 10 14 / 50%);
+  color: var(--ink);
+  font-size: 14px;
+  touch-action: none;
+}
+
+.dpad .kk {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  display: none;
+}
+
+.dpad.hit {
+  background: radial-gradient(90% 90% at 50% 40%, #ff97ab, #8e3550 82%);
+  box-shadow: 0 0 24px rgb(255 107 138 / 42%);
+  color: #ffeae8;
+}
+
+@media (orientation: landscape) and (height <= 560px) and (width <= 959px) {
+  .dpad {
+    min-height: 44px;
+  }
+}
+
+/* this file's own sign, in its last lines, so one that was cut short never says it */
+html {
+  --in-keys: "1.5";
+}

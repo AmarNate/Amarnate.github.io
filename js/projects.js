@@ -3,12 +3,16 @@
 
 /* =========================== PROJECTS (0.24) =========================== */
 function loadProj(i) {
-  const d = projects[i].data || { layers: [], song: [], bpm: DB.BPM0, anchorId: null, joins: [], notepad: "" };
+  const d = projects[i].data || emptyProj();
   layers = d.layers || [];
   song = d.song || [];
   bpm = d.bpm || DB.BPM0;
   anchorId = d.anchorId || null;
   joins = d.joins || [];
+  beat = d.beat || beatOf(layers);
+  parts = d.parts || [];
+  arr = d.arr || [];
+  selArr = null;
   notepad = d.notepad || "";
   projects[i].data = null;
   projIdx = i;
@@ -21,6 +25,7 @@ function loadProj(i) {
   selN = -1;
   selNs = [];
   clearSteps();
+  loadVoices().then(voicesCame);
 }
 /* what every project change ends with: redraw, save, the keys that fit */
 function afterProj(label) {
@@ -54,7 +59,7 @@ function newProject() {
   projects.push({
     id: newId(),
     name: "Project " + (projects.length + 1),
-    data: { layers: [], song: [], bpm: bpm, anchorId: null, joins: [], notepad: "" },
+    data: emptyProj(),
   });
   loadProj(projects.length - 1);
   afterProj("new project");
@@ -69,7 +74,7 @@ function moveLayerTo(l, i) {
     projects.push({
       id: newId(),
       name: "Project " + (projects.length + 1),
-      data: { layers: [], song: [], bpm: bpm, anchorId: null, joins: [], notepad: "" },
+      data: emptyProj(),
     });
     i = projects.length - 1;
   }
@@ -79,9 +84,16 @@ function moveLayerTo(l, i) {
   song = song.filter((b) => b.lay !== l.id);
   joins = joins.filter((j) => j.from !== l.id && j.to !== l.id);
   if (anchorId === l.id) anchorId = null;
+  tidyParts();
+  beatAfterLoss();
   const d = projects[i].data;
   l.pk = true;
   d.layers.push(l);
+  if (!d.beat || !d.beat.by) {
+    /* the first one in an empty project brings its beat along */
+    d.beat = { auto: true, by: "set" };
+    d.bpm = bpm;
+  }
   selL = layers.length ? layers[0].id : null;
   selN = -1;
   selNs = [];
@@ -96,41 +108,41 @@ function moveLayerTo(l, i) {
 }
 /* the Projects sheet */
 function openProjects() {
+  const l = layOf(selL),
+    row = (x, i) => {
+      const n = i === projIdx ? layers.length : ((x.data && x.data.layers) || []).length,
+        here = i === projIdx;
+      return (
+        '<div class="slot' +
+        (here ? " here" : "") +
+        '"><span class="sn">' +
+        esc(x.name) +
+        "<small>" +
+        n +
+        (n === 1 ? " layer" : " layers") +
+        (here ? " \u00b7 open now" : "") +
+        "</small></span>" +
+        (here ? "" : '<button class="btn sm go" data-proj="' + i + '">open</button>') +
+        "</div>"
+      );
+    };
   sheet(
-    '<h2>Projects</h2><p class="note">Each project keeps its own layers, song and tempo. Play and the red button work inside the one you are in. <button class="qm" data-help="proj" aria-label="What projects are">?</button></p>' +
-      projects
-        .map((p, i) => {
-          const n = i === projIdx ? layers.length : ((p.data && p.data.layers) || []).length;
-          return (
-            '<div class="slot"><span class="sn">' +
-            esc(p.name) +
-            '<br><span class="lbl">' +
-            n +
-            (n === 1 ? " layer" : " layers") +
-            (i === projIdx ? " \u00b7 open now" : "") +
-            "</span></span>" +
-            (i === projIdx ? "" : '<button class="mini" data-proj="' + i + '">open</button>') +
-            "</div>"
-          );
-        })
-        .join("") +
-      (() => {
-        const l = layers.find((x) => x.id === selL);
-        if (!l) return "";
-        return (
-          '<div class="lbl mh" style="margin-top:12px">Move ' +
-          esc(laneName(l)) +
-          ' to</div><div class="row">' +
+    '<h2>Projects</h2><p class="note">Each one keeps its own layers, song and beat. ' +
+      qm("proj", "What projects are") +
+      "</p>" +
+      projects.map(row).join("") +
+      '<div class="grid2"><button class="btn go" data-pj="new">New project</button><button class="btn" data-pj="rename">Rename this one</button>' +
+      '<button class="btn" data-pj="copy">Copy this one</button><button class="btn dan" data-pj="del">Delete this one</button></div>' +
+      (l
+        ? headHtml("Move " + esc(laneName(l)) + " to") +
+          '<div class="row">' +
           projects
-            .map((p, i) =>
-              i === projIdx ? "" : '<button class="btn sm" data-movep2="' + i + '">' + esc(p.name) + "</button>",
+            .map((x, i) =>
+              i === projIdx ? "" : '<button class="btn sm" data-movep2="' + i + '">' + esc(x.name) + "</button>",
             )
             .join("") +
-          '<button class="btn sm zap" data-movep2="new">+ new project</button></div>'
-        );
-      })() +
-      '<div class="grid2" style="margin-top:10px"><button class="btn sm go" data-pj="new">New project</button><button class="btn sm" data-pj="rename">Rename this one</button></div>' +
-      '<div class="grid2" style="margin-top:6px"><button class="btn sm" data-pj="copy">Copy this one</button><button class="btn sm dan" data-pj="del">Delete this one</button></div>' +
+          '<button class="btn sm" data-movep2="new">+ new project</button></div>'
+        : "") +
       '<button class="big ghost" data-close>Close</button>',
   );
 }
@@ -201,4 +213,4 @@ function wireProjects() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("projects", "1.4");
+window.SCRIBE_FILES.arrived("projects", "1.5");

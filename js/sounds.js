@@ -115,6 +115,7 @@ function loadPack(id, prog) {
    decoding here: decoded sound is thirty times the size, and decoding every
    instrument at once is what can throw a phone out of the page. */
 const RAWP = {};
+const PUTS = {}; /* whether those bytes really got onto the shelf, once that is known */
 /* the raw bytes of one instrument's recordings, from the shelf or the sound server */
 function fetchRaw(I, prog) {
   const K = sfKey(I);
@@ -157,11 +158,12 @@ function fetchRaw(I, prog) {
           done(null);
           return;
         }
-        kvPut("packs", K, { map: raw, t: Date.now() })
+        PUTS[K] = kvPut("packs", K, { map: raw, t: Date.now() })
           .then((w) => {
             if (w) KEPT.add(K);
+            return w;
           })
-          .catch(() => {});
+          .catch(() => false);
         try {
           delete window.MIDI.Soundfont[I.sf];
         } catch (e) {}
@@ -332,4 +334,4 @@ function mixJoin(buf, end, len) {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("sounds", "1.4");
+window.SCRIBE_FILES.arrived("sounds", "1.5");

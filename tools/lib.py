@@ -8,6 +8,7 @@ OUT = pathlib.Path(os.environ.get("OUT", pathlib.Path(tempfile.gettempdir()) / "
 SIZES = {"phone": dict(viewport=dict(width=402, height=718), device_scale_factor=3, is_mobile=True, has_touch=True,
             user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/140.0 Mobile/15E148 Safari/604.1"),
          "home": dict(viewport=dict(width=402, height=874), device_scale_factor=3, is_mobile=True, has_touch=True),
+         "side": dict(viewport=dict(width=874, height=402), device_scale_factor=3, is_mobile=True, has_touch=True),
          "pc": dict(viewport=dict(width=1904, height=901)), "pc2": dict(viewport=dict(width=1729, height=927))}
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -58,13 +59,20 @@ def reseed(pg, view="layers", sel="La"):
       const st = eval('(' + mk + ')()'); projects = [{ id: 'P1', name: 'Project 1', data: st }]; fragName = 'sketch'; shape = { ...DB.SHAPE0 };
       inst = 'piano'; octave = 4; rate = 1; $('bHalf').classList.remove('on'); clickOn = true; barSnap = true; fitKeys = true; pickMore = false; poolOpen = false;
       loadProj(0); selL = sel; kbOpen = false; recKb = false; collapsed = { Lay: false, Kb: false }; applyCollapse(); buildKB(); songSnap = true; songBW = 48; panelScroll = {};
-      Object.keys(folds).forEach(k => folds[k] = true); setView(v); renderStrip(); save(); }""", [SEED, view, sel])
+      Object.keys(folds).forEach(k => folds[k] = true); byHand = v === 'lanes'; layOpen = true; selArr = null; setView(v === 'lanes' ? 'song' : v); renderStrip(); paint(); save(); }""", [SEED, view, sel])
 
+def reach(pg, sel):
+    """on the phone one room is open at a time, and an open layer covers the strings: goes to where the control is"""
+    if pg.locator(sel + ":visible").count() or not pg.locator(sel).count() and not pg.locator(".rname:visible").count(): return
+    for i in range(pg.locator("#panel .rname:visible").count()):
+        pg.locator("#panel .rname:visible").nth(i).click(); pg.wait_for_timeout(30)
+        if pg.locator(sel + ":visible").count(): return
+    if pg.locator(sel).count() and pg.evaluate("document.body.dataset.show") == "tools": pg.evaluate("toList()"); pg.wait_for_timeout(40)
 def tap(pg, sel, n=0, **k):
-    l = pg.locator(sel + ":visible").nth(n); l.scroll_into_view_if_needed(timeout=3000); l.click(timeout=3000, **k); pg.wait_for_timeout(60)
+    reach(pg, sel); l = pg.locator(sel + ":visible").nth(n); l.scroll_into_view_if_needed(timeout=3000); l.click(timeout=3000, **k); pg.wait_for_timeout(60)
 def slide(pg, sel, frac):
     """a real press on the slider at that part of its length, kept off the very ends"""
-    l = pg.locator(sel + ":visible").first; l.scroll_into_view_if_needed(timeout=3000); r = l.bounding_box()
+    reach(pg, sel); l = pg.locator(sel + ":visible").first; l.scroll_into_view_if_needed(timeout=3000); r = l.bounding_box()
     pg.mouse.move(r["x"] + r["width"] * .5, r["y"] + r["height"] / 2); pg.mouse.down()
     pg.mouse.move(r["x"] + 6 + (r["width"] - 12) * frac, r["y"] + r["height"] / 2, steps=4); pg.mouse.up(); pg.wait_for_timeout(60)
 def toast(pg): return pg.evaluate("$('toast').classList.contains('show') ? $('toast').textContent : ''")

@@ -12,14 +12,35 @@ function packEv(ev) {
     if (hasSh) a.push(e.sh);
     else if (hasRd) a.push(null);
     if (hasRd) a.push(Math.round(e.rawDur));
+    /* α1.5: a sung note: how high it was really sung, and the key that was nearest */
+    if (e.o != null) {
+      while (a.length < 7) a.push(null);
+      a.push([Math.round(e.o * 100) / 100, e.z]);
+    }
     return a;
   });
 }
 const packHum = (h) => (h && h.k ? { k: h.k, sr: h.sr || HUM_SR, n: h.n | 0 } : undefined);
+/* α1.5: where a voice is on the shelf of this device. the track code carries its notes, never its sound */
+const packAud = (a) => (a && a.k ? { k: a.k, sr: a.sr, n: a.n } : undefined);
 /* 0.24: a project is {layers, song, bpm, anchorId, joins, notepad}: the live one is the globals */
 function liveState() {
-  return { layers, song, bpm, anchorId, joins, notepad };
+  return { layers, song, bpm, anchorId, joins, notepad, beat, parts, arr };
 }
+/* an empty project */
+const emptyProj = () => ({
+  layers: [],
+  song: [],
+  bpm: bpm,
+  anchorId: null,
+  joins: [],
+  notepad: "",
+  beat: { auto: true, by: null },
+  parts: [],
+  arr: [],
+});
+/* a sketch from before α1.5 keeps the tempo it was made at; with nothing in it the beat is still to be found */
+const beatOf = (L) => ({ auto: true, by: L.length ? "set" : null });
 /* the layers of every project */
 function allLayers() {
   return projects.flatMap((p, i) => (i === projIdx ? layers : (p.data && p.data.layers) || []));
@@ -30,6 +51,9 @@ function projPack(st) {
     notes: st.notepad || "",
     anchor: st.anchorId,
     bpm: st.bpm,
+    bb: st.beat ? [st.beat.auto ? 1 : 0, st.beat.by] : undefined,
+    pt: packParts(st),
+    ar: packArr(st),
     layers: st.layers.map((l) => ({
       i: l.inst,
       l: l.loop ? 1 : 0,
@@ -44,9 +68,20 @@ function projPack(st) {
       to: l.trimOut == null ? -1 : l.trimOut,
       e: packEv(l.ev),
       hm: packHum(l.hum),
+      au: packAud(l.aud),
+      it: l.inTune == null ? undefined : Math.round(l.inTune * 100) / 100,
+      nu: l.nud ? Math.round(l.nud) : undefined,
+      bz: l.round || undefined,
       tk:
         l.takes && l.takes.length
-          ? l.takes.map((t) => ({ e: packEv(t.ev), ti: t.ti || 0, to: t.to == null ? -1 : t.to, hm: packHum(t.hum) }))
+          ? l.takes.map((t) => ({
+              e: packEv(t.ev),
+              ti: t.ti || 0,
+              to: t.to == null ? -1 : t.to,
+              hm: packHum(t.hum),
+              au: packAud(t.aud),
+              bz: t.round || undefined,
+            }))
           : undefined,
       tn: l.takes && l.takes.length ? l.take | 0 : undefined,
       pk: l.pk === false ? 0 : undefined,
@@ -98,64 +133,69 @@ const cleanMs = (x) => (typeof x === "number" && isFinite(x) && x >= 0 ? x : nul
    freezing the phone. until α1.3.1b these were small enough to cut real work: 32 layers, 24 projects, 16 takes,
    4,000 notes, 8,000 letters. */
 const MOST = { projects: 500, layers: 500, takes: 500, notes: 100000, blocks: 5000, letters: 500000 };
+/* the very first codes: one line of numbers a note, one layer */
+function unpackFirst(s) {
+  const p = s.split("|"),
+    out = [];
+  (p[2] || "")
+    .split(";")
+    .filter(Boolean)
+    .forEach((r) => {
+      const f = r.split(",").map(Number);
+      if (f.length < 5 || f.some(isNaN)) return;
+      const id = fixId(DB.V1_IDS[f[0]]);
+      if (!id) return;
+      out.push({
+        inst: id,
+        midi: id === "drums" ? padAt(f[1]).m : clampM(f[1]),
+        pad: id === "drums" ? padAt(f[1]).id : null,
+        start: Math.max(0, f[2] | 0),
+        dur: Math.max(40, f[3] | 0),
+      });
+    });
+  return {
+    name: "imported",
+    shape: { ...DB.SHAPE0 },
+    pi: 0,
+    projects: [
+      {
+        name: "Project 1",
+        st: {
+          notepad: "",
+          anchorId: null,
+          bpm: DB.BPM0,
+          song: [],
+          joins: [],
+          beat: { auto: true, by: out.length ? "set" : null },
+          parts: [],
+          arr: [],
+          layers: out.length
+            ? [
+                {
+                  id: newId(),
+                  inst: out[0].inst,
+                  sh: { ...DB.SHAPE0 },
+                  loop: false,
+                  mute: false,
+                  trimIn: 0,
+                  trimOut: null,
+                  pk: true,
+                  ev: out.map((e) => ({ midi: e.midi, pad: e.pad, start: e.start, dur: e.dur })),
+                },
+              ]
+            : [],
+        },
+      },
+    ],
+  };
+}
 /* reads a track code, of this version or any older one */
 function unpack(code) {
   const s = String(code || "").trim();
   const bar = s.indexOf("|"),
     tag = bar > 0 ? s.slice(0, bar) : s.slice(0, 4);
   if (DB.code !== tag && !DB.oldCodes.includes(tag)) throw new Error("not a Scribe code");
-  if (tag === "SCR1") {
-    const p = s.split("|"),
-      out = [];
-    (p[2] || "")
-      .split(";")
-      .filter(Boolean)
-      .forEach((r) => {
-        const f = r.split(",").map(Number);
-        if (f.length < 5 || f.some(isNaN)) return;
-        const id = fixId(DB.V1_IDS[f[0]]);
-        if (!id) return;
-        out.push({
-          inst: id,
-          midi: id === "drums" ? padAt(f[1]).m : clampM(f[1]),
-          pad: id === "drums" ? padAt(f[1]).id : null,
-          start: Math.max(0, f[2] | 0),
-          dur: Math.max(40, f[3] | 0),
-        });
-      });
-    return {
-      name: "imported",
-      shape: { ...DB.SHAPE0 },
-      pi: 0,
-      projects: [
-        {
-          name: "Project 1",
-          st: {
-            notepad: "",
-            anchorId: null,
-            bpm: DB.BPM0,
-            song: [],
-            joins: [],
-            layers: out.length
-              ? [
-                  {
-                    id: newId(),
-                    inst: out[0].inst,
-                    sh: { ...DB.SHAPE0 },
-                    loop: false,
-                    mute: false,
-                    trimIn: 0,
-                    trimOut: null,
-                    pk: true,
-                    ev: out.map((e) => ({ midi: e.midi, pad: e.pad, start: e.start, dur: e.dur })),
-                  },
-                ]
-              : [],
-          },
-        },
-      ],
-    };
-  }
+  if (tag === "SCR1") return unpackFirst(s);
   const o = JSON.parse(decodeURIComponent(escape(atob(s.slice(bar + 1)))));
   const legacy = tag === "SCR2" ? DB.V1_IDS : tag === "SCR3" ? DB.V4_IDS : tag === "SCR4" ? DB.V5_IDS : null;
   const shp = cleanSh(o.shape);
@@ -221,47 +261,40 @@ function levelOf(id) {
     .sort((a, b) => a - b);
   return Math.pow(10, (MOVED[id] || g[g.length >> 1] || 0) / 20);
 }
-/* one project out of a track code */
-function readState(o, legacy) {
-  const L = [];
-  const readEv = (e, id) =>
-    (Array.isArray(e) ? e : []).slice(0, MOST.notes).map((f) => ({
-      midi: f[3] || id === "drums" ? padAt(f[0]).m : clampM(f[0]),
-      pad: f[3] || id === "drums" ? padAt(f[0]).id : null,
-      start: Math.max(0, f[1] | 0),
-      dur: Math.max(40, f[2] | 0),
-      fx: Array.isArray(f[4]) ? readFx(f[4]) : undefined,
-      sh: f[5] && typeof f[5] === "object" && !Array.isArray(f[5]) ? cleanSh(f[5]) : undefined,
-      rawDur: typeof f[6] === "number" && f[6] >= 40 ? Math.round(f[6]) : undefined,
-    }));
-  const readHum = (h) =>
-    h && typeof h === "object" && cleanId(h.k) ? { k: cleanId(h.k), sr: +h.sr || HUM_SR, n: h.n | 0 } : null;
-  (o.layers || []).slice(0, MOST.layers).forEach((l) => {
-    const id = fixId(l.i);
-    const takes = (Array.isArray(l.tk) ? l.tk : []).slice(0, MOST.takes).map((t) => ({
-      ev: readEv(t.e, id),
-      ti: cleanMs(t.ti) || 0,
-      to: cleanMs(t.to),
-      hum: readHum(t.hm),
-    }));
-    L.push({
-      id: cleanId(l.id) || newId(),
-      inst: id,
-      sh: cleanSh(l.s),
-      loop: !!l.l,
-      mute: !!l.m,
-      vol: typeof l.lv === "number" ? c01(l.lv) : Math.min(1, (l.g == null ? 1 : c01(l.g)) / levelOf(id)),
-      even: l.evn == null ? 0 : Math.max(0, Math.min(1, +l.evn || 0)),
-      holdMs: l.ho > 0 ? Math.max(80, Math.min(1600, +l.ho)) : undefined,
-      trimIn: cleanMs(l.ti) || 0,
-      trimOut: cleanMs(l.to),
-      ev: readEv(l.e, id),
-      hum: readHum(l.hm),
-      takes: takes.length ? takes : undefined,
-      take: takes.length ? Math.max(0, Math.min(takes.length, l.tn | 0)) : 0,
-      pk: l.pk !== 0,
-    });
-  });
+/* where a voice is, out of a track code */
+const readAud = (a) =>
+  a && typeof a === "object" && cleanId(a.k)
+    ? { k: cleanId(a.k), sr: Math.max(8000, +a.sr || 48000), n: Math.max(0, a.n | 0) }
+    : undefined;
+const readRound = (b) => (Number.isInteger(b) && b >= 80 ? Math.min(3600000, b) : undefined);
+/* who leads the beat, out of a track code */
+function readBeat(b, L) {
+  if (!Array.isArray(b)) return beatOf(L);
+  if (b[0] && !b[1]) return { auto: true, by: null }; /* not found yet, and still listening for it */
+  const by = cleanId(b[1]) || null;
+  return { auto: !!b[0], by: by === "set" || by === "hand" || L.some((l) => l.id === by) ? by : beatOf(L).by };
+}
+/* the notes of a layer or a take */
+function readEv(e, id) {
+  return (Array.isArray(e) ? e : []).slice(0, MOST.notes).map((f) => ({
+    midi: f[3] || id === "drums" ? padAt(f[0]).m : clampM(f[0]),
+    pad: f[3] || id === "drums" ? padAt(f[0]).id : null,
+    start: Math.max(0, f[1] | 0),
+    dur: Math.max(40, f[2] | 0),
+    fx: Array.isArray(f[4]) ? readFx(f[4]) : undefined,
+    sh: f[5] && typeof f[5] === "object" && !Array.isArray(f[5]) ? cleanSh(f[5]) : undefined,
+    rawDur: typeof f[6] === "number" && f[6] >= 40 ? Math.round(f[6]) : undefined,
+    ...(Array.isArray(f[7]) && isFinite(f[7][0])
+      ? { o: Math.max(0, Math.min(127, +f[7][0])), z: clampM(f[7][1]) }
+      : {}),
+  }));
+}
+/* a hum kept under a layer */
+function readHum(h) {
+  return h && typeof h === "object" && cleanId(h.k) ? { k: cleanId(h.k), sr: +h.sr || HUM_SR, n: h.n | 0 } : null;
+}
+/* before there were layers a sketch was a row of takes: each becomes one */
+function readOldTakes(o, L) {
   (o.takes || []).slice(0, 32).forEach((t) => {
     const id = fixId(t.i);
     L.push({
@@ -281,8 +314,50 @@ function readState(o, legacy) {
       })),
     });
   });
+}
+/* one project out of a track code */
+function readState(o, legacy) {
+  const L = [];
+  (o.layers || []).slice(0, MOST.layers).forEach((l) => {
+    const id = fixId(l.i);
+    const takes = (Array.isArray(l.tk) ? l.tk : []).slice(0, MOST.takes).map((t) => ({
+      ev: readEv(t.e, id),
+      ti: cleanMs(t.ti) || 0,
+      to: cleanMs(t.to),
+      hum: readHum(t.hm),
+      aud: readAud(t.au),
+      round: readRound(t.bz),
+    }));
+    L.push({
+      id: cleanId(l.id) || newId(),
+      inst: id,
+      sh: cleanSh(l.s),
+      loop: !!l.l,
+      mute: !!l.m,
+      vol: typeof l.lv === "number" ? c01(l.lv) : Math.min(1, (l.g == null ? 1 : c01(l.g)) / levelOf(id)),
+      even: l.evn == null ? 0 : Math.max(0, Math.min(1, +l.evn || 0)),
+      holdMs: l.ho > 0 ? Math.max(80, Math.min(1600, +l.ho)) : undefined,
+      trimIn: cleanMs(l.ti) || 0,
+      trimOut: cleanMs(l.to),
+      ev: readEv(l.e, id),
+      hum: readHum(l.hm),
+      /* the voice stays with its layer whatever sound it has now, so "your voice" can always be picked again */
+      ...(id === "sing" || readAud(l.au)
+        ? { aud: readAud(l.au), inTune: l.it == null ? 0.7 : c01(l.it), nud: Math.max(-300, Math.min(300, +l.nu || 0)) }
+        : {}),
+      round: readRound(l.bz),
+      takes: takes.length ? takes : undefined,
+      take: takes.length ? Math.max(0, Math.min(takes.length, l.tn | 0)) : 0,
+      pk: l.pk !== 0,
+    });
+  });
+  readOldTakes(o, L);
   readFreeNotes(o, legacy, L);
+  const P = readParts(o.pt, L);
   return {
+    beat: readBeat(o.bb, L),
+    parts: P,
+    arr: readArr(o.ar, P),
     notepad: String(o.notes || "").slice(0, MOST.letters),
     anchorId: cleanId(o.anchor) || null,
     layers: L,
@@ -351,7 +426,7 @@ function readFx(a) {
   return fxAny(fx) ? fx : undefined;
 }
 const clampBpm = (v) => {
-  v = Math.round(+v);
+  v = Math.round(+v * 10) / 10; /* α1.5: a tempo the Scribe heard by itself isn't a whole number */
   return isFinite(v) && v > 0 ? Math.min(DB.BPM_MAX, Math.max(DB.BPM_MIN, v)) : DB.BPM0;
 };
 /* takes a sketch in: from a track code, a save, or a recovery. at = the project to stand in; asIs = it came off this
@@ -379,4 +454,4 @@ function adopt(o, label, at, asIs) {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("track-code", "1.4");
+window.SCRIBE_FILES.arrived("track-code", "1.5");

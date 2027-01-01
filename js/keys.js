@@ -1,5 +1,5 @@
 "use strict";
-/* The Scribe · keys.js: the keys and the pads, held notes, the keys that fit, the lamp */
+/* The Scribe · keys.js: the keys and the pads, held notes, the keys that fit */
 
 /* =========================== KEYBOARD ================================== */
 const isDesk = () => window.matchMedia("(min-width:960px) and (min-aspect-ratio:5/4)").matches;
@@ -55,7 +55,7 @@ function buildKB() {
   const octs = desk ? 3 : wide ? 2 : 1;
   const phoneLand = window.matchMedia("(orientation:landscape) and (max-height:560px) and (max-width:959px)").matches;
   let avail = Math.min(window.innerWidth, 760) - 16 - 22,
-    H = phoneLand ? 88 : wide ? 168 : 150;
+    H = phoneLand ? 88 : wide ? 176 : document.body.classList.contains("kb-tall") ? 186 : 158;
   /* measure the card the keys sit in, not the window: on the phone on its side the
      island's safe area and the grid decide the width, and keys must not fall off it */
   const box = $("bKb").getBoundingClientRect();
@@ -67,7 +67,7 @@ function buildKB() {
     /* 0.26: on a computer the keyboard runs along the bottom like an instrument:
        as many octaves as fit at a comfortable key width, a fixed playable height */
     avail = Math.max(300, Math.floor(box.width) - 32);
-    H = Math.round(Math.max(150, Math.min(210, window.innerHeight * 0.2)));
+    H = Math.round(Math.max(132, Math.min(200, window.innerHeight * 0.165)));
   }
   /* 0.24: sideways, the card may be capped shorter than the keys; the keys follow the cap, so the note names stay in view */
   /* α1.3.1b: upright too. in Layers and Shape the card is lower than the keys, and it cut 54 of their 150 pixels off the
@@ -95,12 +95,11 @@ function buildKB() {
   kb.style.height = H + "px";
   kb.style.width = oc * 7 * W + "px";
   kb.innerHTML = h;
-  $("kbLbl").textContent = mName(base) + " \u2013 " + mName(base + oc * 12 - 1);
+  $("kbLbl").dataset.span = mName(base) + " \u2013 " + mName(base + oc * 12 - 1);
   markFitKeys();
   markRange();
   $("bSound").textContent = IN(inst).n;
-  $("bSound").style.borderColor = IN(inst).c;
-  $("bSound").style.color = IN(inst).c;
+  $("bSound").style.setProperty("--c", IN(inst).c);
   const d = inst === "drums";
   $("kb").classList.toggle("hidden", d);
   $("dpads").classList.toggle("hidden", !d);
@@ -144,19 +143,10 @@ function markFitKeys() {
     el.classList.toggle("fit", !!(set && set.has(pc)));
     el.classList.toggle("root", !!(k && pc === k.pc));
   });
-  const lbl = $("kbLbl");
-  if (lbl) {
-    const base = lbl.textContent.split(" · ")[0];
-    lbl.textContent = base + (k && fitKeys ? " · fits " + k.name : "");
-  }
-}
-/* the lamp on an emitter: the source with its copies, and the feather only on
-   the brightest (a held key). one <svg> that borrows the symbol. */
-function lampSvg(feather) {
-  /* no viewBox out here on purpose: the symbols carry their own, and a second
-     one would shift the drawing by the symbol's origin */
-  /* α1.1: the feather is off (his pick B, 26 Sept); the argument stays so callers don't change */
-  return '<svg class="lamp" aria-hidden="true"><use href="#mdiv"></use></svg>';
+  /* on the phone there is room for one of the two: the key the sketch is in, or how high the keyboard stands */
+  const lbl = $("kbLbl"),
+    span = lbl.dataset.span || "";
+  lbl.textContent = !k ? span : isDesk() ? span + " \u00b7 fits " + k.name : "fits " + k.name;
 }
 /* 0.24: where a sound's real recordings stop. far = covered by a stretched
    neighbour; none = nothing within an octave, the rough stand-in plays. */
@@ -187,15 +177,11 @@ function rangeNote(el) {
       : IN(inst).n + " has no recording this far: a rough stand-in plays",
   );
 }
-/* lights the lamp on a held key */
-function lampOn(el) {
-  if (!el || el.querySelector(".lamp")) return;
-  el.insertAdjacentHTML("beforeend", lampSvg(true));
-}
-/* puts a key's lamp out */
-function lampOff(el) {
-  if (!el) return;
-  el.querySelectorAll(".lamp").forEach((x) => x.remove());
+/* a held key is lit from behind its own face (his pick C), and the lacquer above it takes the colour. nothing sits on the key */
+function keyLit(el) {
+  el.classList.add("hit");
+  const r = el.getBoundingClientRect();
+  fieldHears(0.75, IN(inst).c, (r.left + r.width / 2) / innerWidth);
 }
 /* what the keyboard sounds like: the selected layer's shape when there is one,
    the keyboard's own shape otherwise. while recording, the layer being recorded. */
@@ -265,11 +251,17 @@ function allOff() {
   [...live.keys()].forEach(noteOff);
   document.querySelectorAll(".hit").forEach((el) => {
     el.classList.remove("hit");
-    lampOff(el);
   });
 }
 /* keys and pads under fingers: down, slide across, up */
 function bindKeys(root, mk) {
+  const down = (el, id) => {
+    keyLit(el);
+    rangeNote(el);
+    const k = mk(el, id);
+    el.dataset.live = k;
+    noteOn(k, +el.dataset.m || 0, el.dataset.p || null);
+  };
   root.addEventListener(
     "pointerdown",
     (e) => {
@@ -277,26 +269,36 @@ function bindKeys(root, mk) {
       if (!el) return;
       e.preventDefault();
       try {
-        el.setPointerCapture(e.pointerId);
+        root.setPointerCapture(e.pointerId);
       } catch (_) {}
-      el.classList.add("hit");
-      lampOn(el);
-      rangeNote(el);
-      const k = mk(el, e.pointerId);
-      el.dataset.live = k;
-      noteOn(k, +el.dataset.m || 0, el.dataset.p || null);
+      down(el, e.pointerId);
+      onKeys.set(e.pointerId, el);
     },
     { passive: false },
   );
+  /* α1.5: a finger that slides onto the next key plays it, and lets go of the one it came from */
+  root.addEventListener("pointermove", (e) => {
+    const was = onKeys.get(e.pointerId);
+    if (!was) return;
+    const at = document.elementFromPoint(e.clientX, e.clientY),
+      el = at && root.contains(at) ? at.closest("[data-m],[data-p]") : null;
+    if (!el || el === was) return;
+    onKeys.set(e.pointerId, el);
+    down(el, e.pointerId);
+    noteOff(mk(was, e.pointerId));
+    was.classList.remove("hit");
+    delete was.dataset.live;
+  });
 }
+const onKeys = new Map(); /* which key each finger is on */
 /* a finger lifts, wherever it is by then: its own note ends and nobody else's. until α1.3.1b any finger lifting
    ended every held note, so a bass under a melody was cut, and written down short. */
 function fingerUp(e) {
+  onKeys.delete(e.pointerId);
   [...live.keys()].filter((k) => !k.startsWith("kb_") && k.endsWith("_" + e.pointerId)).forEach(noteOff);
   document.querySelectorAll("[data-live]").forEach((el) => {
     if (live.has(el.dataset.live)) return;
     el.classList.remove("hit");
-    lampOff(el);
     delete el.dataset.live;
   });
 }
@@ -334,7 +336,7 @@ function wireTyping() {
     }
     if (e.key === "Escape") {
       if (tour.on) endTour(false);
-      else if (!$("sheet").classList.contains("hidden")) closeSheet();
+      else if (!$("sheet").classList.contains("hidden")) sheetAway();
       return;
     }
     if (!$("sheet").classList.contains("hidden") || tour.on) return;
@@ -360,8 +362,7 @@ function wireTyping() {
       noteOn("kb_" + k, 0, p.id);
       const el = $("dpads").querySelector('[data-p="' + p.id + '"]');
       if (el) {
-        el.classList.add("hit");
-        lampOn(el);
+        keyLit(el);
       }
       return;
     }
@@ -369,8 +370,7 @@ function wireTyping() {
     noteOn("kb_" + k, m, null);
     const el = $("kb").querySelector('[data-m="' + m + '"]');
     if (el) {
-      el.classList.add("hit");
-      lampOn(el);
+      keyLit(el);
     }
   });
   document.addEventListener("keyup", (e) => {
@@ -380,7 +380,6 @@ function wireTyping() {
     document.querySelectorAll(".hit").forEach((el) => {
       if (!el.dataset.live) {
         el.classList.remove("hit");
-        lampOff(el);
       }
     });
   });
@@ -405,4 +404,4 @@ function wireOctave() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("keys", "1.4");
+window.SCRIBE_FILES.arrived("keys", "1.5");

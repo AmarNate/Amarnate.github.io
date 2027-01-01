@@ -90,15 +90,13 @@ function mailReport(what, withCode) {
 function openTell() {
   sheet(
     "<h2>Tell Nate</h2><p>Something odd, broken or brilliant? Say what you did and what you expected. The version, your device and (if you like) the sketch go with it, so he can open exactly what you see.</p>" +
-      '<textarea id="tellWhat" spellcheck="true" placeholder="I pressed play in the song and the drums came in a beat late…" style="height:130px;color:var(--ink);font-family:inherit;font-weight:600"></textarea>' +
-      '<div class="row" style="margin:8px 0"><button class="btn sm on" data-tell="code" id="tellCode">send the sketch with it: yes</button><button class="qm" data-help="tell" aria-label="What gets sent">?</button></div>' +
-      (REPORT_TO
-        ? '<button class="btn sm go" data-tell="mail" style="width:100%;margin-bottom:6px">Email it</button>'
-        : "") +
+      '<textarea id="tellWhat" spellcheck="true" placeholder="I pressed play in the song and the drums came in a beat late…"></textarea>' +
+      '<div class="row"><button class="btn sm on" data-tell="code" id="tellCode">send the sketch with it: yes</button><button class="qm" data-help="tell" aria-label="What gets sent">?</button></div>' +
+      (REPORT_TO ? '<button class="btn wide go" data-tell="mail">Email it</button>' : "") +
       '<div class="grid2"><button class="btn sm' +
       (REPORT_TO ? "" : " go") +
-      '" data-tell="copy">Copy the report</button><button class="btn sm zap" data-tell="share">Share it…</button></div>' +
-      '<button class="btn sm" data-tell="save" style="width:100%;margin-top:6px">Save it as a file</button>' +
+      '" data-tell="copy">Copy the report</button><button class="btn sm" data-tell="share">Share it…</button></div>' +
+      '<button class="btn wide" data-tell="save">Save it as a file</button>' +
       (REPORT_TO ? '<p class="note">It goes to ' + REPORT_TO + "<br>" + MADE_BY + "</p>" : "") +
       '<button class="big ghost" data-close>Close</button>',
   );
@@ -164,4 +162,4 @@ function wireTell() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("tell", "1.4");
+window.SCRIBE_FILES.arrived("tell", "1.5");

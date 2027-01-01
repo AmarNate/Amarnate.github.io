@@ -1,5 +1,5 @@
 "use strict";
-/* The Scribe · song-page.js: the Song page */
+/* The Scribe · lanes.js: the song laid out by hand: lanes, blocks, the cursor */
 
 /* 0.24: the Song is its own page. the keyboard, the strip and the dock step
    aside; the lanes scroll both ways under a ruler that stays on top; every move
@@ -27,29 +27,25 @@ function posText(bar) {
 /* the bar across the top of the Song page: back, length, tempo, zoom, loop, play */
 function songTopBarHtml(sp) {
   const top =
-    '<div class="sp-top"><button class="btn sm" data-sg="back" aria-label="Back to the layers"><svg class=ic-back aria-hidden=true><use href=#i-back></use></svg> back</button>' +
-    '<span class="lbl sp-title"><span class="sp-word">Song &middot; </span>' +
-    songLenBars() +
-    (songLenBars() === 1 ? " bar" : " bars") +
+    '<div class="sp-top"><button class="btn sm" data-sg="back" aria-label="Back to the parts"><svg class="ic" aria-hidden="true"><use href="#i-back"></use></svg> back</button>' +
+    '<span class="lbl sp-title"><span class="sp-word">By hand &middot; </span>' +
+    clock(songLenBars() * barMs()) +
     "</span>" +
-    '<button class="btn sm tempo-mini" data-sg="tempo" aria-label="Tempo">' +
-    bpm +
-    "<small>/min</small></button>" +
     '<button class="qm" data-sz="-1" aria-label="Zoom out">&minus;</button><button class="qm" data-sz="1" aria-label="Zoom in">+</button>' +
-    '<button class="qm" data-help="song" aria-label="What the song is">?</button>' +
+    '<button class="qm" data-help="byhand" aria-label="What the song is">?</button>' +
     '<button class="qm' +
     (songLoop ? " on" : "") +
     '" data-sg="loop" aria-label="' +
     (songLoop ? "Clear the loop stretch" : "Loop stretch") +
-    '"><svg class=ic-repeat aria-hidden=true><use href=#i-repeat></use></svg></button>' +
+    '"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg></button>' +
     '<button class="tbtn pl sp-play' +
     (sp ? " on" : "") +
     '" data-sg="play" aria-label="' +
     (sp ? "Stop the song" : "Play the song from the cursor") +
     '">' +
     (sp
-      ? "<svg class=ic-stop aria-hidden=true><use href=#i-stop></use></svg>"
-      : "<svg class=ic-play aria-hidden=true><use href=#i-play></use></svg>") +
+      ? '<svg class="ic" aria-hidden="true"><use href="#i-stop"></use></svg>'
+      : '<svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg>') +
     "</button></div>";
   return top;
 }
@@ -87,8 +83,7 @@ function songLaneHtml(l, BW, total, grid) {
     '">' +
     esc(laneName(l)) +
     "<small>" +
-    (l.ev.length ? cyc + (cyc === 1 ? " bar" : " bars") : "empty") +
-    (l.mute ? " \u00b7 silenced" : "") +
+    (l.mute ? "silenced" : l.ev.length ? cyc + (cyc === 1 ? " bar" : " bars") : "empty") +
     "</small></div>" +
     '<div class="lane-t" data-lane="' +
     l.id +
@@ -113,7 +108,7 @@ function songCursorText() {
       ? ' &middot; <b style="color:var(--grn)">loop ' + posText(songLoop.a) + " \u2192 " + posText(songLoop.b) + "</b>"
       : "") +
     "</div>" +
-    '<div class="row"><button class="btn sm zap" data-sc="-1" aria-label="Cursor a sixteenth earlier"><svg class=ic-left aria-hidden=true><use href=#i-left></use></svg> 1/16</button><button class="btn sm zap" data-sc="1" aria-label="Cursor a sixteenth later">1/16 <svg class=ic-play aria-hidden=true><use href=#i-play></use></svg></button>' +
+    '<div class="row"><button class="btn sm" data-sc="-1" aria-label="Cursor a sixteenth earlier"><svg class="ic" aria-hidden="true"><use href="#i-left"></use></svg> 1/16</button><button class="btn sm" data-sc="1" aria-label="Cursor a sixteenth later">1/16 <svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg></button>' +
     '<button class="btn sm' +
     (songSnap ? " on" : "") +
     '" data-sg="snap">stick to edges: ' +
@@ -139,14 +134,14 @@ function songToolsHtml(tools, b, curTxt) {
       " &middot; ends " +
       posText(b.bar + blkLen(b)) +
       "</div>" +
-      '<div class="row"><button class="btn sm zap" data-sb="left" aria-label="A sixteenth earlier"><svg class=ic-left aria-hidden=true><use href=#i-left></use></svg> 1/16</button><button class="btn sm zap" data-sb="right" aria-label="A sixteenth later">1/16 <svg class=ic-play aria-hidden=true><use href=#i-play></use></svg></button>' +
+      '<div class="row"><button class="btn sm" data-sb="left" aria-label="A sixteenth earlier"><svg class="ic" aria-hidden="true"><use href="#i-left"></use></svg> 1/16</button><button class="btn sm" data-sb="right" aria-label="A sixteenth later">1/16 <svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg></button>' +
       '<span class="reps"><button class="btn sm" data-sb="rdn" aria-label="One repeat less">&minus;</button><span>&times;' +
       b.reps +
       '</span><button class="btn sm" data-sb="rup" aria-label="One repeat more">+</button></span></div>' +
-      '<div class="row"><button class="btn sm zap" data-sb="tocur">to the cursor</button><button class="btn sm zap" data-sb="after">after the one before</button></div>' +
+      '<div class="row"><button class="btn sm" data-sb="tocur">to the cursor</button><button class="btn sm" data-sb="after">after the one before</button></div>' +
       '<div class="row"><button class="btn sm" data-sb="dup">again</button><button class="btn sm" data-sb="curend">cursor to its end</button>' +
       '<button class="btn sm dan" data-sb="del">remove</button><button class="qm" data-help="block" aria-label="What a block is">?</button></div>' +
-      '<button class="btn sm" data-sb="done" style="width:100%">done with this block</button></div>';
+      '<button class="btn sm" data-sb="done">done with this block</button></div>';
   } else {
     const L = selLane && layers.find((x) => x.id === selLane),
       ok = layers.filter((l) => l.ev.length);
@@ -154,7 +149,7 @@ function songToolsHtml(tools, b, curTxt) {
       '<div class="sp-tools">' +
       curTxt +
       (L
-        ? '<button class="big sp-place" data-sg="place" style="--c:' +
+        ? '<button class="big" data-sg="place" style="--c:' +
           IN(L.inst).c +
           '"' +
           (L.ev.length ? "" : " disabled") +
@@ -182,8 +177,8 @@ function songToolsHtml(tools, b, curTxt) {
   }
   return tools;
 }
-/* draws the Song page */
-function paintSong() {
+/* draws the lanes */
+function paintLanes() {
   const BW = songBW,
     b = song.find((x) => x.id === selB),
     sp = playing && playMode === "song";
@@ -192,7 +187,7 @@ function paintSong() {
     return (
       '<div class="songpage">' +
       top +
-      '<p class="note" style="margin:6px 2px">Record a layer first. Then this is where you lay layers out along the bars into a whole track.</p></div>'
+      '<p class="note">Record a layer first. Then this is where you lay layers out along the bars into a whole track.</p></div>'
     );
   const total = Math.max(
     12,
@@ -202,11 +197,11 @@ function paintSong() {
   let ruler = "";
   for (let i = 0; i < total; i++) ruler += '<span style="left:' + i * BW + 'px">' + (i + 1) + "</span>";
   const fine =
-    BW >= 96 ? ",repeating-linear-gradient(90deg,rgba(143,214,255,.035) 0 1px,transparent 1px " + BW / 16 + "px)" : "";
+    BW >= 96 ? ",repeating-linear-gradient(90deg,rgba(127,216,216,.035) 0 1px,transparent 1px " + BW / 16 + "px)" : "";
   const grid =
-    "background:repeating-linear-gradient(90deg,rgba(143,214,255,.2) 0 1px,transparent 1px " +
+    "background:repeating-linear-gradient(90deg,rgba(127,216,216,.2) 0 1px,transparent 1px " +
     BW +
-    "px),repeating-linear-gradient(90deg,rgba(143,214,255,.07) 0 1px,transparent 1px " +
+    "px),repeating-linear-gradient(90deg,rgba(127,216,216,.07) 0 1px,transparent 1px " +
     BW / 4 +
     "px)" +
     fine;
@@ -233,7 +228,7 @@ function paintSong() {
     (total * BW + 92) +
     'px"><div class="ruler" id="ruler"><div class="ruler-c"></div><div class="ruler-in" id="rulerIn" style="width:' +
     total * BW +
-    "px;background:repeating-linear-gradient(90deg,rgba(143,214,255,.14) 0 1px,transparent 1px " +
+    "px;background:repeating-linear-gradient(90deg,rgba(127,216,216,.14) 0 1px,transparent 1px " +
     BW +
     'px)">' +
     ruler +
@@ -241,9 +236,7 @@ function paintSong() {
     lanes +
     loopBand +
     cur +
-    '<div class="tl-play" id="tlPlay">' +
-    lampSvg(false) +
-    "</div></div></div>" +
+    '<div class="tl-play" id="tlPlay"></div></div></div>' +
     tools +
     "</div>"
   );
@@ -373,16 +366,17 @@ function songTapTopBar(e) {
   const sg = e.target.closest("[data-sg]");
   if (sg) {
     const a = sg.dataset.sg;
-    if (a === "back") {
-      setView("layers");
+    if (a === "back" || a === "byhand") {
+      byHand = a === "byhand";
+      paint();
+      return true;
+    }
+    if (a === "singover") {
+      openSing(null, true);
       return true;
     }
     if (a === "play") {
       playSong();
-      return true;
-    }
-    if (a === "tempo") {
-      openTempo();
       return true;
     }
     if (a === "snap") {
@@ -530,7 +524,7 @@ function songTapBlockOrLane(e) {
 /* start.js calls this: taps on the Song page */
 function wireSongPage() {
   $("panel").addEventListener("click", (e) => {
-    if (view !== "song") return;
+    if (view !== "song" || songTapParts(e)) return;
     if (songTapTopBar(e)) return;
     if (songTapCursorZoomAdd(e)) return;
     if (songTapBlockTools(e)) return;
@@ -539,4 +533,4 @@ function wireSongPage() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("song-page", "1.4");
+window.SCRIBE_FILES.arrived("lanes", "1.5");

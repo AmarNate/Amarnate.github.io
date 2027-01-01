@@ -122,7 +122,7 @@ function detectKey(midis) {
 }
 /* every note with a pitch in what is written down */
 function pitchedMidis() {
-  return activeMix()
+  return asNotes(activeMix)
     .filter((e) => !e.pad)
     .map((e) => e.midi);
 }
@@ -413,38 +413,58 @@ function abcOut() {
 }
 let taps = [],
   tapStep = 0;
+/* one way out of the Scribe: what it is, who it is for, and its button */
+const wayOut = (k, name, says, help) =>
+  '<div class="xp"><div class="xt"><b>' +
+  name +
+  "</b><span>" +
+  says +
+  (help ? " " + qm(help, "What this is") : "") +
+  '</span></div><button class="btn sm go" data-x="' +
+  k +
+  '">save</button></div>';
 /* the Write it down sheet */
 function openExport() {
   const key = detectKey(pitchedMidis());
   sheet(
-    "<h2>Write it down</h2>" +
-      '<div class="lbl mh">The beat it is written on</div>' +
-      tempoBlock() +
-      '<div class="row" style="margin-bottom:10px"><button class="btn sm" data-x="grid" id="gridB">' +
-      (grid === 4 ? "detail: fine (16ths)" : "detail: coarse (8ths)") +
-      "</button></div>" +
-      "<p>" +
+    "<h2>Write it down</h2><p>" +
       (useSong()
-        ? 'Writing the <b style="color:var(--blue)">Song</b> (' + songLenBars() + " bars). "
-        : "Writing the sketch as it plays now. ") +
-      'Feels like <b style="color:var(--blue)">' +
+        ? "This writes the <b>Song</b>, " + clock(songLenBars() * barMs()) + " long. "
+        : "This writes the sketch as it plays now. ") +
+      "Feels like <b>" +
       esc(key.name) +
-      "</b>. Nothing you played changes; this only decides how it is written down.</p>" +
-      '<div class="xp"><div class="xt"><b>Sheet music</b><span>Opens in MuseScore (free) or any notation app and prints as a real score. For a human.</span></div><button class="mini" data-x="xml">save</button></div>' +
-      '<div class="xp"><div class="xt"><b>MIDI</b><span>For a music app: GarageBand, Logic, Ableton. One track per layer, with the tempo.</span></div><button class="mini" data-x="midi">save</button></div>' +
-      '<div class="xp"><div class="xt"><b>Audio: the mix</b><span>One .wav of everything as it plays now, with every shape and the room. For listening, or to send on.</span></div><button class="mini" data-x="wav">save</button></div>' +
-      '<div class="xp"><div class="xt"><b>Stems</b><span>One .wav per layer, zipped, all starting on bar 1. Drop them into FL Studio or any music app and they line up. <button class="qm" data-help="stems" aria-label="What stems are">?</button></span></div><button class="mini" data-x="stems">save</button></div>' +
-      '<div class="xp"><div class="xt"><b>Text score</b><span>Plain text an AI can read. Paste it straight into a prompt, or into abcjs.net to see it as notes.</span></div><button class="mini" data-x="abc">save</button></div>' +
-      '<div class="xp"><div class="xt"><b>Note list</b><span>Everything as a readable list, plus the track code.</span></div><button class="mini" data-x="text">save</button></div>' +
-      '<div class="row" style="margin-top:6px"><button class="qm" data-help="sheet" aria-label="Which one do I want">?</button>' +
-      '<button class="big ghost" data-m="menu" style="margin:0">Back to menu</button></div>',
+      "</b>, at " +
+      Math.round(bpm) +
+      " a minute.</p>" +
+      headHtml("To listen to, or to send on") +
+      wayOut("wav", "Audio: the mix", "One .wav of everything, with every shape and the room.") +
+      headHtml("For a music app") +
+      wayOut(
+        "stems",
+        "Stems",
+        "One .wav for every layer, zipped, all starting together. Drop them into FL Studio and they line up.",
+        "stems",
+      ) +
+      wayOut("midi", "MIDI", "The notes, one track for every layer, with the tempo.") +
+      headHtml("For people and for an AI") +
+      wayOut("xml", "Sheet music", "Opens in MuseScore (free) or any notation app, and prints as a real score.") +
+      wayOut("abc", "Text score", "Plain text an AI can read.") +
+      wayOut("text", "Note list", "Everything as a readable list, with the track code.") +
+      '<div class="row"><button class="btn sm" data-x="grid" id="gridB">' +
+      (grid === 4 ? "detail: fine (16ths)" : "detail: coarse (8ths)") +
+      "</button>" +
+      qm("sheet", "Which one do I want") +
+      '</div><button class="big ghost" data-m="menu">Back to menu</button>',
   );
 }
 /* sets the tempo, everywhere it shows */
-function setBpm(v) {
+function setBpm(v, self) {
   bpm = clampBpm(v);
-  const t = $("tv");
-  if (t) t.textContent = bpm;
+  if (!self) beatByHand();
+  const t = $("tv"),
+    who = $("beatWho");
+  if (t) t.textContent = Math.round(bpm);
+  if (who) who.textContent = beatSays();
   renderStrip();
   if (view === "layers") drawScope();
   if (view === "song") paint();
@@ -485,40 +505,29 @@ function loopFit(l) {
 /* the tempo sheet: which repeating layers do not fit this tempo, and the ones that would */
 function fitRows() {
   const bad = layers.map((l) => ({ l, f: loopFit(l) })).filter((x) => x.f && !x.f.ok);
-  if (!bad.length) return '<p class="note">Every repeating layer fits this tempo.</p>';
-  return bad
-    .map(
-      ({ l, f }) =>
-        '<div class="fitrow"><span style="color:' +
-        IN(l.inst).c +
-        '"><b>' +
-        esc(laneName(l)) +
-        "</b>" +
-        (l.mute ? " (silenced)" : "") +
-        "</span>" +
-        '<span class="fitoff">comes back ' +
-        Math.abs(f.off) +
-        " ms " +
-        (f.off > 0 ? "early" : "late") +
-        "</span>" +
-        '<span class="fitsug">fits at ' +
-        f.sug.map((b) => '<button class="btn sm zap" data-x="bpmset" data-v="' + b + '">' + b + "</button>").join("") +
-        "</span></div>",
-    )
-    .join("");
-}
-/* the Tempo sheet */
-function openTempo() {
-  sheet(
-    '<h2>Tempo</h2><p class="note" style="font-size:14px;color:var(--ink)">' +
-      esc(DB.HELP.tempo) +
-      "</p>" +
-      tempoBlock() +
-      '<div class="lbl mh" style="display:flex;align-items:center;gap:6px"><span style="flex:1">Loops and this tempo</span><button class="qm" data-help="fit" aria-label="What this list is">?</button></div>' +
-      '<div id="fitList">' +
-      fitRows() +
-      "</div>" +
-      '<button class="big ghost" data-close>Done</button>',
+  if (!bad.length) return "";
+  return (
+    headHtml("These come back round too early or too late", "fit") +
+    bad
+      .map(
+        ({ l, f }) =>
+          '<div class="fitrow"><span style="--c:' +
+          IN(l.inst).c +
+          '"><b>' +
+          esc(laneName(l)) +
+          "</b>" +
+          (l.mute ? " (silenced)" : "") +
+          "</span>" +
+          '<span class="fitoff">comes back ' +
+          Math.abs(f.off) +
+          " ms " +
+          (f.off > 0 ? "early" : "late") +
+          "</span>" +
+          '<span class="fitsug">fits at ' +
+          f.sug.map((b) => '<button class="btn sm" data-x="bpmset" data-v="' + b + '">' + b + "</button>").join("") +
+          "</span></div>",
+      )
+      .join("")
   );
 }
 /* tempo set, down, up; the click, whole bars, detail, keys that fit, half speed, tap the beat */
@@ -529,11 +538,19 @@ function sheetTapTempoAndSwitches(a, b) {
     return true;
   }
   if (a === "tdn") {
-    setBpm(bpm - 1);
+    setBpm(Math.ceil(bpm) - 1);
     return true;
   }
   if (a === "tup") {
-    setBpm(bpm + 1);
+    setBpm(Math.floor(bpm) + 1);
+    return true;
+  }
+  if (a === "beatauto") {
+    const found = beatByItself();
+    $("beatWho").textContent = beatSays();
+    $("tv").textContent = Math.round(bpm);
+    toast(found ? "found it in what you played" : "it listens from the next take on");
+    save();
     return true;
   }
   if (a === "click") {
@@ -588,7 +605,7 @@ function sheetTapTempoAndSwitches(a, b) {
       else tapStep = stepId;
       let d = 0;
       for (let i = 1; i < taps.length; i++) d += taps[i] - taps[i - 1];
-      setBpm(60000 / (d / (taps.length - 1)));
+      setBpm(Math.round(60000 / (d / (taps.length - 1))));
       toast(bpm + " a minute");
     } else toast("keep tapping");
     return true;
@@ -597,19 +614,19 @@ function sheetTapTempoAndSwitches(a, b) {
 /* the saves on Write it down: sheet music, MIDI, text score, audio, stems, note list */
 function sheetTapSaves(a) {
   if (a === "xml") {
-    dl(fragName + ".musicxml", musicXml(), "application/vnd.recordare.musicxml+xml");
+    dl(fragName + ".musicxml", asNotes(musicXml), "application/vnd.recordare.musicxml+xml");
     toast("sheet music saved");
     return true;
   }
   if (a === "midi") {
-    const CH = chanMap(activeMix());
+    const CH = chanMap(asNotes(activeMix));
     if (CH._over > 0) toast("more than 15 instruments, some will share a sound");
-    dl(fragName + ".mid", midiBytes(), "audio/midi");
+    dl(fragName + ".mid", asNotes(midiBytes), "audio/midi");
     toast("MIDI saved");
     return true;
   }
   if (a === "abc") {
-    dl(fragName + ".abc", abcOut());
+    dl(fragName + ".abc", asNotes(abcOut));
     toast("text score saved");
     return true;
   }
@@ -665,8 +682,8 @@ function textOut() {
         .join("\n") +
       "\n";
   s += "\nNOTES\n";
-  const mx = mix();
-  DB.IDS.forEach((id) => {
+  const mx = asNotes(mix);
+  [...DB.IDS, "sing"].forEach((id) => {
     const rows = mx.filter((e) => e.inst === id);
     if (!rows.length) return;
     s += "== " + IN(id).n.toUpperCase() + " ==\n";
@@ -687,17 +704,6 @@ function textOut() {
   return s;
 }
 
-/* start.js calls this: the tempo button */
-function wireTempo() {
-  $("bTempo").onclick = () => {
-    if (takeLive()) {
-      toast("stop the take first");
-      return;
-    }
-    openTempo();
-  };
-}
-
 /* start.js calls this: the write it down sheet */
 function wireWriteDown() {
   $("sheetIn").addEventListener("click", (e) => {
@@ -714,4 +720,4 @@ function wireWriteDown() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("write-down", "1.4");
+window.SCRIBE_FILES.arrived("write-down", "1.5");

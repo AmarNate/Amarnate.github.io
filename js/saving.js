@@ -315,13 +315,13 @@ function openRecover() {
                 " \u00b7 " +
                 esc(b.why || "") +
                 "</span></span>" +
-                '<button class="mini" data-recover="' +
+                '<button class="btn sm go" data-recover="' +
                 i +
                 '">open</button></div>',
             )
             .join("")
         : "<p>No backups yet. Save now makes one.</p>") +
-      '<button class="big ghost" data-m="menu" style="margin-top:12px">Back to menu</button>',
+      '<button class="big ghost" data-m="menu">Back to menu</button>',
   );
 }
 /* a list of saved sketches that could not be read is kept here, untouched */
@@ -497,4 +497,4 @@ function wireRecover() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("saving", "1.4");
+window.SCRIBE_FILES.arrived("saving", "1.5");

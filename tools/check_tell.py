@@ -46,7 +46,7 @@ def run(p):
     b = p.chromium.launch(channel="chrome", args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
     for size in SIZES:
         page = open_app(b, size); v = page.evaluate("DB.version")
-        line(v in page.title() and v in page.inner_text(".name .n2") if size == "pc" else v in page.title(), f"{size}: the version is the build's own", v)
+        line(v in page.title() and v in page.inner_text("#bVer") if size == "pc" else v in page.title(), f"{size}: the version is the build's own", v)
         tell(page); page.screenshot(path=SHOTS / f"tell_{size}.png")
         line(MAIL in page.inner_text("#sheetIn"), f"{size}: the sheet says where it goes")
         for name in ("mail", "copy", "share", "save"):

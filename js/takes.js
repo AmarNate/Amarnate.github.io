@@ -9,7 +9,7 @@
    the new one is born at the end. it used to be pushed to the end, so after
    switching back to take 1 and recording again, take 1 became take 2. */
 function stashTake(l) {
-  l.takes = allTakes(l).map((x) => ({ ev: x.ev, ti: x.ti, to: x.to, hum: x.hum || null }));
+  l.takes = allTakes(l).map((x) => ({ ev: x.ev, ti: x.ti, to: x.to, hum: x.hum || null, aud: x.aud, round: x.round }));
   l.take = l.takes.length;
 }
 /* a layer's takes, the one in use included, in the order they were made */
@@ -20,6 +20,8 @@ function allTakes(l) {
     ti: l.trimIn || 0,
     to: l.trimOut == null ? null : l.trimOut,
     hum: l.hum || null,
+    aud: l.aud,
+    round: l.round,
     live: true,
   });
   return all;
@@ -31,7 +33,11 @@ function setTakes(l, all, k) {
   l.trimIn = t.ti;
   l.trimOut = t.to;
   l.hum = t.hum || null;
-  l.takes = all.filter((x, i) => i !== k).map((x) => ({ ev: x.ev, ti: x.ti, to: x.to, hum: x.hum || null }));
+  l.aud = t.aud;
+  l.round = t.round;
+  l.takes = all
+    .filter((x, i) => i !== k)
+    .map((x) => ({ ev: x.ev, ti: x.ti, to: x.to, hum: x.hum || null, aud: x.aud, round: x.round }));
   l.take = k;
   selN = -1;
   selNs = [];
@@ -57,7 +63,8 @@ function takeChips(l) {
   const all = allTakes(l),
     cur = l.take | 0;
   return (
-    '<div class="lbl mh" style="display:flex;align-items:center;gap:6px"><span style="flex:1">Takes</span><button class="qm" data-help="takes" aria-label="What takes are">?</button></div><div class="takes">' +
+    headHtml("Takes", "takes") +
+    '<div class="chips">' +
     all
       .map(
         (t, k) =>
@@ -67,8 +74,6 @@ function takeChips(l) {
           k +
           '">take ' +
           (k + 1) +
-          " \u00b7 " +
-          t.ev.length +
           (t.hum ? " \u00b7 hum" : "") +
           "</button>",
       )
@@ -80,4 +85,4 @@ function takeChips(l) {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("takes", "1.4");
+window.SCRIBE_FILES.arrived("takes", "1.5");

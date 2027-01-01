@@ -5,9 +5,14 @@
 /* 0.26: OFF is true only while a sketch is being written into an offline
    context (the mix and the stems). the meter and the live-only helpers skip it. */
 let OFF = false;
+/* α1.5: tells an iPhone what this is: music, so the silent switch leaves it alone, or music with a microphone */
+function soundIs(kind) {
+  if (navigator.audioSession) navigator.audioSession.type = kind;
+}
 /* starts the audio system, once, on the first sound */
 function boot() {
   if (ctx) return;
+  soundIs("playback");
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   buildGraph(vol);
   ana = ctx.createAnalyser();
@@ -56,4 +61,4 @@ const PACKS = {};
 const packState = (id) => (PACKS[id] ? PACKS[id].state : "none");
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("audio", "1.4");
+window.SCRIBE_FILES.arrived("audio", "1.5");

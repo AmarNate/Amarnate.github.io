@@ -4,20 +4,23 @@
 /* α1.3.1c: the Scribe comes in files. None of them does anything while it loads: they only say how things are done. This one
    starts it all in one go, in the order the single file had, so no tap, closing page or other tab can land on half a Scribe.
    And with a file missing nothing starts at all, so nothing that was made can be written over. */
-if (!window.SCRIBE_FILES.allHere("1.4"))
+if (!window.SCRIBE_FILES.allHere("1.5"))
   throw new Error("a file of the Scribe did not arrive, or is from another version, so nothing was started");
 wireUndo();
 wireShelf();
+wireField();
 wireStrip();
 wireKeys();
 wireTyping();
 wireOctave();
 wireViews();
 wireSongPage();
+wireParts();
 wireFaders();
 wirePanel();
 wireTransport();
 wireHum();
+wireSing();
 wireFolding();
 wireSheet();
 wireHelp();
@@ -29,34 +32,30 @@ wireProjects();
 wireTabs();
 wireBackups();
 wireRecover();
-wireTempo();
 wireWriteDown();
 wireMidiIn();
 wireTell();
 wireMenu();
 wireTrackCode();
 wireTour();
+wireVoiceFile();
 wireGuide();
 wireGuard();
 
 /* =========================== INIT ====================================== */
-/* α1.3.1: the rims of the glass panes bend the field behind them. Chrome on a computer can draw that;
-   a phone, Safari and Firefox get the same glass with a plain rim. */
-const CAN_BEND = /Chrome\//.test(navigator.userAgent) && !/Mobile|Android/.test(navigator.userAgent);
-document.body.classList.toggle("bend", CAN_BEND);
 const standalone = () => window.matchMedia("(display-mode:standalone)").matches || window.navigator.standalone === true;
 /* makes room for the browser's own bars on the phone */
 function fitChrome() {
   const vv = window.visualViewport;
   if (!vv || standalone()) {
-    document.documentElement.style.setProperty("--chromeT", "0px");
-    document.documentElement.style.setProperty("--chromeB", "0px");
+    document.documentElement.style.setProperty("--chrome-t", "0px");
+    document.documentElement.style.setProperty("--chrome-b", "0px");
     return;
   }
   const top = Math.max(0, Math.round(vv.offsetTop));
   const bot = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
-  document.documentElement.style.setProperty("--chromeT", top + "px");
-  document.documentElement.style.setProperty("--chromeB", bot + "px");
+  document.documentElement.style.setProperty("--chrome-t", top + "px");
+  document.documentElement.style.setProperty("--chrome-b", bot + "px");
 }
 fitChrome();
 if (window.visualViewport) {
@@ -201,7 +200,8 @@ async function sweepHums() {
   }
 }
 /* the keys of every hum a layer holds, its other takes included */
-const humKeys = (l) => [l.hum, ...(l.takes || []).map((t) => t.hum)].filter(Boolean).map((h) => h.k);
+const humKeys = (l) =>
+  [l.hum, l.aud, ...(l.takes || []).flatMap((t) => [t.hum, t.aud])].filter(Boolean).map((h) => h.k);
 const placeSaved = readPlace();
 clearSteps();
 const quickSave = openQuick();
@@ -223,9 +223,16 @@ if (!getLS(LS.tour)) {
 /* the shelf answers a moment later. a browser that never answers (it happens on phones) does not hold saving up */
 kvGet("state", "auto").then((v) => openShelf(quickSave, v));
 setTimeout(openWithoutShelf, 4000);
+/* α1.5: was it closed in the middle of a take? what was sung comes back. asked twice, because another tab may be singing now */
+setTimeout(micRescue, 1200);
+setTimeout(micRescue, 11000);
 setInterval(() => {
   if (tabNews && !tabBusy()) takeTabNews(tabNews);
 }, 1000);
+
+/* α1.5: as a home-screen app it opens without a network too. only where the site is a real one */
+if ("serviceWorker" in navigator && location.protocol === "https:")
+  navigator.serviceWorker.register("sw.js").catch(() => {});
 
 /* everything is running */
 window.SCRIBE_FILES.started();

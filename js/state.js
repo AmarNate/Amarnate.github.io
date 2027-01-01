@@ -100,8 +100,9 @@ let folds = {
   fit: true,
   notes: false,
   layer: false,
-  touch: true,
-  start: true,
+  touch: false,
+  stamps: true,
+  start: false,
   stay: false,
   space: false,
   colour: false,
@@ -147,7 +148,7 @@ let stepNow = null, // the sketch as undo last saw it: c = what is in it, s = wh
 /* the sketch, as undo keeps it */
 function liveSnap() {
   return {
-    c: JSON.stringify({ layers, song, bpm, shape, anchorId, joins, notepad, fragName }),
+    c: JSON.stringify({ ...liveState(), shape, fragName }),
     s: { selL, selNs: selNs.slice() },
   };
 }
@@ -193,6 +194,9 @@ function loadSnap(snapped) {
   shape = o.shape || { ...DB.SHAPE0 };
   anchorId = o.anchorId || null;
   joins = o.joins || [];
+  beat = o.beat || beatOf(layers);
+  parts = o.parts || [];
+  arr = o.arr || [];
   selL = layers.some((l) => l.id === picks.selL) ? picks.selL : (layers[0] && layers[0].id) || null;
   const on = layers.find((l) => l.id === selL);
   selNs = on ? picks.selNs.filter((i) => on.ev[i]) : [];
@@ -208,7 +212,7 @@ function loadSnap(snapped) {
 /* one step back */
 function undo() {
   /* 0.23.1: undo mid-take swapped the layers out from under the take and lost it */
-  if (recording || (hum && hum.live)) {
+  if (takeLive()) {
     toast("stop the take first");
     return;
   }
@@ -223,7 +227,7 @@ function undo() {
 }
 /* one step forward again */
 function redo() {
-  if (recording || (hum && hum.live)) {
+  if (takeLive()) {
     toast("stop the take first");
     return;
   }
@@ -250,4 +254,4 @@ function wireUndo() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("state", "1.4");
+window.SCRIBE_FILES.arrived("state", "1.5");

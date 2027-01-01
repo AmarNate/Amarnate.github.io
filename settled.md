@@ -73,3 +73,15 @@ Every ruling he gave, in his words where they were kept. Every pass re-runs this
 | 8 | 1 Jan 2027 | The rolls, the tuning, the loudness, the held notes and the stacking: "that's it" on all twelve. | `tools/check_sound.py` |
 | 9 | 1 Jan 2027 | The names of every sound, slider, touch and stamp, as in the changelog of α1.4. Nothing gets another name without him. | the names in `js/db.js` |
 | 10 | 1 Jan 2027 | A help line says what is heard, in plain words, with the sound spelled out. Never a term explained with a term. | the help in `js/db.js`, read |
+
+## α1.5 · 2 Jan 2027
+
+| # | Date | Ruling | What proves it |
+| --- | --- | --- | --- |
+| 11 | 1 Jan 2027 | Tempo is the app's job. No number in front of him, nothing asks him about it; by hand stays possible, out of the way. | `tools/check_song.py`, the lines "beat" |
+| 12 | 1 Jan 2027 | Layers stay: one instrument at a time. A part is a few of them together, and the same layer can be in many. | `tools/check_song.py`, the lines "parts" |
+| 13 | 1 Jan 2027 | The singing layer plays to him while he sings, and his voice is a layer like any other afterwards. | `tools/check_song.py`, the lines "voice"; "Sing" in `tools/check_functions.py` |
+| 14 | 1 Jan 2027 | "Hand the ending to" goes as a thing of its own; what was good in it is in the ways between parts. Old sketches that use it sound the same. | `tools/check_same_sound.py` |
+| 15 | 1 Jan 2027 | Fitting to the key stays his own button; nothing does it by itself. | "voice: the notes that were sung are found" in `tools/check_song.py` |
+
+Retired with α1.5: the glass, the cracks and the cut letters of the older look; "later takes need a tempo first"; typing a tempo on the main screen.

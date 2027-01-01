@@ -344,7 +344,7 @@ function throughTheRow(hub, sh, fx, t, dur, nodes, o) {
   if (o.eq) node = o.eq(node);
   node = colour(node, sh, t, nodes, o.peak, o.from);
   node = fxTone(node, fx, t, dur, nodes);
-  node = loudness(node, sh, fx, t, dur, { hold: o.hold, quick: o.quick, strokes: o.strokes, up: o.up, nodes });
+  node = loudness(node, sh, fx, t, dur, { ...o, nodes });
   const out = ctx.createGain();
   out.gain.value = o.level / (1 + Math.max(0, sh.harm - 0.03) * 0.6);
   node.connect(out);
@@ -493,12 +493,10 @@ function loudness(node, sh, fx, t, dur, o) {
   if (fx.f) {
     node = gainStep(node);
     /* a drum is gone so fast that its fade has to start with the hit */
-    const from = dur * (1 - 0.8 * fx.f) * (o.quick && !o.strokes ? 0.15 : 1);
+    const gone = o.quick && !o.strokes && !o.sung,
+      from = dur * (1 - 0.8 * fx.f) * (gone ? 0.15 : 1);
     node.gain.setValueAtTime(1, t + from);
-    node.gain.exponentialRampToValueAtTime(
-      0.0008,
-      t + Math.max(from + 0.05, o.quick && !o.strokes ? dur * (1 - 0.5 * fx.f) : dur),
-    );
+    node.gain.exponentialRampToValueAtTime(0.0008, t + Math.max(from + 0.05, gone ? dur * (1 - 0.5 * fx.f) : dur));
   }
   if (fx.r && !o.strokes) node = rolledR(gainStep(node), fx, t, dur);
   if (fx.c) {
@@ -581,4 +579,4 @@ const FX_ON = ["v", "s", "f", "b", "t", "r", "w", "wa", "st", "sl", "h", "c", "e
 const fxAny = (fx) => !!fx && FX_ON.some((k) => !!fx[k]);
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("shape-sound", "1.4");
+window.SCRIBE_FILES.arrived("shape-sound", "1.5");

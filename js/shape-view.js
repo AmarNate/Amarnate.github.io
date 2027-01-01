@@ -1,96 +1,68 @@
 "use strict";
 /* The Scribe · shape-view.js: the Shape view, the notepad, and the stack of stamps */
 
-/* draws the Shape view */
-function paintShape() {
-  const l = layers.find((x) => x.id === selL);
-  const notes = l ? picked(l) : [];
-  const target = notes.length
+const SHAPE_ROOMS = ["start", "stay", "space", "colour", "machine"];
+/* the sliders of one family */
+const familyHtml = (g) =>
+  g.ids
+    .map((k) => DB.SLIDERS.find((s) => s.k === k))
+    .map((s) => sliderHtml({ name: s.n, says: "sv_" + s.k, help: s.h, id: "sk_" + s.k, more: 'data-k="' + s.k + '"' }))
+    .join("");
+/* hear it with everything on, and bare, to know what the shape really does */
+function hearRowHtml(l, notes) {
+  const what = notes.length
     ? notes.length === 1
-      ? "Just this note"
-      : "Just these " + notes.length + " notes"
-    : l
-      ? "Every note in " + IN(l.inst).n
-      : "The keyboard: " + IN(inst).n;
+      ? "Hear this note"
+      : "Hear these notes"
+    : l && l.ev.length
+      ? "Hear the layer like this"
+      : "Hear it";
   return (
-    (l ? scopeRail(l) : "") +
-    '<div class="panel-rest"><div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">' +
-    '<span class="lbl" style="flex:1">' +
-    esc(target) +
-    "</span>" +
-    '<button class="qm" data-help="dressNotes" aria-label="What the sliders change">?</button></div>' +
-    (l && notes.length
-      ? foldBox("touch", "Touches for this note", touchStrip(l))
-      : l && l.ev.length
-        ? '<p class="note">Tap a note in the picture to give just that note a touch (make it shake, grow, slide in) or its own shape.</p>'
-        : "") +
+    '<div class="row hearrow">' +
+    actBtn("hearit", what, false, "go") +
+    actBtn("hearbare", "without any of it") +
+    qm("dressNotes", "What the sliders change") +
+    (notes.some((e) => e.sh) ? actBtn("undress", "back to the layer's shape") : "") +
+    "</div>"
+  );
+}
+/* draws an open layer, Shape side (or the keyboard's own shape, when no layer is open) */
+function paintShape() {
+  const l = layOf(selL),
+    notes = l ? picked(l) : [];
+  const rooms = [...(l ? ["touch"] : []), "stamps", ...SHAPE_ROOMS];
+  oneRoom(rooms);
+  const inside =
     (l
-      ? '<div class="sl"><div class="st"><span>Layer volume</span><span class="sv" id="svLayVol">' +
-        Math.round(layVol(l) * 100) +
-        "%</span>" +
-        '<button class="qm" data-help="layVol" aria-label="What layer volume does">?</button></div>' +
-        '<input type="range" min="0" max="100" step="1" id="layVol" value="' +
-        Math.round(layVol(l) * 100) +
-        '" aria-label="Layer volume"></div>'
+      ? foldBox(
+          "touch",
+          "Touches",
+          notes.length
+            ? touchStrip(l)
+            : '<p class="note">Tap a note in the picture, and only that note gets a touch: it shakes, grows, slides in. Or a shape of its own.</p>' +
+                pickRow(),
+        )
       : "") +
-    stackBox() +
-    DB.SHAPE_GROUPS.map((g, i) => {
-      const id = ["start", "stay", "space", "colour", "machine"][i] || "g" + i;
-      const sl = g.ids.map((k) => DB.SLIDERS.find((s) => s.k === k)).filter(Boolean);
-      return foldBox(
-        id,
-        g.n,
-        '<div class="glass">' +
-          sl
-            .map(
-              (s) =>
-                '<div class="sl">' +
-                '<div class="st"><span>' +
-                esc(s.n) +
-                "</span>" +
-                '<span class="sv" id="sv_' +
-                s.k +
-                '"></span>' +
-                '<button class="qm" data-help="' +
-                s.h +
-                '" aria-label="What ' +
-                esc(s.n) +
-                ' does">?</button></div>' +
-                '<input type="range" min="0" max="100" step="1" id="sk_' +
-                s.k +
-                '" data-k="' +
-                s.k +
-                '" ' +
-                'aria-label="' +
-                esc(s.n) +
-                '"></div>',
-            )
-            .join("") +
-          "</div>",
-      );
-    }).join("") +
-    '<div class="row" style="margin-top:6px"><button class="btn sm go" data-act="hearit">' +
-    (l && picked(l).length
-      ? picked(l).length === 1
-        ? "Hear this note"
-        : "Hear these notes"
-      : l && l.ev.length
-        ? "Hear the layer like this"
-        : "Hear it") +
-    "</button>" +
-    (l && picked(l).length ? '<button class="btn sm" data-act="undress">back to the layer\'s shape</button>' : "") +
-    "</div></div>"
+    foldBox("stamps", "Stamps", stackBox() + (l ? volumeHtml(l) : "")) +
+    DB.SHAPE_GROUPS.map((g, i) => foldBox(SHAPE_ROOMS[i], g.n, familyHtml(g))).join("");
+  return (
+    (l ? scopeRail(l) : '<div class="open-h"><span class="name">' + esc(IN(inst).n) + "</span></div>") +
+    roomRow() +
+    '<div class="panel-rest"><div class="roomset many">' +
+    inside +
+    "</div></div>" +
+    hearRowHtml(l, notes)
   );
 }
 /* draws the Notes view: the notepad */
 function paintNotes() {
   return (
-    '<div class="panel-rest"><div style="display:flex;align-items:center;gap:7px;margin-bottom:7px">' +
-    '<span class="lbl" style="flex:1">Notepad</span>' +
-    '<button class="qm" data-help="notes" aria-label="What the notepad is">?</button></div>' +
+    '<div class="pad-h"><h2>Notepad</h2>' +
+    qm("notes", "What the notepad is") +
+    '<button class="btn sm kbdown" data-kbdown>done typing</button></div>' +
     '<textarea id="np" spellcheck="false" autocapitalize="off" autocorrect="off" ' +
     'aria-label="Notepad" placeholder="TaTaTaTaTaTaTaTa&#10;M&mdash; M-m-m- &mdash;&#10;M&ndash;M&ndash; M^&mdash;M^__&#10;. .. .. ...."></textarea>' +
-    '<p style="font-size:13px;color:var(--dim);margin:8px 2px 0">Your own shorthand. Saved with everything else, and it rides along in the track code.</p></div>'
+    '<p class="note">Your own shorthand. Saved with everything else, and it rides along in the track code.</p>'
   );
 }
 /* the shape the sliders are showing: the picked note's, or the layer's */
@@ -226,16 +198,14 @@ function stackBox() {
   const s = curShape(),
     st = s.st || [];
   return (
-    '<div class="sec">Stamps<i class="mth">q</i><button class="qm" data-help="preset" aria-label="What stamps are">?</button></div>' +
     '<div class="stack">' +
     st
       .map(
         (i, p) =>
-          '<span class="slot stamp"><i class="led"></i>' +
-          esc(STAMPS[i].n) +
-          '<b class="n">' +
+          '<span class="stamp"><b class="n">' +
           (p < 9 ? "0" + (p + 1) : p + 1) +
           "</b>" +
+          esc(STAMPS[i].n) +
           '<button class="x" data-unstamp="' +
           p +
           '" aria-label="Take ' +
@@ -243,12 +213,14 @@ function stackBox() {
           ' off">\u00d7</button></span>',
       )
       .join("") +
-    '<button class="slot empty' +
+    '<button class="stamp empty' +
     (poolOpen ? " on" : "") +
     '" data-act="pool">' +
     (poolOpen ? "\u2212 close" : "+ stamp") +
-    "</button></div>" +
-    (poolOpen
+    "</button>" +
+    qm("preset", "What stamps are") +
+    "</div>" +
+    (poolOpen || !st.length
       ? '<div class="pool">' +
         STAMPS.map(
           (p, i) =>
@@ -260,4 +232,4 @@ function stackBox() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("shape-view", "1.4");
+window.SCRIBE_FILES.arrived("shape-view", "1.5");

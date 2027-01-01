@@ -32,7 +32,7 @@ function playInst(ev) {
 let playGate = 0,
   waitingFor = null; /* the play that is waiting for its sounds, so the same button can call it off */
 /* 0.23.1: while red or hum is live, nothing but the take's own guide plays */
-const takeLive = () => recording || !!(hum && hum.live);
+const takeLive = () => recording || !!(hum && hum.live) || !!(sing && sing.live);
 /* when a layer's own sound is still on its way, play waits for it and starts by itself */
 function playWaitsForSounds(isGuide, list, sid, mode, off) {
   /* every layer's own sound first, so nothing plays through the stand-in */
@@ -56,8 +56,33 @@ function playWaitsForSounds(isGuide, list, sid, mode, off) {
     return true;
   }
 }
-/* plays a list of notes, in time */
-function play(list, isGuide, sid, mode, off) {
+/* an iPhone only lets sound begin while a finger is pressing. whatever has to wait first wakes it in that moment */
+function wake() {
+  boot();
+  if (ctx.resume) ctx.resume();
+}
+/* α1.5: a voice comes off the shelf of the device, and that takes a moment. whatever was pressed is done again when they are here */
+function voicesFirst(again) {
+  if (layers.every((l) => l.inst !== "sing" || voxKnown(l))) return false;
+  wake();
+  toast("getting your voice\u2026");
+  loadVoices().then(again);
+  return true;
+}
+/* 0.25: a loop stretch on the song goes round again from inside play, so it also works after a wait for sounds */
+function songAgain(lp) {
+  clearTimeout(loopT);
+  loopT = setTimeout(
+    () => {
+      if (!playing || playMode !== "song" || songLoop !== lp) return;
+      stop();
+      startSong();
+    },
+    ((lp.b - lp.a) * barMs()) / rate,
+  );
+}
+/* plays a list of notes, in time. at = the moment it starts, when that was already settled */
+function play(list, isGuide, sid, mode, off, at) {
   if (!isGuide && takeLive()) {
     toast("stop the take first");
     return;
@@ -78,6 +103,17 @@ function play(list, isGuide, sid, mode, off) {
   }
   if (!isGuide && counting) callOffCount();
   if (playWaitsForSounds(isGuide, list, sid, mode, off)) return;
+  if (!isGuide) {
+    const gate = ++playGate,
+      used = new Set(list.map((e) => e.lay));
+    if (
+      tuneFirst(
+        (l) => used.has(l.id),
+        () => gate === playGate && !playing && play(list, isGuide, sid, mode, off),
+      )
+    )
+      return;
+  }
   list = applyJoins(list);
   boot();
   if (ctx.resume) ctx.resume();
@@ -87,23 +123,10 @@ function play(list, isGuide, sid, mode, off) {
     playOrigin = performance.now() + LEAD * 1000;
     playMode = sid ? "solo" : mode || "ticked";
     playOffset = off || 0;
-    /* 0.25: a loop stretch on the song goes round again from inside play, so it also works after a wait for sounds */
-    if (playMode === "song" && songLoop) {
-      const lp = songLoop;
-      clearTimeout(loopT);
-      loopT = setTimeout(
-        () => {
-          if (playing && playMode === "song" && songLoop === lp) {
-            stop();
-            startSong();
-          }
-        },
-        ((lp.b - lp.a) * barMs()) / rate,
-      );
-    }
+    if (playMode === "song" && songLoop) songAgain(songLoop);
     $("bPlay").classList.toggle("on", !soloId && playMode === "ticked");
     renderStrip();
-    if (view === "layers" || view === "song") paint();
+    if (view !== "notes") paint();
     scopeOn();
   }
   const k = 1 / rate,
@@ -111,7 +134,7 @@ function play(list, isGuide, sid, mode, off) {
   linkFrom(list, k);
   /* 0.26: notes are booked on the audio clock a moment ahead, a few at a time.
      the timer only decides WHEN to book; the sound starts at its exact time. */
-  const t0 = ctx.currentTime + LEAD,
+  const t0 = at || ctx.currentTime + LEAD,
     q = list.slice().sort((a, b) => a.start - b.start);
   let i = 0;
   const pump = () => {
@@ -131,7 +154,7 @@ function play(list, isGuide, sid, mode, off) {
   const pt = setInterval(pump, 25);
   pumps.push(pt);
   pump();
-  timers.push(setTimeout(stop, end + 1100 + LEAD * 1000));
+  timers.push(setTimeout(stop, end + 1100 + (t0 - ctx.currentTime) * 1000));
 }
 const LEAD = 0.06;
 let pumps = [];
@@ -152,6 +175,11 @@ function linkFrom(list, k) {
 function fireEv(ev, when, k) {
   const id = playInst(ev),
     dur = (ev.dur * k) / 1000;
+  stringHears(ev, when, dur);
+  if (ev.pad === "wind") {
+    windUp(ev, when, dur);
+    return;
+  }
   if (id === "drums") {
     const d = drum(ev.pad || "kick", ev.sh, ev.vol, when, ev.fx, dur, ev.from);
     if (OFF) return;
@@ -159,7 +187,12 @@ function fireEv(ev, when, k) {
     timers.push(setTimeout(() => playVoices.delete(d), Math.max(0, (when - ctx.currentTime + dur) * 1000 + 4000)));
     return;
   }
-  const v = voice(id, ev.midi, ev.sh, ev.fx, dur, ev.vol, ev.from, when);
+  /* a voice that isn't on this device is sung by the choir, from its notes */
+  const v =
+    id === "sing" && ev.a != null
+      ? singVoice(ev, when, k)
+      : voice(id === "sing" ? "ooh" : id, ev.midi, ev.sh, ev.fx, dur, ev.vol, ev.from, when);
+  if (!v) return;
   if (OFF) {
     releaseAt(v, when + dur);
     return;
@@ -176,6 +209,8 @@ const playVoices = new Set();
 /* stops play */
 function stop() {
   playing = false;
+  SOUNDING.length = 0;
+  partOn = null;
   soloId = null;
   playOrigin = null;
   playGate++;
@@ -219,11 +254,16 @@ function stop() {
 }
 /* 0.24: play = the ticked layers of this project. play all = every layer. the song has its own play. */
 /* 0.25: play from a point. everything that starts at or after `from` (ms), moved
-   so it begins at once. a note that started before and is still ringing is left out. */
+   so it begins at once. a note that started before and is still ringing is left out; a voice is one long run, so it goes on from
+   the middle of it (α1.5). */
 function fromList(list, from) {
   if (!(from > 0)) return list;
-  return list.filter((e) => e.start >= from - 1).map((e) => ({ ...e, start: e.start - from }));
+  return list
+    .filter((e) => e.start >= from - 1 || (e.a != null && e.start + e.dur > from + 40))
+    .map((e) => (e.start >= from - 1 ? { ...e, start: e.start - from } : restOf(e, from - e.start, 0)));
 }
+/* a voice from `gone` ms into its run on, sounding at `start` */
+const restOf = (e, gone, start) => ({ ...e, a: e.a + gone, at: e.at + gone, dur: e.dur - gone, start, from: null });
 /* plays from where play starts on the main page */
 function playFromMain(list, mode, sid) {
   const f = fromList(list, mainFrom);
@@ -245,6 +285,7 @@ function togglePlay() {
     return;
   }
   if (playing) stop();
+  if (voicesFirst(togglePlay)) return;
   const list = mix(0, PICK);
   if (!list.length) {
     toast(layers.some((l) => l.ev.length) ? "nothing ticked: tick a layer, or play all" : "nothing to play yet");
@@ -259,6 +300,7 @@ function playAll() {
     return;
   }
   if (playing) stop();
+  if (voicesFirst(playAll)) return;
   const list = mix(0, null);
   if (!list.length) {
     toast("nothing to play yet");
@@ -275,15 +317,16 @@ function playSong() {
   if (playing) stop();
   startSong();
 }
-/* plays the song from its cursor */
-function startSong() {
+/* plays the song from its cursor, or from the bar it is given */
+function startSong(from) {
+  if (voicesFirst(() => startSong(from))) return;
   const all = songMix();
   if (!all.length) {
-    toast("put a layer on the song first");
+    toast(layers.some((l) => l.ev.length) ? "make a part first" : "record something first");
     return;
   }
   const bm = barMs();
-  let a = songLoop ? songLoop.a : songCur,
+  let a = songLoop ? songLoop.a : from == null ? songCur : from,
     b = songLoop ? songLoop.b : null;
   if (!songLoop && a * bm >= Math.max(...all.map((e) => e.start + e.dur))) {
     toast("the cursor is past the end: playing from the top");
@@ -309,13 +352,14 @@ function playLayer(id) {
     return;
   }
   if (playing) stop();
-  const ev = eventsOf(l);
+  if (voicesFirst(() => playLayer(id))) return;
+  const ev = soundsOf(l);
   if (!ev.length) {
     toast("this trim is empty");
     return;
   }
   playFromMain(
-    ev.map((e) => ({ ...e, inst: l.inst, sh: noteSh(l, e), lay: l.id, vol: layVol(l) })),
+    ev.map((e) => mixed(l, e, 0)),
     null,
     l.id,
   );
@@ -341,7 +385,8 @@ function addEmptyLayer() {
   const l = blankLayer();
   layers.push(l);
   selL = l.id;
-  selN = -1;
+  setPick(-1);
+  layOpen = true;
   renderStrip();
   setView("layers");
   paint();
@@ -367,15 +412,14 @@ function startRec() {
     target.trimIn = 0;
     target.trimOut = null;
     target.hum = null;
+    target.round = undefined;
     recL = target;
     selL = target.id;
   } else if (recMode === "over" && target && target.ev.length) {
     snap();
     recL = target;
     selL = target.id;
-    const an = anchorLayer(),
-      aL = an ? loopStep(an) : 0;
-    overStep = aL || loopStep(target);
+    overStep = roundOf(target);
     overIn = trimWindow(target).tIn;
     overNew = [];
   } else if (cur && !cur.ev.length) {
@@ -389,22 +433,18 @@ function startRec() {
     selL = recL.id;
   }
   recording = true;
-  recT0 = performance.now();
   selN = -1;
   selNs = [];
-  clickStart();
-  $("bRec").classList.add("live");
-  $("bRec").innerHTML = "<svg class=ic-stop aria-hidden=true><use href=#i-stop></use></svg>";
+  redOn(true);
   $("countVeil").classList.add("hidden");
-  /* keep adding: the layer itself is in the guide and the loop runs on for a good while */
-  const guide =
-    recMode === "over"
-      ? mix(overStep * 64, (l) => PICK(l) || l.id === recL.id)
-      : mix(0, PICK).filter((e) => e.lay !== recL.id);
-  if (guide.length) play(guide, true);
-  recT0 +=
-    LEAD *
-    1000; /* 0.26: the guide and the click start LEAD later on the audio clock; the take's zero moves with them */
+  /* keep adding: the layer itself is in his ears too */
+  const guide = guideMix((l) => (l.id === recL.id ? recMode === "over" : PICK(l)));
+  recHeard = guide.length > 0;
+  /* the guide, the click and the take share one zero, LEAD from now on the audio clock */
+  const from = ctx.currentTime + LEAD;
+  recT0 = performance.now() + LEAD * 1000;
+  clickStart(from, guide);
+  if (recHeard) play(guide, true, null, null, 0, from);
   renderStrip();
   setView("layers");
   toast(
@@ -423,16 +463,14 @@ function stopRec() {
   stop();
   recKb = false;
   kbFold();
-  let skipped = 0;
+  let told = "layer saved";
   const mode = recMode;
   recMode = null;
   recTarget = null;
   if (recL && recL.ev.length && mode !== "over") {
-    const first = firstAttack(recL);
-    if (first > 80) {
-      recL.trimIn = first;
-      skipped = first;
-    }
+    /* a beat that was just played in goes round by itself, until he says it shouldn't */
+    if (mode !== "take" && recL.inst === "drums" && recL.ev.length > 2) recL.loop = true;
+    told = settleTake(recL, recHeard) || told;
   }
   if (recL && mode === "over") {
     keepInside(recL, overNew);
@@ -447,21 +485,13 @@ function stopRec() {
     dropped = true;
   }
   recL = null;
-  $("bRec").classList.remove("live");
-  $("bRec").innerHTML = "<svg class=ic-rec aria-hidden=true><use href=#i-rec></use></svg>";
+  redOn(false);
   renderStrip();
   paint();
   save();
-  toast(
-    dropped
-      ? "nothing played · back to take " + (recFrom + 1)
-      : mode === "over"
-        ? "added to the layer"
-        : skipped
-          ? "layer saved \u00b7 start at " + (skipped / 1000).toFixed(2) + "s"
-          : "layer saved",
-  );
+  toast(dropped ? "nothing played · back to take " + (recFrom + 1) : mode === "over" ? "added to the layer" : told);
 }
+let recHeard = false; /* were the other layers playing while this take was made */
 let counting = false; /* the four ticks are running */
 /* red again during the four ticks: the take is called off. it used to start twice, and the second start moved the
    clock under the first notes. (α1.3.1b) */
@@ -487,12 +517,20 @@ function startOrStop() {
     humStopRec();
     return;
   }
+  if (sing && sing.live) {
+    singStop();
+    return;
+  }
+  if (voicesFirst(startOrStop)) return;
+  if (tuneFirst((l) => PICK(l) || l.id === recTarget, startOrStop)) return;
   recKb = true;
   kbFold(); /* 0.25: the keyboard comes up for the take */
-  if (!mix(0, PICK).length && !clickOn) {
+  /* α1.5: nothing to play along to and no beat yet: it starts right away, no counting */
+  const alone = !guideMix(PICK).length;
+  if (beatUnknown() || (alone && !clickOn)) {
     startRec();
     return;
-  } /* no click, no earlier layers: start straight away, as before */
+  }
   boot();
   if (ctx.resume) ctx.resume();
   let n = 0;
@@ -538,10 +576,7 @@ function wireTransport() {
     e.stopPropagation();
     playAll();
   };
-  $("projBtn").onclick = (e) => {
-    e.stopPropagation();
-    openProjects();
-  };
+  $("projBtn").onclick = openProjects;
   $("bHalf").onclick = () => {
     if (takeLive()) {
       toast("stop the take first");
@@ -556,10 +591,12 @@ function wireTransport() {
     else if (was === "all") playAll();
     else if (was === "song") playSong();
   };
-  $("bPlay").onclick = togglePlay;
+  /* on the Song screen play is the song's */
+  $("bPlay").onclick = () => (view === "song" ? playSong() : togglePlay());
   $("bUndo").onclick = undo;
+  $("bRedo").onclick = redo;
   $("bRec").onclick = startOrStop;
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("transport", "1.4");
+window.SCRIBE_FILES.arrived("transport", "1.5");

@@ -87,7 +87,7 @@ const STAMPS = Object.freeze([
 const MUSYNG = "https://gleitz.github.io/midi-js-soundfonts/MusyngKite/";
 /* =========================== THE DB ==================================== */
 const DB = Object.freeze({
-  version: "α1.4",
+  version: "α1.5",
   code: "SCR11",
   oldCodes: Object.freeze(["SCR10", "SCR9", "SCR8", "SCR7", "SCR6", "SCR5", "SCR4", "SCR3", "SCR2", "SCR1"]),
   SF: "https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/",
@@ -222,6 +222,8 @@ const DB = Object.freeze({
     aah: Object.freeze({ n: "Choir, aah", c: "#8affd8", o: 4, pg: 52, sf: "choir_aahs", hold: 1 }),
     ooh: Object.freeze({ n: "Choir, ooh", c: "#a0e8ff", o: 4, pg: 53, sf: "voice_oohs", hold: 1 }),
     drums: Object.freeze({ n: "Drums", c: "#ff6b8a", o: 3, pg: 0, sf: null, hold: 0, ch: 9 }),
+    /* α1.5: his own singing. it isn't on the sound list: it has its own button. written down as notes it goes to a choir */
+    sing: Object.freeze({ n: "Your voice", c: "#ffb59e", o: 4, pg: 53, sf: null, hold: 1 }),
     /* 0.9.1 guitars: all electric, one family of reds */
     gclean: Object.freeze({ n: "Electric guitar", c: "#ff6068", o: 3, pg: 27, sf: "electric_guitar_clean", hold: 0 }),
     gjazz: Object.freeze({ n: "Jazz guitar", c: "#ffa3a3", o: 3, pg: 26, sf: "electric_guitar_jazz", hold: 0 }),
@@ -309,22 +311,55 @@ const DB = Object.freeze({
     Object.freeze({ g: "Mythic brass", ids: Object.freeze(["trumpet", "horn", "trombone", "brass"]) }),
     Object.freeze({ g: "Big hits", ids: Object.freeze(["timpani", "taiko", "drums"]) }),
   ]),
-  /* one line under each family in the sound picker, so the names make sense */
-  GROUP_NOTES: Object.freeze({
-    Voices:
-      "Choir, ooh is a group with round mouths, Choir, aah the same group with open ones, and it comes in slowly. Synth singer is one singer, but a machine. Machine choir is a whole group of them, even and steady. Choir mist is a blurry choir behind everything. Glow is air and voices that shimmer while you hold. Whistle is somebody whistling. There is no solo woman or man here, those recordings don't exist in this set: gentle and raspy come from Shape (Breath, Grit, Choir of you, and the octave you play in).",
-    "Keys and plucked":
-      "Piano, clean is dry and clear. Piano, wooden is warmer. Piano, glassy is harder and sharper. 70s piano is warm and round, a bit like a bell. Harp is a harp. Church organ is the one from a church. Plucked violins are fingers instead of the bow: dum, dum. Buzzy synth is a machine: bzzzz.",
-    Strings:
-      "Violin is one violin, Cello one cello, Contrabass the biggest and lowest of the family. String orchestra is all of them at once. Bass guitar is the electric one, played with fingers.",
-    Guitars:
-      "Each one is a real guitar, played its own way. Guitar, steel strings is the campfire one. Guitar, soft strings is the Spanish one. Electric guitar is plugged in with no dirt on it. Jazz guitar is hollow and round. Muted guitar has a palm on the strings: chk, chk. Crunchy guitar is the amp turned up, Heavy guitar is the amp turned all the way up. Guitar chimes is a string barely touched, so it rings.",
-    "Mythic brass":
-      "Trumpet is bright, in front. French horn is round, further back. Trombone is low and broad. All the brass is the whole lot of them together.",
-    "Big hits":
-      "Timpani is the big orchestra drum that has a note. Taiko is the big Japanese one: doom. Drums are pads instead of keys.",
-    "Air and space":
-      "Hold a key and these fill the room. Blanket is dark and soft, it lies under everything. Bell and mist is a little bell, then air. Singing glass is a wet finger on the rim of a glass. Slow opening starts closed and opens: mmmwaaah. 80s synth is wide and buzzy. Humming metal is a big sheet of metal left to hum. Strings in fog is a plucked string with air behind it. Opening scene is the first shot of a film. Tiny bells are small and glass. Answering itself is one note that keeps coming back. Spaceship is strange and humming. Ice rain is sparkles falling around the note.",
+  /* what you hear, next to every sound in the picker */
+  SAYS: Object.freeze({
+    ooh: "a group with round mouths",
+    aah: "the same group with open mouths, comes in slowly",
+    lvoice: "one singer, but a machine",
+    svoice: "a whole group of machines, even and steady",
+    cpad: "a blurry choir behind everything",
+    halo: "air and voices that shimmer while you hold",
+    whistle: "somebody whistling",
+    padwarm: "dark and soft, it lies under everything",
+    padnew: "a little bell, then air",
+    padbow: "a wet finger on the rim of a glass",
+    padsweep: "starts closed and opens: mmmwaaah",
+    padpoly: "wide and buzzy",
+    padmetal: "a big sheet of metal left to hum",
+    atmos: "a plucked string with air behind it",
+    sndtrk: "the first shot of a film",
+    crystal: "small and glass",
+    echoes: "one note that keeps coming back",
+    scifi: "strange and humming",
+    rain: "sparkles falling around the note",
+    cgrand: "dry and clear",
+    piano: "warmer",
+    bright: "harder and sharper",
+    epiano: "warm and round, a bit like a bell",
+    harp: "a harp",
+    organ: "the one from a church",
+    pizz: "fingers instead of the bow: dum, dum",
+    synth: "a machine: bzzzz",
+    violin: "one violin",
+    cello: "one cello",
+    contrabass: "the biggest and lowest of the family",
+    strings: "all of them at once",
+    bass: "the electric one, played with fingers",
+    acoustic: "the campfire one",
+    nylon: "the Spanish one",
+    gclean: "plugged in, with no dirt on it",
+    gjazz: "hollow and round",
+    gmuted: "a palm on the strings: chk, chk",
+    gdrive: "the amp turned up",
+    gdist: "the amp turned all the way up",
+    gharm: "a string barely touched, so it rings",
+    trumpet: "bright, in front",
+    horn: "round, further back",
+    trombone: "low and broad",
+    brass: "the whole lot of them together",
+    timpani: "the big orchestra drum that has a note",
+    taiko: "the big Japanese one: doom",
+    drums: "pads instead of keys",
   }),
   /* touches: things one note can do. k = key in the note's fx object */
   TOUCHES: Object.freeze([
@@ -435,22 +470,34 @@ const DB = Object.freeze({
     Object.freeze({ k: "pulse", n: "Beating", lo: "steady", hi: "beating", h: "shapePulse" }),
   ]),
   HELP: Object.freeze({
+    inTune:
+      "How far your voice is pulled onto its notes. At zero it is exactly as you sang it. At the top it stands right on the note, but still slides and shakes like you do. For a ruler line, or T-Pain, go to Shape: Auto-tune and Digital.",
+    nud: "Moves your whole voice a hair earlier or later. Headphones without a wire can make you come in late: this puts it back.",
+    sing: "It records your voice and keeps it a voice. The other layers play while you sing, and with headphones on they stay out of your recording. Without headphones the phone tries to take them back out, which costs a bit of sound. Afterwards you can tune it, move a single note, put any shape or touch on it. What you sing is kept on this device while you are still singing, so nothing is lost if the phone closes the page.",
+    partlayers:
+      "Tap a layer to change what it does in this part. Goes round: it repeats until the part ends. Plays once: it comes in at the start and is done. Not in it: it stays out.",
+    byhand:
+      "The song as lanes: every layer has its own line, and you put it down wherever you want. Whatever you place here plays along with the parts.",
+    voicefile:
+      "The track code carries notes, not sound, so your own voice can't ride in it. This file is the whole sketch with your voice and your hums inside. Open it on the other device and everything is there.",
+    voices:
+      "There is no solo woman or man here, those recordings don't exist in this set. Gentle and raspy come from Shape: Breath, Grit, Choir of you, and the octave you play in. Or sing it yourself.",
     layers:
-      "A layer is one pass. + opens an empty one so you can pick the sound and shape it first; the red button is what records. Layers stack, so a second part plays on top of the first. The tick on a card says whether play includes that layer.",
+      "A layer is one pass: one instrument, or your voice. Layers stack, so the second one plays on top of the first. The lamp on the left says whether play includes it. Tap a string to open it. The red button records; + empty only opens a blank one, so you can pick its sound first.",
     proj: "A project is its own set of layers, with its own song and tempo. The name above the layers switches between them, makes a new one, renames, copies or deletes. Play and the red button only ever work inside the project you are in. The whole sketch, every project, rides in one track code.",
-    pick: "Ticked layers are what play plays, and what you hear under the red button while you record. Untick a layer to leave it out without silencing it. Play all ignores the ticks and plays the whole project.",
+    pick: "Lit layers are what plays, and what you hear while you record or sing. Put the lamp out to leave a layer out without silencing it. Play all ignores the lamps and plays the whole project.",
     playall: "Plays every layer in this project together, ticked or not. Silenced layers stay quiet.",
     moveproj: "Moves this layer, with its takes and its hum, into another project. It leaves this project's song.",
     find: "Plays a note and asks higher or lower until it matches what you hear, then tells you which note it was.",
     sound: "Which instrument the keyboard plays. Real recordings, so each one downloads the first time you use it.",
     range: "Moves the keyboard up or down. The note names on the keys always tell you where you are.",
-    rec: "Records into the selected empty layer, or starts a new one. Whatever you already recorded plays back so you can play along with it. + is not record: + only opens a blank layer.",
+    rec: "Records into the open layer when it is empty, or starts a new one. Whatever you already recorded plays along, round and round, until you stop. The very first take starts right away: nobody counts you in, because there is no beat yet.",
     play: "Plays the ticked layers of this project. Layers that are sounding light up. Play all, next to the project name, plays every layer; the Song has its own play on its page.",
     layVol:
       "How loud this layer is against the others. It does not touch the loudness of the whole app; that lives in Settings.",
-    loop: "This layer repeats instead of playing once.",
+    loop: "It goes round and round instead of playing once. How long one round is, the Scribe works out from what you played, so that it fits the other layers.",
     anchor:
-      "Every repeating layer loops in whole bars at the tempo: a take that lasts 3.9 bars repeats every 4, so the next round waits for the bar line. That wait is the gap you hear after a take that ends early. The anchor is the one repeating layer whose cycle every other repeat follows, so they stay lined up. An empty layer never sets the cycle.",
+      "Only in sketches from before α1.5. There, every layer that goes round follows one of them, so they stay together. This is that one.",
     onoff: "Silences this layer without deleting it.",
     empty: "Removes the notes but keeps the layer, so you can record into it again.",
     shapeBite:
@@ -479,7 +526,7 @@ const DB = Object.freeze({
     pickMore:
       "Turn this on, then tap notes in the picture to pick several at once. Whatever you do next (move, hold, a touch, a shape) happens to all of them.",
     handTo:
-      "Hands the ending of this layer to another one: the last note here fades out while the first note there swells in, so one part can walk into the next. Echo leaves an answer behind; hall leaves air between them.",
+      "Before there were parts, one layer could hand its ending to another. Yours still does, and it sounds as it did. In the Song, two parts can melt into each other, echo over or hold their breath, and that does it for everything at once.",
     undo: "Takes back the last thing you changed: a note, a slider, a take, the song. One press, drag or take is one step. The arrow beside it goes forward again. The arrow in the dock is the same undo.",
     resetLay:
       "Puts this layer's shape back to 'as it is', clears the evened holds and any shape given to single notes. The notes themselves stay.",
@@ -509,7 +556,7 @@ const DB = Object.freeze({
     trim: "The layer starts when the first note lands, so the second you spent getting ready is not part of the take. Drag the green marks on the picture, or use Start from and Cut after, to keep or cut more. A note you move outside the cut opens the cut back up.",
     playLayer: "Plays only this layer, with its trim. The big play button still plays everything together.",
     tempo:
-      "How many beats go by in a minute. It sets the count-in and the click, where the bar lines fall, and so how long a repeating layer lasts: repeats snap to whole bars at this tempo. It never changes the notes you played. Tap the beat along with your take and it works it out.",
+      "How many beats go by in a minute. You never have to touch it: the Scribe finds it in the first thing you play that has a beat in it. Setting it here by hand turns that off for this project, until you tell it to find it by itself again. It never changes the notes you played.",
     fit: "A repeating layer played at one tempo and repeated at another comes back round a little early or late, every time. This list shows each loop that does not fit the tempo now, by how much, and the tempos where it would fit exactly. Tap one to use it, or tighten the layer to the beat after changing the tempo. It reads loops whose notes come at an even pace; a free rhythm, or a loop that clearly rests at its end, is left alone.",
     playfrom:
       "Tap the time numbers under the picture and play starts from there instead of from the top: play, play all and this layer's play. Tap near 0s to start from the top again.",
@@ -520,7 +567,7 @@ const DB = Object.freeze({
     sheet:
       "Sheet music, MIDI and a text score are three ways of writing down the same notes. Sheet music is for a person. MIDI is for a music app. The text score is for pasting into an AI.",
     click:
-      "A quiet tick keeps the beat for the whole take, at the tempo above. It is never recorded. With it on you always get a count-in, even for the first layer. Turn it off if it gets in your way.",
+      "A quiet tick that keeps the time while you record. It only ticks when there is a beat to keep and no drums are playing to keep it for you. It is never in the recording.",
     clickVol: "How loud the tick is in your ears. It never changes what gets recorded or exported.",
     vol: "How loud the whole app is. Every instrument, the click, the count-in.",
     settings: "Everything that is a switch or a system-wide setting lives here, so there is one place to look.",
@@ -534,19 +581,19 @@ const DB = Object.freeze({
     fadeout: "Leaves slowly: AAAaaa... Starts going is how early it begins to leave.",
     bend: "Slides up into it: the note starts a bit low and pushes up to where it belongs. Slides down into it: it starts a bit high and falls there. From how far is where it starts, up to two keys away.",
     trill: "Two neighbours, very fast: dididididi.",
-    song: "Numbers along the top are bars; the lines inside are beats. The Song is your layers laid out on that line. Tap an empty spot on a lane to put that layer there, or use Add at the end. Tap a block to work on it: the arrows move it one sixteenth, repeats are any number, and Put after the one before starts it exactly where the block before it ends, so layers chain with no gap and no guessing. Everything snaps to sixteenths. The same layer can appear as many times as you like, and fixing the layer fixes every copy. Write it down uses the Song whenever it has blocks.",
+    song: "Your layers turn into parts, and the parts into a song. A part is a few layers playing together. Each one goes round until the part ends, so a short beat fills a long part by itself. The knot between two parts says how one goes into the other.",
     block:
       "One appearance of a layer in the Song. Its length is the layer's whole-bar cycle times its repeats: a 2-bar layer at x3 is 6 bars long. A layer that lasts 3.9 bars counts as 4, so the next block waits for the bar line (switch whole-bar repeats off in Settings to use the exact length).",
     dup: "Makes an independent copy of this layer: same notes, same shape, its own life from here on. Use it when you want a variation without losing the original.",
     tempofrom:
-      "Listens to how the hits were punched, finds the speed hiding in them, sets the tempo to it, then sits every note on that beat. The layer's start moves onto the beat too, so a repeat lands on the bar line. Only a run that was already dead even gets spaced out evenly.",
+      "Tighten moves every note onto the beat. Taking the beat from here makes this layer the one the others are counted by: for when the Scribe picked the wrong one. That moves nothing.",
     tighten:
       "Slides every note onto the nearest step of the beat you already have, and the start of the layer with them. Does not change the speed. Use it once the tempo is right.",
     barsnap:
       "A repeating layer normally cycles every whole bar at the tempo: a take that runs 3.9 bars repeats every 4, so the first beat waits for the bar line instead of jumping in after the last note. Every repeating layer follows the anchor's cycle, so they stay lined up. Off: repeats use the exact recorded length, like before.",
     laySound:
       "Which instrument this layer plays. Change it any time: the notes stay, the voice changes. Start play first and the change is live, so you can try a violin under what you made and keep it or go back. Drums are a kit, not a pitch, so a drum layer keeps its kit.",
-    hum: "Hum, whistle or sing a line and it lands in a new layer as notes on the nearest key, with your hum kept underneath as a memo. You will be off: that is expected. Fit to key drags every note into the key the sketch is in, then move the stragglers up or down yourself.",
+    hum: "Hum, whistle or sing a line and it lands in a new layer as notes on the nearest key, for any instrument, with your hum kept beside them. You will be off: that is expected. Fit to key puts every note into the key the sketch is in, then move the stragglers up or down yourself.",
     hearHum:
       "Plays the hum itself, as you recorded it, so you can check the notes against it. The hum never plays with the sketch and never goes into a file: it lives on this device only.",
     fitkey:
@@ -584,8 +631,8 @@ const esc = (s) =>
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
   );
-const fixId = (v) => (DB.IDS.includes(v) ? v : DB.ALIAS[v] || "piano");
+const fixId = (v) => (DB.IDS.includes(v) || v === "sing" ? v : DB.ALIAS[v] || "piano");
 const IN = (id) => DB.INST[id] || DB.INST[DB.ALIAS[id]] || DB.INST.piano;
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("db", "1.4");
+window.SCRIBE_FILES.arrived("db", "1.5");

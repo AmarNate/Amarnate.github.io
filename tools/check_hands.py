@@ -11,7 +11,7 @@ def fingers(pg):
     c = pg.context.new_cdp_session(pg)
     return lambda kind, pts: c.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [dict(x=x, y=y, id=i) for i, x, y in pts]})
 def kb(pg): ev(pg, "() => { kbOpen = true; kbFold(); buildKB() }"); pg.wait_for_timeout(200)
-def at(pg, m): return ev(pg, "(m) => { const k = document.querySelector('#kb [data-m=\"' + m + '\"]').getBoundingClientRect(); return [k.left + 7, k.top + 80] }", m)
+def at(pg, m): return ev(pg, "(m) => { const k = document.querySelector('#kb [data-m=\"' + m + '\"]').getBoundingClientRect(); return [k.left + k.width / 2, k.top + k.height * .86] }", m)
 
 @line("Two fingers: lifting one leaves the other note sounding")
 def _(b, u):

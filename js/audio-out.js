@@ -12,7 +12,7 @@ const WAV_SR = 44100;
 async function renderList(list, lenMs) {
   boot();
   if (ctx.resume) ctx.resume();
-  await ensureLayers(true);
+  await Promise.all([ensureLayers(true), loadVoices()]);
   const live = { ctx, master, dry, revB, echoB, tailB };
   const oc = new OfflineAudioContext(2, Math.ceil((lenMs / 1000 + 3.2) * WAV_SR), WAV_SR);
   OFF = true;
@@ -144,12 +144,29 @@ const safeName = (s) =>
     .replace(/\s+/g, "_")
     .slice(0, 40) || "sketch";
 let rendering = false;
+/* what the note inside the stems' zip says */
+function stemsNote() {
+  return (
+    "The Scribe " +
+    DB.version +
+    " · " +
+    fragName +
+    "\n" +
+    bpm +
+    " beats per minute · 4/4 · 44.1 kHz 16-bit stereo\n" +
+    "Every stem starts at the same instant (bar 1, beat 1) and has the same length.\nDrop them all at the start of the playlist and they line up.\n" +
+    "The notes are also in the MIDI file (Menu, Write it down).\n\nTrack code (paste it into the Scribe to open this sketch):\n" +
+    pack() +
+    "\n"
+  );
+}
 /* writes the mix, or the stems, as audio */
 async function exportAudio(stems) {
   if (rendering) {
     toast("already writing the audio");
     return;
   }
+  if (voicesFirst(() => exportAudio(stems))) return;
   const mx = activeMix();
   if (!mx.length) {
     toast("nothing to write down yet");
@@ -178,6 +195,12 @@ async function exportAudio(stems) {
       toast("stem " + (i + 1) + " of " + tr.length + " · " + tr[i].name);
       bufs.push(await renderList(tr[i].ev, len));
     }
+    /* α1.5: what the song adds itself between two parts (a drum roll, the wind) is a stem of its own */
+    const between = mx.filter((e) => e.tr);
+    if (between.length) {
+      tr.push({ name: "between the parts" });
+      bufs.push(await renderList(between, len));
+    }
     /* one shared gain for every stem, so dropped into a DAW at 0 dB they add back up to the mix */
     const pk = Math.max(...bufs.map(peakOf));
     const k = pk > 0.98 ? 0.98 / pk : 1;
@@ -185,33 +208,9 @@ async function exportAudio(stems) {
       scaleBuf(b, k);
       return { name: String(i + 1).padStart(2, "0") + "_" + safeName(tr[i].name) + ".wav", data: wavBytes(b) };
     });
-    files.push({
-      name: "README.txt",
-      data: new TextEncoder().encode(
-        "The Scribe " +
-          DB.version +
-          " · " +
-          fragName +
-          "\n" +
-          bpm +
-          " beats per minute · 4/4 · 44.1 kHz 16-bit stereo\n" +
-          "Every stem starts at the same instant (bar 1, beat 1) and has the same length.\nDrop them all at the start of the playlist and they line up.\n" +
-          "The notes are also in the MIDI file (Menu, Write it down).\n\nTrack code (paste it into the Scribe to open this sketch):\n" +
-          pack() +
-          "\n",
-      ),
-    });
-    const z = zipFiles(files),
-      u = URL.createObjectURL(z),
-      a = document.createElement("a");
-    a.href = u;
-    a.download = safeName(fragName) + "_stems.zip";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => {
-      a.remove();
-      URL.revokeObjectURL(u);
-    }, 4000);
+    files.push({ name: "README.txt", data: new TextEncoder().encode(stemsNote()) });
+    const z = zipFiles(files);
+    dl(safeName(fragName) + "_stems.zip", z, "application/zip");
     toast(tr.length + " stems saved · " + Math.round(z.size / 1048576) + " MB");
   } catch (err) {
     toast("could not write the audio: " + ((err && err.message) || err));
@@ -221,4 +220,4 @@ async function exportAudio(stems) {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("audio-out", "1.4");
+window.SCRIBE_FILES.arrived("audio-out", "1.5");

@@ -91,6 +91,18 @@ function panelSlideHoldsAndTrim(e) {
     save();
     return true;
   }
+  if (e.target.id === "inTune" || e.target.id === "nud") {
+    const l = layOf(selL);
+    if (e.target.id === "nud") {
+      l.nud = +e.target.value;
+      $("svNud").textContent = nudWord(l.nud);
+    } else {
+      l.inTune = +e.target.value / 100;
+      $("svTune").textContent = tuneWord(l.inTune);
+    }
+    save();
+    return true;
+  }
   if (e.target.id === "np") {
     /* a pause in the typing ends one undo step and starts the next */
     if (Date.now() - typedAt > 1500) snap();
@@ -217,27 +229,12 @@ function panelTapTouches(e) {
     return true;
   }
 }
-/* hand the ending to another layer, how it is handed, notes moved up or down in pitch */
+/* a handed ending taken off, notes moved up or down in pitch */
 function panelTapHandAndPitch(e) {
-  const hd = e.target.closest("[data-hand]");
-  if (hd) {
-    const l = layers.find((x) => x.id === selL);
-    if (!l) return true;
+  /* an ending handed over before α1.5: it can be taken off */
+  if (e.target.closest("[data-hand]")) {
     snap();
-    joins = joins.filter((j) => j.from !== l.id);
-    if (hd.dataset.hand) joins.push({ from: l.id, to: hd.dataset.hand, kind: "hand" });
-    paint();
-    save();
-    return true;
-  }
-  const hk = e.target.closest("[data-handkind]");
-  if (hk) {
-    const l = layers.find((x) => x.id === selL);
-    if (!l) return true;
-    const j = joins.find((x) => x.from === l.id);
-    if (!j) return true;
-    snap();
-    j.kind = hk.dataset.handkind;
+    joins = joins.filter((j) => j.from !== selL);
     paint();
     save();
     return true;
@@ -269,8 +266,11 @@ function panelTapHandAndPitch(e) {
 function panelTapFoldsAndTakes(e) {
   const fd = e.target.closest("[data-fold]");
   if (fd) {
-    folds[fd.dataset.fold] = !folds[fd.dataset.fold];
+    openRoom(fd.dataset.fold);
+    panelScroll[view] = 0;
     paint();
+    const rest = $("panel").querySelector(".panel-rest");
+    if (rest) rest.scrollTop = 0;
     return true;
   }
   const mp = e.target.closest("[data-movep]");
@@ -306,8 +306,12 @@ function panelTapFoldsAndTakes(e) {
 }
 /* hear it, the layer's sound, another take, keep adding, hear my hum, fit to key, back to the layer's shape */
 function panelActHearAndFit(act, l) {
-  if (act === "hearit") {
-    hearIt();
+  if (act === "hearit" || act === "hearbare") {
+    hearIt(act === "hearbare");
+    return true;
+  }
+  if (act === "tolist") {
+    toList();
     return true;
   }
   if (act === "laysound") {
@@ -317,7 +321,8 @@ function panelActHearAndFit(act, l) {
   }
   if (act === "retake") {
     if (!l) return true;
-    armRec("take", l.id);
+    if (l.inst === "sing") openSing(l);
+    else armRec("take", l.id);
     return true;
   }
   if (act === "overdub") {
@@ -372,13 +377,18 @@ function panelActTiming(act, l) {
     return true;
   }
   if (act === "tempofrom") {
-    if (!l.ev.length) return true;
+    const f = findBeat(hitsOf(l));
+    if (!f) {
+      toast("there are too few notes in it to hear a beat");
+      return true;
+    }
     snap();
-    fitToBeat(l);
+    leadWith(l, f);
+    settleRound(l);
     renderStrip();
     paint();
     save();
-    toast(bpm + " a minute \u00b7 notes on the beat");
+    toast("the beat comes from here now");
     return true;
   }
   if (act === "tighten") {
@@ -475,6 +485,9 @@ function panelActPicksAndResets(act, l) {
   if (act === "resetsong") {
     snap();
     song = [];
+    arr = [];
+    parts = [];
+    selArr = null;
     selB = null;
     paint();
     save();
@@ -518,6 +531,8 @@ function panelActDuplicate(act, l) {
         ti: t.ti,
         to: t.to,
         hum: t.hum,
+        aud: t.aud,
+        round: t.round,
       })),
       take: l.take | 0,
     };
@@ -551,8 +566,11 @@ function panelActLayerSwitches(act, l) {
     layers = layers.filter((x) => x.id !== l.id);
     song = song.filter((b) => b.lay !== l.id);
     joins = joins.filter((j) => j.from !== l.id && j.to !== l.id);
+    tidyParts();
+    beatAfterLoss();
     pruneSounds();
     selL = layers.length ? layers[0].id : null;
+    layOpen = false;
     if (anchorId === l.id) anchorId = null;
     selN = -1;
     selNs = [];
@@ -560,6 +578,8 @@ function panelActLayerSwitches(act, l) {
   } else if (act === "empty") {
     snap();
     l.ev = [];
+    l.aud = undefined;
+    l.round = undefined;
     l.trimIn = 0;
     l.trimOut = null;
     selN = -1;
@@ -574,41 +594,41 @@ function panelActLayerSwitches(act, l) {
     return true;
   }
 }
-/* hear it: with a layer selected, that is the layer, in its shape, exactly as
-   laid out (solo, trimmed, through playLayer). the four-note demo only remains
-   for the keyboard case, where there is nothing recorded to play yet. */
-function hearIt() {
+/* hear it: the picked notes, or the layer, exactly as laid out; on the keyboard four notes. bare = with no shape and no
+   touches at all, so what they do can be heard by leaving them out */
+function hearIt(bare) {
   boot();
   if (ctx.resume) ctx.resume();
-  const l = layers.find((x) => x.id === selL),
-    id = l ? l.inst : inst,
-    sh = curShape();
-  if (l && picked(l).length) {
-    const notes = picked(l),
-      t0 = Math.min(...notes.map((e) => e.start));
-    play(
-      notes.map((e) => ({ ...e, inst: l.inst, sh: noteSh(l, e), lay: l.id, vol: layVol(l), start: e.start - t0 })),
-      false,
-      l.id,
-    );
+  const l = layOf(selL),
+    notes = l ? picked(l) : [],
+    plain = (list) => (bare ? list.map((e) => ({ ...e, sh: { ...DB.SHAPE0 }, fx: undefined })) : list);
+  if (playing) {
+    stop();
+    return;
+  }
+  if (notes.length) {
+    if (l.inst === "sing") {
+      hearSung(bare ? { ...l, sh: DB.SHAPE0 } : l, bare ? { ...notes[0], fx: undefined, sh: undefined } : notes[0]);
+      return;
+    }
+    const t0 = Math.min(...notes.map((e) => e.start));
+    play(plain(notes.map((e) => mixed(l, { ...e, start: e.start - t0 }, 0))), false, l.id);
     return;
   }
   if (l && l.ev.length) {
-    if (playing) stop();
-    playLayer(l.id);
+    if (voicesFirst(() => hearIt(bare))) return;
+    play(plain(soundsOf(l).map((e) => mixed(l, e, 0))), false, l.id);
     return;
   }
+  const id = l ? l.inst : inst,
+    sh = bare ? { ...DB.SHAPE0 } : curShape();
   if (id === "drums") {
     drum("kick", sh);
     setTimeout(() => drum("snare", sh), 260);
     return;
   }
   const base = (IN(id).o + 1) * 12 + 7;
-  [0, 260, 520, 780].forEach((d, i) =>
-    setTimeout(() => {
-      hear(voice(id, base + (i === 3 ? 5 : 0), sh), 200);
-    }, d),
-  );
+  [0, 260, 520, 780].forEach((d, i) => setTimeout(() => hear(voice(id, base + (i === 3 ? 5 : 0), sh), 200), d));
 }
 
 /* start.js calls this: sliders and taps in the work panel */
@@ -623,6 +643,8 @@ function wirePanel() {
       paint();
       save();
     }
+    /* the first slider moved on a picked note gives it a shape of its own, and with it the way back */
+    if (e.target.closest("[data-k]") && selNs.length) paint();
     if (e.target.closest("[data-fx]")) {
       const l = layers.find((x) => x.id === selL),
         ev = l && l.ev[selN];
@@ -635,12 +657,13 @@ function wirePanel() {
     if (panelTapTouches(e)) return;
     if (panelTapHandAndPitch(e)) return;
     if (panelTapFoldsAndTakes(e)) return;
+    if (e.target.closest("[data-kbdown]")) $("np").blur();
     const a = e.target.closest("[data-act]");
     if (!a) return;
     const act = a.dataset.act,
       l = layers.find((x) => x.id === selL);
     if (panelActHearAndFit(act, l)) return;
-    if (!l) return;
+    if (!l && act !== "resetsong") return;
     if (panelActTiming(act, l)) return;
     if (panelActPicksAndResets(act, l)) return;
     if (panelActDuplicate(act, l)) return;
@@ -652,4 +675,4 @@ function wirePanel() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("panel-taps", "1.4");
+window.SCRIBE_FILES.arrived("panel-taps", "1.5");

@@ -1,6 +1,6 @@
 """The Scribe comes in files (α1.3.1c). What only files can do wrong: one missing, one broken, one late, one from yesterday.
    python3 tools/check_files.py"""
-import json, re, sys
+import json, re, sys, http.server, functools, threading, time
 from lib import *
 RES = []
 def line(ok, what, got=""): RES.append(dict(ok=bool(ok), what=what)); print("PASS" if ok else "FAIL", what, got, flush=True)
@@ -26,7 +26,7 @@ def one_wrong(b, u, part, how):
     q.route(f"**/{part}?*", h); q.goto(u + "index.html"); q.wait_for_timeout(300)
     for k in ("Space", "Enter"): q.keyboard.press(k)
     q.wait_for_timeout(300); s = says(q); after = kept(q), shelf(q); box = q.evaluate("(() => { const r = document.querySelector('#fileMissing button')?.getBoundingClientRect(); return r ? [r.width, r.height, innerWidth, r.left] : null })()")
-    if (part, how) == ("css/glass.css", "missing"): q.screenshot(path=OUT / "file_missing.png")
+    if (part, how) == ("css/keys.css", "missing"): q.screenshot(path=OUT / "file_missing.png")
     back = ""
     if box: q.unroute(f"**/{part}?*"); q.click("#fileMissing button"); q.wait_for_timeout(700); back = q.evaluate("typeof layers === 'undefined' ? 'no' : layers[0].ev.some(e => e.midi === 71)")
     pg.context.close(); return WORDS in s and before == after and box and box[1] >= 44 and back is True, f"{s[:40]!r} same {before == after} back {back}"
@@ -39,7 +39,7 @@ if __name__ == "__main__":
         disk = {f"{d}/{f.name}" for d in ("js", "css") for f in (ROOT / d).iterdir()}; line(disk == {x[0] for x in PARTS}, "every file in js and css is loaded, and every file loaded is there", disk ^ {x[0] for x in PARTS})
         line(re.search(r'version: "α([^"]+)"', (ROOT / "js/db.js").read_text())[1] == v, "the version in the app is the version on the page")
         bad = [(f, h, g) for f, _ in PARTS for h in ("missing", "old") for ok, g in [one_wrong(b, u, f, h)] if not ok]; line(not bad, f"any one of the {len(PARTS)} files missing, or left over from another version: it says so, nothing kept is touched, and the button brings the sketch back", bad[:3])
-        some = ["js/db.js", "js/saving.js", "js/keys.js", "js/start.js", "css/base.css", "css/glass.css"]
+        some = ["js/db.js", "js/saving.js", "js/keys.js", "js/start.js", "css/base.css", "css/keys.css"]
         bad = [(f, h, g) for f in some for h in ("cut", "gone") + (("between",) if f.startswith("js") and f != "js/start.js" else ()) for ok, g in [one_wrong(b, u, f, h)] if not ok]; line(not bad, f"cut in half, cut between two functions, or the connection drops (on {len(some)} of the files): the same", bad[:3])
         # late: every file takes its time, and he taps, types and leaves in the middle of it
         pg = open_app(b, "phone", u); told(pg); pg.goto(u + "README.md"); before = kept(pg); q = pg.context.new_page(); q.errors = []; q.on("pageerror", lambda e: q.errors.append(str(e)[:120]))
@@ -54,7 +54,7 @@ if __name__ == "__main__":
         pg.context.close()
         # starting breaks halfway: the page is shut, and pressing and leaving writes nothing
         pg = open_app(b, "phone", u); told(pg); pg.goto(u + "README.md"); before = kept(pg), shelf(pg); q = pg.context.new_page(); q.errors = []
-        def trip(r): x = r.fetch(); r.fulfill(response=x, body=x.text().replace("wireTempo();", "wireTempo(); nothingByThisName();", 1))
+        def trip(r): x = r.fetch(); r.fulfill(response=x, body=x.text().replace("wireHum();", "wireHum(); nothingByThisName();", 1))
         q.route("**/js/start.js?*", trip); q.goto(u + "index.html"); q.wait_for_timeout(300); s = says(q); q.mouse.click(200, 200); q.keyboard.press("Space"); q.evaluate("() => { try { layers.push({ ...blankLayer(), id: 'zz' }); touched = true } catch (e) {} dispatchEvent(new Event('pagehide')) }"); q.goto(u + "README.md"); q.wait_for_timeout(300)
         line(WORDS in s and (kept(q), shelf(q)) == before, "starting breaks halfway: it says so, and pressing and leaving writes nothing", s[:40]); pg.context.close()
         # one file hangs: after ten seconds it says so, and when the file comes after all, the Scribe opens by itself
@@ -65,5 +65,19 @@ if __name__ == "__main__":
         pg = open_app(b, "pc", u, init="new MutationObserver((m, o) => { if (document.head) { o.disconnect(); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://elsewhere.test/css/content.css'; document.head.prepend(l) } }).observe(document, { childList: true, subtree: true })"); line(not says(pg) and pg.evaluate("typeof looked !== 'undefined'"), "an add-on's own stylesheet doesn't stop the Scribe from opening"); pg.context.close()
         # opened from the disk, as he does on the PC: whole it opens, with a broken file it says so
         import shutil; d = OUT / "disk"; shutil.rmtree(d, ignore_errors=True); [shutil.copytree(ROOT / x, d / x) for x in ("js", "css")]; shutil.copy(ROOT / "index.html", d)
-        pg = open_app(b, "pc", d.as_uri() + "/", seed=False); a = says(pg), pg.evaluate("typeof looked"); k = d / "js/keys.js"; t = k.read_text(); k.write_text(t[: len(t) // 2]); pg.goto(d.as_uri() + "/index.html"); pg.wait_for_timeout(300); c = says(pg); line(a == ("", "boolean") and WORDS in c, "opened from the disk: whole it opens, with a broken file it says so", (a, c[:30])); pg.context.close(); b.close()
+        pg = open_app(b, "pc", d.as_uri() + "/", seed=False); a = says(pg), pg.evaluate("typeof looked"); k = d / "js/keys.js"; t = k.read_text(); k.write_text(t[: len(t) // 2]); pg.goto(d.as_uri() + "/index.html"); pg.wait_for_timeout(300); c = says(pg); line(a == ("", "boolean") and WORDS in c, "opened from the disk: whole it opens, with a broken file it says so", (a, c[:30])); pg.context.close()
+        # kept on the device (α1.5): no network opens it, a network that hangs opens it too, and another app on this address is left alone
+        class H(Quiet):
+            hang = False; seen = []
+            def do_GET(self):
+                H.seen.append(self.path)
+                if H.hang: time.sleep(20); return
+                super().do_GET()
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=str(ROOT))); srv.daemon_threads = True; threading.Thread(target=srv.serve_forever, daemon=True).start(); w = f"http://127.0.0.1:{srv.server_address[1]}/"
+        ctx = b.new_context(**SIZES["phone"]); ctx.add_init_script("try{localStorage.setItem('scribe.v6.tour','1')}catch(e){}"); q = ctx.new_page(); q.goto(w); q.wait_for_timeout(400)
+        n = q.evaluate("navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => { const k = await caches.keys(); return (await (await caches.open(k[0])).keys()).length })"); q.wait_for_timeout(600); q.reload(); q.wait_for_timeout(500)
+        other = q.evaluate("fetch('other-app/index.html').then(r => r.status)"); held = q.evaluate("caches.keys().then(async k => (await (await caches.open(k[0])).keys()).some(r => r.url.includes('other-app')))")
+        H.hang = True; q.goto(w + "?a=1", timeout=60000); q.wait_for_function("typeof looked !== 'undefined' && looked", timeout=30000); slow_ok = not says(q)
+        srv.shutdown(); srv.server_close(); q.goto(w + "?b=1"); q.wait_for_function("typeof looked !== 'undefined' && looked", timeout=30000)
+        line(n > len(PARTS) and other == 404 and not held and slow_ok and not says(q) and q.evaluate("document.fonts.check('16px Lexend')"), "kept on the device: it opens with no network and with one that hangs, and leaves other apps on the address alone", (n, other, held)); ctx.close(); b.close()
     json.dump(RES, open(OUT / "files.json", "w"), ensure_ascii=False, indent=1); print(sum(r["ok"] for r in RES), "of", len(RES)); sys.exit(not all(r["ok"] for r in RES))

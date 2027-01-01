@@ -258,16 +258,20 @@ function click(accent, when) {
   g.connect(master);
   o.start(t);
   o.stop(t + 0.06);
+  CLICKS.add(o);
+  o.onended = () => CLICKS.delete(o);
 }
+const CLICKS = new Set(); /* clicks that are booked, so stopping also takes back the ones that haven't sounded yet */
 /* 0.26: the take's click is booked on the audio clock too, starting on the same
    instant as the guide, so click, guide and your notes share one zero. */
-function clickStart() {
+function clickStart(from, guide) {
   clickStop();
-  if (!clickOn || !ctx) return;
-  const t0 = ctx.currentTime + LEAD;
+  /* α1.5: no beat yet, nothing to click to; and drums in his ears keep the time better than a click does */
+  if (!clickOn || !ctx || beatUnknown() || (guide || []).some((e) => e.pad)) return;
+  const t0 = from || ctx.currentTime + LEAD;
   clickN = 0;
   const pump = () => {
-    if (!recording && !(hum && hum.live)) {
+    if (!takeLive()) {
       clickStop();
       return;
     }
@@ -285,7 +289,13 @@ function clickStart() {
 function clickStop() {
   clearInterval(clickT);
   clickT = 0;
+  CLICKS.forEach((o) => {
+    try {
+      o.stop();
+    } catch (e) {}
+  });
+  CLICKS.clear();
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("voices", "1.4");
+window.SCRIBE_FILES.arrived("voices", "1.5");

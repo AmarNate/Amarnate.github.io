@@ -186,7 +186,7 @@ function importMidi(file) {
       projects.push({
         id: newId(),
         name: nm,
-        data: { layers: L, song: [], bpm: clampBpm(60000000 / m.tempo), anchorId: null, joins: [], notepad: "" },
+        data: { ...emptyProj(), layers: L, bpm: clampBpm(60000000 / m.tempo), beat: beatOf(L) },
       });
       loadProj(projects.length - 1);
       const came = L.reduce((a, l) => a + l.ev.length, 0),
@@ -237,4 +237,4 @@ function wireMidiIn() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("midi-in", "1.4");
+window.SCRIBE_FILES.arrived("midi-in", "1.5");

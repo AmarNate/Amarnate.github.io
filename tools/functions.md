@@ -4,14 +4,14 @@ One line per control: what is pressed and what it has to do. Written out by `too
 proves its result; a control with no line fails, and so does a line whose control has gone.
 
 Run: `python3 tools/get_sounds.py` once, then `check_functions.py phone`, `check_functions.py pc`, `check_kept_work.py`, `check_hands.py`,
-`check_screens.py`, one after the other, never side by side.
+`check_song.py`, `check_look.py`, one after the other, never side by side.
 
 | What is used | Where | Needs his hands |
 | --- | --- | --- |
 | the version is the build's own, in the title and in his mark | both |  |
-| Tempo opens its sheet | both |  |
+| What's new opens from the version, and names this build first | both |  |
 | Find a pitch by ear: lower, higher, again, steps, that is the one | both |  |
-| Tell Nate in the header opens the report | PC |  |
+| Redo goes forward again after an undo | both |  |
 | ? opens the tour and guide | both |  |
 | Menu opens and closes, and a tap outside closes it | both |  |
 | Projects button opens Projects | both |  |
@@ -22,21 +22,23 @@ Run: `python3 tools/get_sounds.py` once, then `check_functions.py phone`, `check
 | Delete a project asks first; the last one stays | both |  |
 | Move the picked layer to a new project from the Projects sheet | both |  |
 | ▶ all plays every layer, ticked or not, and stops | both |  |
-| Layers fold away and come back | both |  |
-| + makes an empty layer | both |  |
-| A layer card picks the layer | both |  |
+| Tapping a string opens the layer, the arrow goes back to the strings | both |  |
+| + empty makes an empty layer | both |  |
+| With nothing in it yet: play it, sing it, hum it | both |  |
+| A layer has two sides, and the names above change the screen | both |  |
 | The tick on a card leaves it out of play and stays after a reload | both |  |
 | ▶ on a card plays that layer alone | both |  |
 | ♪ on a card silences it | both |  |
 | hum opens Hum it first | both |  |
 | Hum: start, stop, a new layer comes with the hum kept, hear my hum plays it | both | his real voice in his real microphone |
 | Hum with the other layers playing | both |  |
+| Sing: the others play along, it lands as a layer with the voice in it, and it can be tuned | both | his real voice, in tune and out of tune, on his headphones |
+| Sing: without headphones, and Cancel keeps nothing | both |  |
 | The keyboard strip opens and folds | both |  |
 | A key sounds and lets go | both |  |
 | ▼ and ▲ move the keyboard an octave, and stop at the ends | both |  |
 | Sound picks what the keyboard plays; drums turn it into pads | both |  |
 | Download all sounds now: every sound ends on the device | both |  |
-| The four views | both |  |
 | ½ plays at half speed | both |  |
 | Play plays the ticked layers and stops at the end | both |  |
 | ↶ takes back the last change | both |  |
@@ -46,9 +48,7 @@ Run: `python3 tools/get_sounds.py` once, then `check_functions.py phone`, `check
 | A tap on the time under the picture: play starts there | both |  |
 | The buttons beside the note picture stay on one line, with the longest name and notes picked | both |  |
 | pick many, pick all, pick none | both |  |
-| ↩ by the picture undoes | both |  |
-| ↪ goes forward again after an undo, from the picture and from the Song page | both |  |
-| Folds open and close | both |  |
+| The rooms of a layer: one at a time on the phone, all of them on the PC | both |  |
 | ‹ › step through the notes | both |  |
 | earlier, later: exactly one sixteenth | both |  |
 | shorter, longer | both |  |
@@ -62,7 +62,7 @@ Run: `python3 tools/get_sounds.py` once, then `check_functions.py phone`, `check
 | trim silence goes to the first note | both |  |
 | record another take, pick a take, drop a take | both |  |
 | keep adding: new notes land inside the loop | both |  |
-| tempo from this layer reads 128 out of a 128 beat | both |  |
+| take the beat from here reads 128 out of a 128 beat, and moves no note | both |  |
 | tighten to the beat: every note on the grid | both |  |
 | Even out the holds, Make them this long | both |  |
 | the layer's sound: try it, play while you try, back, keep | both |  |
@@ -71,7 +71,7 @@ Run: `python3 tools/get_sounds.py` once, then `check_functions.py phone`, `check
 | fit to key moves only the notes outside it | both |  |
 | move the layer to another project, from The layer | both |  |
 | reset shape, empty it, delete | both |  |
-| hand the ending: fade, echo, hall into another layer | both |  |
+| An ending handed over in an old sketch still sounds as it did, and can be taken off | both |  |
 | Shape · Punch: the slider sets it and the layer's sound changes | both |  |
 | Shape · Dies out: the slider sets it and the layer's sound changes | both |  |
 | Shape · Auto-tune: the slider sets it and the layer's sound changes | both |  |
@@ -89,7 +89,7 @@ Run: `python3 tools/get_sounds.py` once, then `check_functions.py phone`, `check
 | Shape · Choir of you: the slider sets it and the layer's sound changes | both |  |
 | Shape · Beating: the slider sets it and the layer's sound changes | both |  |
 | Stamps: the pool opens, a stamp goes on, comes off, As it is clears | both |  |
-| Hear it plays the layer in its shape | both |  |
+| Hear it plays the layer in its shape, and bare it plays without any | both |  |
 | Shape with a note picked: only that note, and back to the layer's shape | both |  |
 | Touch · vibrato: on, off, and it rides in the track code | both |  |
 | Touch · grows: on, off, and it rides in the track code | both |  |
@@ -111,15 +111,23 @@ Run: `python3 tools/get_sounds.py` once, then `check_functions.py phone`, `check
 | A drum note takes every touch | both |  |
 | all notes copies the touches, clear takes them off | both |  |
 | The notepad keeps what is typed | both |  |
+| Parts: a new part takes the lit layers, and comes back after a reload | both |  |
+| Parts: a tap opens a part, a layer in it goes round, once, or out | both |  |
+| Parts: longer, shorter, more times, fewer | both |  |
+| Parts: earlier, later, again, a name, one of its own, out | both |  |
+| Parts: the knot between two of them changes the way in, and plays it | both |  |
+| Parts: hear one round and round, play the song from it, play all of it | both |  |
+| Sing over the whole song: the voice lies in the song where it was sung | both |  |
+| Place layers by hand, and back to the parts | both |  |
 | Song: a lane picks a layer, place puts it at the cursor | both |  |
 | Song: add at the end chains | both |  |
 | Song: a tap on the ruler moves the cursor, a drag marks a loop, the loop button clears it | both |  |
 | Song: play from the cursor, and a loop goes round | both |  |
-| Song: tempo, stick to edges, zoom, step the cursor | both |  |
+| Song: stick to edges, zoom, step the cursor | both |  |
 | Song: a block drags | both |  |
 | Song: the block's own tools | both |  |
-| Song: clear song, and undo brings it back | both |  |
-| Tempo: − + and tap the beat | both |  |
+| Song: clear song, and undo and redo, from the lanes | both |  |
+| The beat in Settings: − + and tap set it by hand, and it goes back to finding it | both |  |
 | Loops and this tempo: a tempo that fits, tapped | both |  |
 | Settings: loudness of everything and of the click | both |  |
 | Settings: click, whole bars, keys that fit, half speed | both |  |
@@ -127,6 +135,7 @@ Run: `python3 tools/get_sounds.py` once, then `check_functions.py phone`, `check
 | Save this sketch, open it, delete it | both |  |
 | Copy track code, select all, copy; it opens the same sketch | both |  |
 | Paste a track code: from the clipboard, by hand, clear, and nonsense is refused | both |  |
+| Save it as a file, voice inside, and open it on another device | both |  |
 | Open a MIDI file: a new project with its notes, sound and tempo | both |  |
 | Save now and Recover | both |  |
 | New sketch asks, then empties | both |  |
@@ -154,7 +163,9 @@ Run: `python3 tools/get_sounds.py` once, then `check_functions.py phone`, `check
 - Killed right after a change
 - Killed in the middle of a take: the notes played so far
 - Reloaded in the middle of a take
-- Killed in the middle of a hum: what was hummed so far
+- Killed in the middle of a hum: it comes back by itself as a layer
+- Killed in the middle of singing: it comes back by itself as a layer
+- Esc, or a tap beside the sheet, in the middle of a take: it stops and lands. Only Cancel drops it
 - Two tabs: the older one does not write over the newer one
 - Two tabs: only looking away from the old tab does not write over the newer one
 - Two tabs: the one he isn't in takes the newer sketch over by itself, and stays on its own layer
@@ -227,4 +238,12 @@ Run: `python3 tools/get_sounds.py` once, then `check_functions.py phone`, `check
 ## The files (`check_files.py`)
 
 Each file missing or from another version, cut short, dropped, hanging or late; starting that breaks halfway; an add-on's own
-stylesheet; opened from the disk. Takes about seven minutes.
+stylesheet; opened from the disk; kept on the device for when there is no network. Takes about seven minutes.
+
+## The beat, the voice, the parts (`check_song.py`)
+
+The tempo found in what was played; a voice tuned, moved, slid in time, cut and looped; parts and every way between them.
+
+## The look (`check_look.py`)
+
+The rules of DESIGN.md that can be measured, on every screen: phone, phone sideways, home screen, computer.

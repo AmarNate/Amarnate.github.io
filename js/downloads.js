@@ -59,7 +59,7 @@ function loadAll() {
       sub.textContent = IN(inst).n;
       toast(
         failed
-          ? "done · " + failed + " could not be fetched, they will try again later"
+          ? "done · " + failed + " didn't make it onto this device, they will try again later"
           : "all " + DB.IDS.filter((x) => IN(x).sf).length + " sounds are on this device",
       );
       return;
@@ -70,10 +70,12 @@ function loadAll() {
     fetchRaw(I, (p) => {
       sub.textContent =
         "keeping " + I.n.toLowerCase() + " " + Math.round((p.n / p.total) * 100) + "% · " + i + " of " + ids.length;
-    }).then((raw) => {
-      if (!raw) failed++;
-      next();
-    });
+    })
+      .then((raw) => raw && PUTS[sfKey(I)])
+      .then((kept) => {
+        if (!kept) failed++;
+        next();
+      });
   };
   next();
 }
@@ -88,4 +90,4 @@ function wireDownloads() {
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("downloads", "1.4");
+window.SCRIBE_FILES.arrived("downloads", "1.5");

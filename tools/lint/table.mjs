@@ -10,7 +10,7 @@ const files = (re) => [...html.matchAll(re)].map((m) => fs.readFileSync(path.joi
 const scripts = files(/<script src="([^"?]+)/g),
   sheets = files(/<link rel="stylesheet" href="([^"?]+)/g);
 const js = scripts.length ? `"use strict";\n${cut("script")}\n${scripts.map((t) => t.replace('"use strict";', "")).join("\n")}` : cut("script").replace(/^\n+/, ""),
-  sign = /\n\/\* this file's own sign[^\n]*\n:root \{\n  --in-[\w-]+: "[^"]+";\n\}\n/g,
+  sign = /\n\/\* this file's own sign[^\n]*\nhtml \{\n  --in-[\w-]+: "[^"]+";\n\}\n/g,
   css = sheets.length ? sheets.join("\n").replace(sign, "") : cut("style");
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(`${out}/app.js`, js);

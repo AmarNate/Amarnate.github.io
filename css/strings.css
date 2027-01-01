@@ -1,0 +1,225 @@
+/* The Scribe · strings.css: the layers as strings, and the three ways in */
+#zLay {
+  position: relative;
+}
+
+#strip {
+  position: relative;
+  overflow: hidden auto;
+  height: 100%;
+  padding: 4px 6px 12px 12px;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+#strip::-webkit-scrollbar {
+  display: none;
+}
+
+#strings {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.lay {
+  position: relative;
+  display: grid;
+  align-items: center;
+  column-gap: 6px;
+  cursor: pointer;
+  grid-template:
+    "pick name words mute play" 36px "line line line line play" 42px / 26px minmax(0, auto) minmax(0, 1fr)
+    40px 50px;
+}
+
+/* the open one: its own colour lies on the lacquer under it */
+.lay.sel::before {
+  position: absolute;
+  border-radius: 16px;
+  background: radial-gradient(70% 130% at 0% 40%, color-mix(in srgb, var(--c) 17%, transparent), transparent 75%);
+  content: "";
+  inset: 0 -2px 0 -12px;
+}
+
+.lay > * {
+  position: relative;
+}
+
+.lay-pick {
+  display: grid;
+  height: 38px;
+  margin: 0 -8px 0 -12px;
+  grid-area: pick;
+  place-items: center;
+}
+
+.lay-pick i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--low);
+}
+
+.lay-pick.on i {
+  background: radial-gradient(circle at 40% 34%, #e6faf2, var(--c) 55%);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--c) 60%, transparent);
+}
+
+.ln {
+  overflow: hidden;
+  color: color-mix(in srgb, var(--c) 78%, #d9f5ee);
+  font-size: 16px;
+  grid-area: name;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lm {
+  overflow: hidden;
+  color: var(--dim);
+  font-size: 12.5px;
+  grid-area: words;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lay.off .ln {
+  color: var(--low);
+}
+
+.offbar {
+  color: var(--gold);
+  font-weight: 400;
+}
+
+.string {
+  height: 42px;
+  grid-area: line;
+}
+
+.lay-mute {
+  display: grid;
+  height: 38px;
+  color: var(--low);
+  grid-area: mute;
+  place-items: center;
+}
+
+.lay-mute.on {
+  color: var(--gold);
+}
+
+.lay-play {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--ink);
+  grid-area: play;
+  justify-self: end;
+  place-items: center;
+}
+
+.lay-play .ic {
+  width: 14px;
+  height: 14px;
+}
+
+.lay-play.on {
+  color: var(--grn);
+}
+
+.makers {
+  display: flex;
+  gap: 8px;
+  padding: 10px 6px 4px 0;
+}
+
+.addlay {
+  min-height: 46px;
+  flex: 1;
+  border-radius: 15px;
+  background: linear-gradient(180deg, rgb(32 92 102 / 45%), rgb(10 44 53 / 60%));
+  box-shadow: inset 0 1px 0 rgb(170 240 236 / 15%);
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.addlay.sing {
+  color: #ffc3b0;
+}
+
+.addlay.hum {
+  color: #b9d4ff;
+}
+
+/* nothing here yet: the place a song arrives at */
+.arrival {
+  position: relative;
+  display: grid;
+  min-height: 100%;
+  align-content: center;
+  gap: 4px;
+  padding: 0 8px 4px 4px;
+}
+
+.arr-h {
+  margin: 0 0 10px;
+  color: var(--bright);
+  font: 500 40px/1.02 var(--hand);
+}
+
+.way {
+  position: relative;
+  display: grid;
+  padding: 15px 0 17px 22px;
+  text-align: left;
+}
+
+/* each way in hangs on its own string, lit at the end you take it by */
+.way::before {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 2px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 12%, transparent));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--c) 45%, transparent);
+  content: "";
+}
+
+.way b {
+  color: color-mix(in srgb, var(--c) 70%, #d9f5ee);
+  font-weight: 500;
+  font-size: 21px;
+}
+
+.way span {
+  color: var(--dim);
+  font-size: 14.5px;
+}
+
+.way.play {
+  --c: #7fd8d8;
+}
+
+.way.sing {
+  --c: #ffb59e;
+}
+
+.way.hum {
+  --c: #9dbcff;
+}
+
+.way:active::before {
+  width: 4px;
+}
+
+/* this file's own sign, in its last lines, so one that was cut short never says it */
+html {
+  --in-strings: "1.5";
+}

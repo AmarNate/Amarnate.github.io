@@ -11,16 +11,16 @@ const HUM_SR = 16000,
 let humSrc = null;
 /* Hum it first: asks for the microphone */
 function openHum() {
-  if (recording || (hum && hum.live)) return;
+  if (takeLive() || counting) return;
   if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
     toast("this browser has no microphone for web pages");
     return;
   }
-  hum = { live: false, chunks: [], n: 0, others: false, lvl: 0 };
+  hum = { live: false, others: false };
   sheet(
     "<h2>Hum it first</h2>" +
-      '<p>Hum, whistle or sing the line. It lands in a new layer as notes, and the hum itself is kept so you can check against it. Being off is fine: <b style="color:var(--blue)">fit to key</b> on the layer fixes most of it, the up and down steps fix the rest.</p>' +
-      '<div class="row" style="margin-bottom:6px"><button class="btn sm" data-hum="others">play the other layers while I hum: off</button>' +
+      "<p>Hum, whistle or sing the line. It lands in a new layer as notes, and the hum itself is kept so you can check against it. Being off is fine: <b >fit to key</b> on the layer fixes most of it, the up and down steps fix the rest.</p>" +
+      '<div class="row"><button class="btn sm" data-hum="others">play the other layers while I hum: off</button>' +
       '<button class="qm" data-help="hum" aria-label="What hum it first does">?</button></div>' +
       '<p class="note">With the others on, use headphones, or the mic hears them too and they end up in the notes. The click stays on either way if it is on in Settings.</p>' +
       '<div class="humlvl"><i id="humLvl"></i></div>' +
@@ -29,163 +29,124 @@ function openHum() {
   );
 }
 /* starts recording the hum */
-function humStartRec() {
+async function humStartRec() {
   boot();
   if (ctx.resume) ctx.resume();
   allOff();
   if (playing) stop();
   /* pressed twice, or closed while the phone was still asking: one microphone at a time, and never one left on */
-  if (hum.asking) return;
   const mine = hum;
+  if (!mine || mine.asking) return;
   mine.asking = true;
-  navigator.mediaDevices
-    .getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
-    .then((stream) => {
-      if (hum !== mine) {
-        stream.getTracks().forEach((t) => t.stop());
-        return;
-      }
-      const src = ctx.createMediaStreamSource(stream);
-      const proc = ctx.createScriptProcessor(4096, 1, 1),
-        mute = ctx.createGain();
-      mute.gain.value = 0;
-      hum.stream = stream;
-      hum.src = src;
-      hum.proc = proc;
-      hum.mute = mute;
-      hum.sr = ctx.sampleRate;
-      hum.chunks = [];
-      hum.n = 0;
-      proc.onaudioprocess = (ev) => {
-        if (!hum || !hum.live) return;
-        const d = ev.inputBuffer.getChannelData(0);
-        hum.chunks.push(new Float32Array(d));
-        hum.n += d.length;
-        let s = 0;
-        for (let i = 0; i < d.length; i += 4) s += d[i] * d[i];
-        hum.lvl = Math.sqrt(s / (d.length / 4));
-      };
-      src.connect(proc);
-      proc.connect(mute);
-      mute.connect(master);
-      hum.live = true;
-      hum.t0 = performance.now();
-      const g = $("humGo");
-      if (g) {
-        g.textContent = "stop · I have it";
-        g.classList.add("live");
-      }
-      $("bRec").classList.add("live");
-      $("bRec").innerHTML = "<svg class=ic-stop aria-hidden=true><use href=#i-stop></use></svg>";
-      clickStart();
-      if (hum.others) {
-        const guide = mix(0, PICK);
-        if (guide.length) play(guide, true);
-      }
-      const tick = () => {
-        if (!hum || !hum.live) return;
-        const el = $("humLvl");
-        if (el) el.style.width = Math.min(100, Math.round(hum.lvl * 420)) + "%";
-        requestAnimationFrame(tick);
-      };
-      tick();
-      toast("humming… tap stop when you have it");
-    })
-    .catch(() => {
-      mine.asking = false;
-      toast("no microphone: allow it in the browser and try again");
-    });
+  let m = null;
+  try {
+    fullSpeed();
+    if (mine.others) {
+      await loadVoices();
+      await tuneThem(voicesToMake(PICK));
+    }
+    m = await micOpen(false);
+  } catch (e) {
+    mine.asking = false;
+    toast("no microphone: allow it in the browser and try again");
+    return;
+  }
+  if (hum !== mine) {
+    micClose(m);
+    return;
+  }
+  mine.mic = m;
+  mine.live = true;
+  const g = $("humGo"),
+    guide = mine.others ? guideMix(PICK) : [],
+    from = ctx.currentTime + LEAD;
+  if (g) {
+    g.textContent = "stop \u00b7 I have it";
+    g.classList.add("live");
+  }
+  redOn(true);
+  mine.heard = guide.length > 0;
+  micFrom(m, from, { kind: "hum", heard: mine.heard });
+  clickStart(from, guide);
+  if (guide.length) play(guide, true, null, null, 0, from);
+  const tick = () => {
+    if (hum !== mine || !mine.live) return;
+    const el = $("humLvl");
+    if (el) el.style.width = Math.min(100, Math.round(m.lvl * 420)) + "%";
+    requestAnimationFrame(tick);
+  };
+  tick();
+  toast("humming\u2026 tap stop when you have it");
 }
 /* ends the hum: a new layer with the notes it heard, the hum kept as a memo */
 function humStopRec() {
   if (!hum || !hum.live) return;
-  hum.live = false;
-  clickStop();
-  stop();
-  try {
-    hum.src.disconnect();
-    hum.proc.disconnect();
-    hum.mute.disconnect();
-  } catch (e) {}
-  try {
-    hum.stream.getTracks().forEach((t) => t.stop());
-  } catch (e) {}
-  $("bRec").classList.remove("live");
-  $("bRec").innerHTML = "<svg class=ic-rec aria-hidden=true><use href=#i-rec></use></svg>";
-  const g = $("humGo");
-  if (g) {
-    g.textContent = "listening…";
-    g.classList.remove("live");
-  }
   const h = hum;
   hum = null;
-  setTimeout(() => {
+  h.live = false;
+  clickStop();
+  stop();
+  const x = micClose(h.mic),
+    sr = ctx.sampleRate;
+  redOn(false);
+  const g = $("humGo");
+  if (g) {
+    g.textContent = "listening\u2026";
+    g.classList.remove("live");
+  }
+  setTimeout(async () => {
     try {
-      humFinish(h);
+      const short = x.length < sr * 0.3;
+      if (short) toast("too short to hear anything");
+      if (short || (await humLand(x, sr, h.heard))) micForget(h.mic.k, h.mic.bits);
     } catch (e) {
-      toast("could not read the hum");
-      closeSheet();
+      toast("could not read the hum: it comes back the next time the Scribe opens", 5000);
     }
+    closeSheet();
   }, 30);
 }
-/* 48k (or whatever the phone runs at) down to 16k mono, then YIN per 20ms */
-function humFinish(h) {
-  const total = h.n;
-  if (total < h.sr * 0.3) {
-    toast("too short to hear anything");
-    closeSheet();
-    return;
-  }
-  const all = new Float32Array(total);
-  let o = 0;
-  h.chunks.forEach((c) => {
-    all.set(c, o);
-    o += c.length;
-  });
-  const ratio = h.sr / HUM_SR,
-    n = Math.floor(total / ratio),
+/* 48k (or whatever the phone runs at) down to 16k mono, then YIN per 20ms, then a layer */
+async function humLand(all, sr, heard) {
+  const ratio = sr / HUM_SR,
+    n = Math.floor(all.length / ratio),
     pcm = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const a = Math.floor(i * ratio),
-      b = Math.min(total, Math.floor((i + 1) * ratio));
+      b = Math.min(all.length, Math.floor((i + 1) * ratio));
     let s = 0;
     for (let j = a; j < b; j++) s += all[j];
     pcm[i] = s / Math.max(1, b - a);
   }
-  const notes = humNotes(pcm, HUM_SR);
-  const id = inst === "drums" ? "ooh" : inst;
-  const l = blankLayer();
+  const notes = humNotes(pcm, HUM_SR),
+    id = inst === "drums" ? "ooh" : inst,
+    l = blankLayer();
+  snap();
   l.inst = id;
   l.sh = cloneSh(shape);
   l.ev = notes.map((x) => ({ midi: x.midi, pad: null, start: x.start, dur: x.dur }));
   l.hum = { k: newId(), sr: HUM_SR, n: n };
   layers.push(l);
   selL = l.id;
-  selN = -1;
-  selNs = [];
-  if (l.ev.length) {
-    const first = firstAttack(l);
-    if (first > 80) l.trimIn = first;
-  }
+  setPick(-1);
+  settleTake(l, heard);
   /* keep the hum: in memory now, on the shelf for next time */
+  boot();
   const buf = ctx.createBuffer(1, n, HUM_SR);
   buf.getChannelData(0).set(pcm);
   HUMS[l.hum.k] = buf;
-  const i16 = new Int16Array(n);
-  for (let i = 0; i < n; i++) i16[i] = Math.max(-32768, Math.min(32767, Math.round(pcm[i] * 32767)));
-  kvPut("hums", l.hum.k, { sr: HUM_SR, pcm: i16.buffer, t: Date.now() });
-  closeSheet();
+  const held = await kvPut("hums", l.hum.k, { sr: HUM_SR, pcm: toInt16(pcm).buffer, t: Date.now() });
   ensure(id, true);
+  layOpen = true;
   renderStrip();
   setView("layers");
-  paint();
   save();
   markFitKeys();
   toast(
     l.ev.length
-      ? l.ev.length + (l.ev.length === 1 ? " note heard" : " notes heard") + " · fit to key if it is off"
+      ? l.ev.length + (l.ev.length === 1 ? " note heard" : " notes heard") + " \u00b7 fit to key if it is off"
       : "nothing with pitch heard: the hum is kept",
   );
+  return held;
 }
 /* pitch per frame: YIN, cumulative mean normalised difference, threshold .15,
    70..1000 Hz. then frames become notes: same pitch held = one note. */
@@ -364,23 +325,16 @@ function humStop() {
     humSrc = null;
   }
 }
-/* cancel: the sheet went away mid-hum. nothing is kept. */
+/* Cancel: nothing is kept */
 function humCancel() {
   if (!hum) return;
   if (hum.live) {
     hum.live = false;
     clickStop();
     stop();
-    try {
-      hum.src.disconnect();
-      hum.proc.disconnect();
-      hum.mute.disconnect();
-    } catch (e) {}
-    try {
-      hum.stream.getTracks().forEach((t) => t.stop());
-    } catch (e) {}
-    $("bRec").classList.remove("live");
-    $("bRec").innerHTML = "<svg class=ic-rec aria-hidden=true><use href=#i-rec></use></svg>";
+    micClose(hum.mic);
+    micForget(hum.mic.k, hum.mic.bits);
+    redOn(false);
     toast("hum dropped");
   }
   hum = null;
@@ -403,13 +357,10 @@ function wireHum() {
       else humStartRec();
     }
   });
-  $("sheet").addEventListener("click", (e) => {
-    if (e.target.id === "sheet") humCancel();
-  });
   $("sheetIn").addEventListener("click", (e) => {
     if (e.target.closest("[data-close]")) humCancel();
   });
 }
 
 /* the last line, so a file cut short never says it */
-window.SCRIBE_FILES.arrived("hum", "1.4");
+window.SCRIBE_FILES.arrived("hum", "1.5");

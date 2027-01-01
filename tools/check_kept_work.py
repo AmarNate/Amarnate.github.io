@@ -11,7 +11,7 @@ NL = "layers.map(l => l.ev.length)"
 FULL_LS = """(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (window.__full) throw new DOMException('full', 'QuotaExceededError'); return o.call(this, k, v) }; })();"""
 NO_LS = "Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError') } });"
 NO_IDB = "Object.defineProperty(window, 'indexedDB', { value: undefined });"
-FULL_IDB = """(() => { const o = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function (...a) { const r = o.apply(this, a); if (window.__full) { const t = this.transaction; setTimeout(() => { try { t.abort() } catch (e) {} }, 0) } return r } })();"""
+FULL_IDB = """(() => { const o = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function (...a) { const r = o.apply(this, a); if (window.__full) { const t = this.transaction; r.addEventListener('success', () => { try { t.abort() } catch (e) {} }) } return r } })();"""
 def told(pg, ms=900):
     """everything the app says in the next stretch"""
     return ev(pg, """(ms) => new Promise(r => { const s = new Set(); const t0 = performance.now(); const k = () => { if ($('toast').classList.contains('show')) s.add($('toast').textContent); performance.now() - t0 < ms ? setTimeout(k, 30) : r([...s]) }; k() })""", ms)
@@ -49,9 +49,24 @@ def take(pg, notes=3, over=False):
 def _(b, u): pg = open_app(b, "phone", u); take(pg); q = crash(pg, u); n = ev(q, NL); return n == [6, 8, 3, 2, 3], n
 @line("Reloaded in the middle of a take")
 def _(b, u): pg = open_app(b, "phone", u); take(pg); again(pg, b, u); n = ev(pg, NL); return n == [6, 8, 3, 2, 3], n
-@line("Killed in the middle of a hum: what was hummed so far")
+def sings(pg, how, go):
+    """the microphone runs, and has been running for a moment"""
+    ev(pg, "() => { clickOn = false; " + how + " }"); pg.click(go); pg.wait_for_function("(sing || hum) && (sing || hum).mic && (sing || hum).mic.from != null && ctx.currentTime > (sing || hum).mic.from", timeout=30000)
+def killed_mic(b, u, how, go):
+    """the app goes while the microphone runs. opened again, what it heard comes back by itself as a layer, and nothing is left lying"""
+    pg = open_app(b, "phone", u); sings(pg, how, go); pg.wait_for_timeout(4600); ev(pg, "() => { micKeep = () => {} }"); q = crash(pg, u); q.wait_for_function("layers.length === 5", timeout=30000); q.wait_for_timeout(600)
+    l = ev(q, "({ i: layers[4].inst, kept: !!(layers[4].aud || layers[4].hum), left: 0 })"); left = ev(q, "kvKeys('state').then(k => k.filter(x => String(x).startsWith('take')).length)"); return l["kept"] and left == 0, f"{l}, takes left lying: {left}"
+@line("Killed in the middle of a hum: it comes back by itself as a layer")
+def _(b, u): return killed_mic(b, u, "openHum()", "#humGo")
+@line("Killed in the middle of singing: it comes back by itself as a layer")
+def _(b, u): return killed_mic(b, u, "openSing(null)", "#singGo")
+@line("Esc, or a tap beside the sheet, in the middle of a take: it stops and lands. Only Cancel drops it")
 def _(b, u):
-    pg = open_app(b, "phone", u); ev(pg, "openHum()"); pg.click("#humGo"); pg.wait_for_function("hum && hum.live"); pg.wait_for_timeout(2500); q = crash(pg, u); n = ev(q, "layers.length"); k = ev(q, "kvKeys('hums').then(k => k.length)"); return n == 5 or k > 0, f"{n} layers, {k} hums kept"
+    pg = open_app(b, "phone", u); r = []
+    for how, go in (("openSing(null)", "#singGo"), ("openHum()", "#humGo")):
+        n = ev(pg, "layers.length"); sings(pg, how, go); pg.wait_for_timeout(1300); pg.keyboard.press("Escape") if go == "#singGo" else pg.mouse.click(195, 12); pg.wait_for_function("(n) => layers.length === n + 1", arg=n, timeout=20000); pg.wait_for_timeout(700)
+        sings(pg, how, go); pg.wait_for_timeout(900); pg.click("#sheetIn [data-close]"); pg.wait_for_timeout(700); r.append([ev(pg, "layers.length") - n, ev(pg, "takeLive() || !!sing || !!hum")])
+    return r == [[1, False], [1, False]], r
 @line("Two tabs: the older one does not write over the newer one")
 def _(b, u):
     pg = open_app(b, "pc", u); pg.wait_for_timeout(500); q = pg.context.new_page(); q.goto(u + "index.html"); q.wait_for_timeout(700); ev(q, "() => { layers.push({...blankLayer(), ev:[{midi:60,pad:null,start:0,dur:300}]}); save() }"); q.wait_for_timeout(500); a = ev(q, "layers.length")
@@ -101,7 +116,7 @@ def _(b, u):
     pg = open_app(b, "phone", u); ev(pg, "() => { const k = layers; layers = []; const c = pack(); layers = k; fragName = 'MINE'; BK = []; return navigator.clipboard.writeText(c).then(() => showCode('', false)) }"); pg.click("[data-cd=paste]"); pg.wait_for_timeout(500); r = ev(pg, "[layers.length, BK.some(b => b.name === 'MINE')]"); return r == [0, True], r
 @line("A tapped tempo is one step, and never pulls an older change along")
 def _(b, u):
-    pg = open_app(b, "phone", u); again(pg, b, u); ev(pg, "() => { snap(); layers[1].vol = .5; save(); openTempo() }"); ev(pg, "() => new Promise(r => { const b = document.querySelector('[data-x=tap]'); let n = 0; const t = setInterval(() => { document.dispatchEvent(new PointerEvent('pointerdown', {pointerId: 9})); b.click(); if (++n === 3) bpm = bpm; if (n === 7) { clearInterval(t); DOWN.clear(); r() } }, 400) })"); a = ev(pg, "[hist.length, bpm]"); ev(pg, "undo()"); r = ev(pg, "[bpm, layers[1].vol]"); return a[0] == 2 and r == [128, .5], f"{a} undo {r}"
+    pg = open_app(b, "phone", u); again(pg, b, u); ev(pg, "() => { snap(); layers[1].vol = .5; save(); openSettings() }"); ev(pg, "() => new Promise(r => { const b = document.querySelector('[data-x=tap]'); let n = 0; const t = setInterval(() => { document.dispatchEvent(new PointerEvent('pointerdown', {pointerId: 9})); b.click(); if (++n === 3) bpm = bpm; if (n === 7) { clearInterval(t); DOWN.clear(); r() } }, 400) })"); a = ev(pg, "[hist.length, bpm]"); ev(pg, "undo()"); r = ev(pg, "[bpm, layers[1].vol]"); return a[0] == 2 and r == [128, .5], f"{a} undo {r}"
 @line("Two tabs: a take in one while the other changes something: both are there after")
 def _(b, u):
     pg = open_app(b, "pc", u); pg.wait_for_timeout(500); q = pg.context.new_page(); q.goto(u + "index.html"); q.wait_for_timeout(700); take(pg); ev(q, "() => { layers.push({...blankLayer(), inst:'harp', ev:[{midi:60,pad:null,start:0,dur:300}]}); save() }"); pg.wait_for_timeout(300); ev(pg, "noteOn('z', 72, null)"); pg.wait_for_timeout(150); ev(pg, "noteOff('z')"); ev(pg, "stopRec()"); s = told(pg, 300); pg.wait_for_timeout(500)
@@ -144,7 +159,7 @@ def _(b, u):
     pg.on("dialog", on); ev(pg, "() => { setLS(LS.slots, JSON.stringify({ beat: { t: 1, n: 9, code: 'SCR11|old' } })); openMenu(); document.querySelector('[data-m=save]').click() }"); s = told(pg, 200); return "SCR11|old" in ev(pg, "getLS(LS.slots)"), f"asked {d}; said {s}"
 @line("Delete a layer with a hum, undo: the hum is there again")
 def _(b, u):
-    pg = open_app(b, "phone", u); ev(pg, "openHum()"); pg.click("#humGo"); pg.wait_for_function("hum && hum.live"); pg.wait_for_timeout(1500); pg.click("#humGo"); pg.wait_for_function("layers.length === 5"); pg.wait_for_timeout(400); a = ev(pg, "humBuffer(layers[4]).then(x => !!x)"); ev(pg, "() => document.querySelector('#panel [data-act=del]').click()"); ev(pg, "undo()"); pg.wait_for_timeout(200); r = ev(pg, "[layers.length, !!layers[4].hum]"); h = ev(pg, "humBuffer(layers[4]).then(x => !!x)"); return a and h, f"before {a}; after undo: layer back {r}, hum plays: {h}"
+    pg = open_app(b, "phone", u); ev(pg, "openHum()"); pg.click("#humGo"); pg.wait_for_function("hum && hum.live"); pg.wait_for_timeout(1500); pg.click("#humGo"); pg.wait_for_function("layers.length === 5"); pg.wait_for_timeout(400); a = ev(pg, "humBuffer(layers[4]).then(x => !!x)"); ev(pg, "() => (openLayer(layers[4].id), openRoom('layer'), paint(), document.querySelector('#panel [data-act=del]').click())"); ev(pg, "undo()"); pg.wait_for_timeout(200); r = ev(pg, "[layers.length, !!layers[4].hum]"); h = ev(pg, "humBuffer(layers[4]).then(x => !!x)"); return a and h, f"before {a}; after undo: layer back {r}, hum plays: {h}"
 def cap(what, js, read, n):
     @line(f"Nothing is cut on the way out and in: {what}")
     def _(b, u):
@@ -187,12 +202,12 @@ def _(b, u):
 def _(b, u):
     pg = open_app(b, "phone", u, init=FULL_LS + FULL_IDB); pg.wait_for_timeout(500); ev(pg, "() => { window.__full = true; layers[0].vol = .4; save() }"); pg.wait_for_timeout(600); a = ev(pg, "$('bMenu').classList.contains('unsaved')"); ev(pg, "openMenu()"); m = "NOT saved" in pg.inner_text("#sheetIn"); ev(pg, "() => { closeSheet(); window.__full = false; layers[0].vol = .3; save() }"); pg.wait_for_timeout(900); c = ev(pg, "$('bMenu').classList.contains('unsaved')"); again(pg, b, u); return a and m and not c and ev(pg, "layers[0].vol") == .3, [a, m, c]
 @line("On the phone there is a way forward again after an undo")
-def _(b, u): pg = open_app(b, "phone", u); n = ev(pg, "() => { let n = 0; for (const v of ['layers','shape','notes','song']) { setView(v); n += document.querySelectorAll('[data-act=redo]').length } return n }"); return n > 0, f"{n} redo buttons in the app"
+def _(b, u): pg = open_app(b, "phone", u); n = pg.locator("#bRedo:visible").count(); return n > 0, f"{n} redo buttons in the app"
 # ---------------------------------------------------------------- files and codes from outside
 @line("A track code that carries code runs nothing")
 def _(b, u):
     pg = open_app(b, "phone", u); r = ev(pg, """() => { window.__ran = []; window.r = (n) => window.__ran.push(n); const X = (n) => '"><img src=x onerror=r(' + n + ')>'; const mk = (f) => { const o = { v: 10, name: X(1), shape: { ...DB.SHAPE0 }, pi: 0, pj: [{ nm: X(2), notes: '</textarea>' + X(3), anchor: null, bpm: 128, song: [], joins: [], layers: [{ i: 'piano', l: 0, m: 0, id: 'La', s: { ...DB.SHAPE0 }, g: 1, e: [[60, 0, 300, 0]] }] }] }; f(o); return 'SCR11|' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))) };
-      const out = []; for (const [n, f] of [['names', () => {}], ['layer id', o => o.pj[0].layers[0].id = '"><img src onerror=r(4)>'], ['a shape value', o => { o.pj[0].layers[0].s.room = X(5); o.pj[0].layers[0].s.st = [X(6)]; o.shape.room = X(5) }], ['trim', o => { o.pj[0].layers[0].ti = X(7); o.pj[0].layers[0].to = X(7) }], ['song id', o => o.pj[0].song = [['La', X(8), X(8)]]]]) { try { adopt(unpack(mk(f)), 'x'); for (const v of ['layers', 'shape', 'song', 'notes']) setView(v); openProjects(); openMenu(); openTempo(); closeSheet(); out.push(n + ' ok') } catch (e) { out.push(n + ' threw ' + String(e).slice(0, 60)) } } return out }"""); pg.wait_for_timeout(500); ran = ev(pg, "window.__ran"); return not ran, f"ran: {ran}; {r}; page errors {pg.errors[:2]}"
+      const out = []; for (const [n, f] of [['names', () => {}], ['layer id', o => o.pj[0].layers[0].id = '"><img src onerror=r(4)>'], ['a shape value', o => { o.pj[0].layers[0].s.room = X(5); o.pj[0].layers[0].s.st = [X(6)]; o.shape.room = X(5) }], ['trim', o => { o.pj[0].layers[0].ti = X(7); o.pj[0].layers[0].to = X(7) }], ['song id', o => o.pj[0].song = [['La', X(8), X(8)]]]]) { try { adopt(unpack(mk(f)), 'x'); for (const v of ['layers', 'shape', 'song', 'notes']) setView(v); openProjects(); openMenu(); openSettings(); closeSheet(); out.push(n + ' ok') } catch (e) { out.push(n + ' threw ' + String(e).slice(0, 60)) } } return out }"""); pg.wait_for_timeout(500); ran = ev(pg, "window.__ran"); return not ran, f"ran: {ran}; {r}; page errors {pg.errors[:2]}"
 def midi(pg, name, data): ev(pg, "([n, a]) => importMidi(new File([new Uint8Array(a)], n))", [name, list(data)]); pg.wait_for_timeout(350); return told(pg, 150)
 @line("Wrong, empty, cut-off and noise MIDI files: said in plain words, the sketch untouched")
 def _(b, u):
