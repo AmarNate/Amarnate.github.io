@@ -43,11 +43,27 @@ The rest waits for its step:
   - The home: the other four apps got an arrival and a quiet idle screen of their own on 7 Dec 2026. The Scribe was left out because
     this overhaul was coming.
 - **No step yet, his call:** a finger that slides from one key onto the next doesn't play it.
-- **Never agreed, his call:** "hand the ending to" (one layer's ending passes into the next) came in with Grok in September. It was
-  named and left in. Stays, goes, or becomes part of the new transitions?
 
 **For his hands:** headphones on and record along (does the layer land late?); hum something real; two fingers on the phone; the
 silent switch; Mail and Share; whether everything is there after the phone drops the page.
+
+## His word, 1 Jan 2027
+
+Everything may be reworked. What has to come out of it: the Song part lots better, a better look, and names he understands at once
+("sometimes I'm really confused as to what is what").
+
+- **"Hand the ending to"** sounds complicated to him. It goes as a thing of its own; what was good in it becomes part of the transitions.
+- **Digital is the wrong sound today.** It is a robot voice (the note multiplied by a low tone, crunch, a metallic band). What he
+  means, described by him on two songs in December and confirmed on a picture of the sound:
+  - the note is a **ruler-straight line**: no bend, no waver
+  - it gets to the next note in a **square step**, like a stair, never a slide
+  - the line **rubs against itself**: ripples so close together that they can't be seen until you zoom in, sharp, even and very short.
+    Measured: about 25 to 45 a second on a voice, 39 to 52 on a bass. The height never moves
+  - it is neither vibrato (the pitch waves, 5 to 7 a second) nor wobble (the tone opens and closes, slowly)
+  - the rustic digital sound of the late 90s and early Y2K. It works on a voice and on a bass alike
+  - on a voice it goes well with an echo and a second, lower voice under it
+  - **Passes when** the pitch of a Digital note measures flat, the step between two notes takes no time that can be heard as a slide,
+    the ripple measures 25 to 52 a second, and he says that's it.
 
 ## New, his ideas (23 Dec 2026)
 
