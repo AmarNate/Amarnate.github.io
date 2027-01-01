@@ -57,6 +57,10 @@ Everything may be reworked. What has to come out of it: the Song part lots bette
 - **Tempo is the app's job, not his.** He doesn't want to do anything about it or learn its logic now. The Scribe reads it from what
   he plays and keeps the layers together by itself; no number stands in front of him and nothing asks him about it. A way to change
   it by hand stays, out of the way. Explaining the logic of it is for another day, if he asks.
+- **The singing layer plays to him while he sings.** He can't sing a song without actively listening to it, so his other layers play in
+  his ears during the take. Afterwards his voice is a layer like any other: it can be tuned, shaped and given every effect.
+- **Every instrument and voice is checked:** does it sound like what it says it is? And the names of instruments and voices get the same
+  treatment as the effects: some confuse him. Same table, old next to new.
 - **"Hand the ending to"** sounds complicated to him. It goes as a thing of its own; what was good in it becomes part of the transitions.
 - **Digital is the wrong sound today.** It is a robot voice (the note multiplied by a low tone, crunch, a metallic band). What he
   means, described by him on two songs in December and confirmed on a picture of the sound:
