@@ -16,9 +16,7 @@ function voice(id, midi, sh, fx, dur, vol, from, when) {
   const t = Math.max(ctx.currentTime, when || 0),
     hub = ctx.createGain(),
     nodes = [],
-    bus = pitchBus();
-  pitchShape(bus, sh, fx, t, dur, from, nodes);
-  fxPitch(bus, sh, fx, t, dur, from, nodes);
+    bus = pitchOf(sh, fx, t, dur, from, nodes);
   /* a big drum that rolls is struck again and again, like the pads; anything else rolls like an R */
   const strokes = !!(IN(id).struck && fx && fx.r);
   if (strokes) rollRecording(hub, hit, midi, sh, fx, t, dur, nodes, bus);
@@ -42,7 +40,7 @@ function voice(id, midi, sh, fx, dur, vol, from, when) {
   });
   fxEcho(id, midi, sh, fx, dur, vol, from, t);
   if (IN(id).hold || sh.chrome > 0.03) endBy(nodes, t + Math.max(dur, 1) + 60);
-  return { out, nodes, sh };
+  return { out, nodes, sh, at: t };
 }
 /* the two grands with a touch of their own */
 const shelfEq = (type, hz, db) => (node) => {
@@ -68,8 +66,9 @@ function rollRecording(hub, h, midi, sh, fx, t, dur, nodes, bus) {
     g.gain.linearRampToValueAtTime(level * 0.45, at + (first ? 0.02 : 0.045));
     g.gain.setTargetAtTime(0, at + 0.09, ring / 4);
     g.connect(hub);
+    const before = nodes.length;
     playRecording(g, h, 1, sh, at, nodes, bus, 0);
-    endBy(nodes.slice(-2), at + ring * 2);
+    nodes.slice(before).forEach((n) => (n.ownEnd = at + ring * 2));
   });
 }
 /* some recordings take half a second to come up (a string orchestra, a choir). Bite, past the middle, jumps over that, so
@@ -96,37 +95,35 @@ function playRecording(hub, h, gain, sh, t, nodes, bus, hold) {
   const held = ctx.createGain(),
     slice = sliceOf(h);
   start(a, held, slice.start, slice, slice.fix);
-  rub(held, a, rubOf(h.key).rate * h.rate, t, nodes).connect(hub);
+  rub(held, a, rubOf(h.key).rate * h.rate * Math.pow(2, h.off / 1200), t, nodes).connect(hub);
 }
 /* lets a held note go, with its tail */
 function release(v) {
   const t = ctx.currentTime,
-    sh = v.sh || shape;
-  const tail = carriesOn(sh);
+    tail = carriesOn(v.sh || shape),
+    g = v.out.gain;
+  /* α1.4: booked, but not sounding yet: it never starts */
+  if (v.at > t) {
+    g.cancelScheduledValues(0);
+    g.setValueAtTime(0, t);
+    endBy(v.nodes, t);
+    return;
+  }
   try {
-    v.out.gain.cancelScheduledValues(t);
-    v.out.gain.setValueAtTime(Math.max(v.out.gain.value, 0.0001), t);
-    v.out.gain.exponentialRampToValueAtTime(0.0006, t + tail);
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(Math.max(g.value, 0.0001), t);
+    g.exponentialRampToValueAtTime(0.0006, t + tail);
   } catch (e) {}
-  v.nodes.forEach((n) => {
-    try {
-      n.stop(t + tail + 0.04);
-    } catch (e) {}
-  });
+  endBy(v.nodes, t + tail + 0.04);
 }
 /* let go at a booked time, without reading the gain (which is not known yet for a
    note that has not started): a smooth fall from wherever the envelope is. */
 function releaseAt(v, at) {
-  const sh = v.sh || shape,
-    tail = carriesOn(sh);
+  const tail = carriesOn(v.sh || shape);
   try {
     v.out.gain.setTargetAtTime(0.0002, at, tail / 4);
   } catch (e) {}
-  v.nodes.forEach((n) => {
-    try {
-      n.stop(at + tail + 0.08);
-    } catch (e) {}
-  });
+  endBy(v.nodes, at + tail + 0.08);
 }
 /* what each pad is made of. noise: [how long, where its edge sits, which side is kept, level]. tone: [from Hz, to Hz, how
    long, level, wave] */
@@ -172,11 +169,12 @@ function stroke(D, to, at, level, o) {
     follow(o.bus, s);
     f.type = type;
     f.frequency.value = Math.min(hz * o.pitch, ctx.sampleRate / 2.2);
-    o.bus.connect(f.detune);
+    if (o.bus) o.bus.connect(f.detune);
     s.connect(f);
     f.connect(shape1(g0, l));
     s.start(at, Math.random());
-    s.stop(at + l + 0.05);
+    s.ownEnd = at + l + 0.05;
+    endAt(s, s.ownEnd);
     o.nodes.push(s);
   }
   if (D.tone) {
@@ -188,10 +186,11 @@ function stroke(D, to, at, level, o) {
     w.type = type || "sine";
     w.frequency.setValueAtTime((o.soft ? f1 * 1.25 : f0) * o.pitch, at);
     w.frequency.exponentialRampToValueAtTime(f1 * o.pitch, at + l);
-    o.bus.connect(w.detune);
+    if (o.bus) o.bus.connect(w.detune);
     w.connect(shape1(g0, l));
     w.start(at);
-    w.stop(at + l + 0.05);
+    w.ownEnd = at + l + 0.05;
+    endAt(w, w.ownEnd);
     o.nodes.push(w);
   }
 }
@@ -205,15 +204,13 @@ function drum(id, sh, vol, when, fx, dur, from) {
     t = Math.max(ctx.currentTime, when || 0),
     nodes = [],
     hub = ctx.createGain(),
-    bus = pitchBus(),
     rolling = !!(fx && fx.r),
     long = lasts(sh),
     rings = Math.max(D.tone ? D.tone[2] : 0, D.noise ? D.noise[0] : 0) * long,
     len = rolling ? Math.max(rings, dur || 0.5) : Math.max(0.12, rings);
   /* a pad has no note before it to slide from, so it slides up from five keys below */
   from = from || { d: 5, gap: 999 };
-  pitchShape(bus, sh, fx, t, len, from, nodes);
-  fxPitch(bus, sh, fx, t, len, from, nodes);
+  const bus = pitchOf(sh, fx, t, len, from, nodes);
   const hit = (at, level) => {
     stroke(D, hub, at, level, { soft: rolling, long, pitch: 1, bus, nodes });
     choir(sh.harm).forEach(([d, g]) =>
@@ -232,7 +229,7 @@ function drum(id, sh, vol, when, fx, dur, from) {
     });
   drumEcho(id, sh, vol, fx, dur, t);
   endBy(nodes, t + len + 2.2);
-  return { out, nodes, sh };
+  return { out, nodes, sh, at: t };
 }
 /* one echo, on a drum: the same hit again, quieter */
 function drumEcho(id, sh, vol, fx, dur, t) {

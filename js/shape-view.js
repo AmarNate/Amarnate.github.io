@@ -102,13 +102,20 @@ function curShape() {
 }
 /* ---- the stamp stack ------------------------------------------------------------
    a shape carries extra keys: st = the stamps on it, in order (indexes into STAMPS),
-   you = the sliders you moved by hand, at = how many stamps were on when you moved each.
+   you = the sliders you moved by hand, at = how many stamps were on when you moved each,
+   old = how many of them were put on before α1.4, when the last one won: they stay as they sounded.
    α1.4: stamps add up. it used to be "a later stamp wins on a shared slider", so two
    stamps left a third of the first one. now each one pushes the slider from where it is:
    two that push the same way go further than either, two that pull apart meet between.
    a slider you moved is where the later ones push from. x takes a stamp off and gives
    back exactly what was there; "As it is" clears the whole stack. */
-const cloneSh = (sh) => ({ ...sh, st: (sh.st || []).slice(), you: { ...(sh.you || {}) }, at: { ...(sh.at || {}) } });
+const cloneSh = (sh) => ({
+  ...sh,
+  old: sh.old || 0,
+  st: (sh.st || []).slice(),
+  you: { ...(sh.you || {}) },
+  at: { ...(sh.at || {}) },
+});
 /* where a slider ends up when several stamps push it */
 function pushed(k, from, stamps) {
   const rest = DB.SHAPE0[k];
@@ -127,17 +134,20 @@ function restack(sh) {
   const st = (sh.st || []).filter((i) => STAMPS[i]),
     you = sh.you || {},
     at = sh.at || {},
+    old = Math.min(sh.old || 0, st.length),
     out = {};
   Object.keys(DB.SHAPE0).forEach((k) => {
-    const mine = you[k] != null;
-    out[k] = pushed(k, mine ? you[k] : DB.SHAPE0[k], mine ? st.slice(at[k] == null ? st.length : at[k]) : st);
+    const mine = you[k] != null,
+      last = st.slice(0, old).filter((i) => STAMPS[i].s[k] != null),
+      rest = last.length ? STAMPS[last[last.length - 1]].s[k] : DB.SHAPE0[k];
+    out[k] = mine ? pushed(k, you[k], st.slice(at[k] == null ? st.length : at[k])) : pushed(k, rest, st.slice(old));
   });
-  return { ...out, st, you: { ...you }, at: { ...at } };
+  return { ...out, st, you: { ...you }, at: { ...at }, old };
 }
 /* puts a stamp on the stack */
 function stampOn(sh, i) {
   sh = cloneSh(sh);
-  if (!STAMPS[i] || i === 0) return restack({ st: [], you: {}, at: {} });
+  if (!STAMPS[i] || i === 0) return restack({ st: [], you: {}, at: {}, old: 0 });
   Object.keys(sh.you).forEach((k) => {
     if (sh.at[k] == null) sh.at[k] = sh.st.length;
   });
@@ -153,6 +163,7 @@ function stampOff(sh, pos) {
     if (sh.at[k] == null) sh.at[k] = sh.st.length;
     if (sh.at[k] > pos) sh.at[k]--;
   });
+  if (pos < sh.old) sh.old--;
   sh.st.splice(pos, 1);
   return restack(sh);
 }
@@ -171,7 +182,8 @@ function shOwner(sh, k) {
     from = mine ? (sh.at && sh.at[k] != null ? sh.at[k] : st.length) : 0,
     who = mine ? ["you"] : [];
   st.forEach((i, p) => {
-    if (p >= from && STAMPS[i] && STAMPS[i].s[k] != null) who.push(p < 9 ? "0" + (p + 1) : String(p + 1));
+    const covered = p < (sh.old || 0) && st.slice(p + 1, sh.old).some((x) => STAMPS[x].s[k] != null);
+    if (p >= from && !covered && STAMPS[i] && STAMPS[i].s[k] != null) who.push(p < 9 ? "0" + (p + 1) : String(p + 1));
   });
   return who.join(" + ");
 }

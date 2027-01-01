@@ -36,7 +36,8 @@ function projPack(st) {
       m: l.mute ? 1 : 0,
       id: l.id,
       s: l.sh,
-      g: Math.round(layVol(l) * 100) / 100,
+      g: Math.round(Math.min(1, layVol(l) * levelOf(l.inst)) * 1000) / 1000,
+      lv: Math.round(layVol(l) * 1000) / 1000,
       evn: Math.round((l.even || 0) * 100) / 100,
       ho: l.holdMs || 0,
       ti: l.trimIn || 0,
@@ -57,7 +58,7 @@ function projPack(st) {
 /* the whole sketch, every project in it, ready for the track code */
 function sketchObj() {
   const pj = projects.map((p, i) => ({ nm: p.name, ...projPack(i === projIdx ? liveState() : p.data) }));
-  return { v: LEVELLED, name: fragName, shape: shape, pi: projIdx, pj };
+  return { v: 10, name: fragName, shape: shape, pi: projIdx, pj };
 }
 /* the track code: the whole sketch as one string */
 function pack() {
@@ -74,18 +75,21 @@ function cleanSh(raw) {
     if (typeof raw[d.k] === "number" && isFinite(raw[d.k])) sh[d.k] = c01(raw[d.k]);
   });
   if (Array.isArray(raw.st)) sh.st = raw.st.filter((i) => Number.isInteger(i) && i > 0 && DB.PRESETS[i]);
+  /* stamps from before α1.4 had no "at": there the last one won, and they stay as they sounded */
+  if (sh.st && !raw.at) sh.old = sh.st.length;
+  else if (Number.isInteger(raw.old) && raw.old > 0) sh.old = raw.old;
   /* the sliders he moved himself on top of the stamps */
   if (raw.you && typeof raw.you === "object") {
     sh.you = {};
     DB.SLIDERS.forEach((d) => {
       if (typeof raw.you[d.k] === "number" && isFinite(raw.you[d.k])) sh.you[d.k] = c01(raw.you[d.k]);
     });
-    if (raw.at && typeof raw.at === "object") {
-      sh.at = {};
-      DB.SLIDERS.forEach((d) => {
-        if (Number.isInteger(raw.at[d.k]) && raw.at[d.k] >= 0) sh.at[d.k] = raw.at[d.k];
-      });
-    }
+  }
+  if (raw.at && typeof raw.at === "object") {
+    sh.at = {};
+    DB.SLIDERS.forEach((d) => {
+      if (Number.isInteger(raw.at[d.k]) && raw.at[d.k] >= 0) sh.at[d.k] = raw.at[d.k];
+    });
   }
   return sh;
 }
@@ -158,7 +162,7 @@ function unpack(code) {
   if (Array.isArray(o.pj) && o.pj.length) {
     const pj = o.pj
       .slice(0, MOST.projects)
-      .map((p, i) => ({ name: String(p.nm || "Project " + (i + 1)).slice(0, 40), st: readState(p, null, o.v) }));
+      .map((p, i) => ({ name: String(p.nm || "Project " + (i + 1)).slice(0, 40), st: readState(p, null) }));
     return {
       name: String(o.name || "sketch").slice(0, 60),
       shape: shp,
@@ -169,7 +173,7 @@ function unpack(code) {
   return {
     name: String(o.name || "sketch").slice(0, 60),
     shape: shp,
-    projects: [{ name: "Project 1", st: readState(o, legacy, o.v) }],
+    projects: [{ name: "Project 1", st: readState(o, legacy) }],
     pi: 0,
   };
 }
@@ -201,21 +205,24 @@ function readFreeNotes(o, legacy, L) {
     );
   }
 }
-const LEVELLED = 11;
 /* α1.4: every sound now plays at the same loudness. a sketch from before was balanced by ear on the old ones, so each of
-   its layers is turned by as much as its sound moved, the other way: it comes back as loud as he left it */
-function oldLevel(vol, id, v) {
+   its layers is turned by as much as its sound moved, the other way. a track code carries both: lv, the volume now, and g, the
+   volume that sounds the same in an older Scribe, so a code can go back and forth between the two without being turned twice.
+   Contrabass and Timpani changed their recordings too, so how far they moved was measured by itself */
+const MOVED = { contrabass: 8.4, timpani: 17.4 };
+/* how much louder a sound plays now than it did before α1.4 */
+function levelOf(id) {
   const I = IN(id);
-  if (v >= LEVELLED || !I.sf) return vol;
+  if (!I || !I.sf) return 1;
   const g = tunedRow(I)
     .gain.slice(40 - TUNED_FROM, 85 - TUNED_FROM)
     .filter((x) => x !== "")
     .map(Number)
     .sort((a, b) => a - b);
-  return g.length ? Math.min(1, vol / Math.pow(10, g[g.length >> 1] / 20)) : vol;
+  return Math.pow(10, (MOVED[id] || g[g.length >> 1] || 0) / 20);
 }
 /* one project out of a track code */
-function readState(o, legacy, v) {
+function readState(o, legacy) {
   const L = [];
   const readEv = (e, id) =>
     (Array.isArray(e) ? e : []).slice(0, MOST.notes).map((f) => ({
@@ -243,7 +250,7 @@ function readState(o, legacy, v) {
       sh: cleanSh(l.s),
       loop: !!l.l,
       mute: !!l.m,
-      vol: oldLevel(l.g == null ? 1 : Math.max(0, Math.min(1, +l.g || 0)), id, v),
+      vol: typeof l.lv === "number" ? c01(l.lv) : Math.min(1, (l.g == null ? 1 : c01(l.g)) / levelOf(id)),
       even: l.evn == null ? 0 : Math.max(0, Math.min(1, +l.evn || 0)),
       holdMs: l.ho > 0 ? Math.max(80, Math.min(1600, +l.ho)) : undefined,
       trimIn: cleanMs(l.ti) || 0,

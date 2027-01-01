@@ -57,6 +57,7 @@ function loadPack(id, prog) {
     up: {},
     loop: {},
     slice: {},
+    even: {},
   });
   const decode = (b) =>
     new Promise((ok, no) => {
@@ -78,7 +79,7 @@ function loadPack(id, prog) {
     return pool(keys, 6, (k) =>
       decode(kept.map[k].slice(0))
         .then((buf) => {
-          const pk = peakOf(buf);
+          const pk = highest(buf);
           if (pk < SILENT) r.silent.push(+k);
           else {
             r.map[+k] = buf;
@@ -212,7 +213,7 @@ function ensureLayers(quiet) {
    that the file exists but is silent. every note is measured as it is decoded
    and a silent one is dropped, so the nearest real note (up to an octave) is
    stretched to cover it instead of playing nothing. */
-function peakOf(buf) {
+function highest(buf) {
   let pk = 0;
   for (let c = 0; c < buf.numberOfChannels; c++) {
     const d = buf.getChannelData(c);

@@ -25,6 +25,8 @@ Asked: "the effects are overwriting each other", "can you just check if they lik
 
 **Checks:** `tools/check_sound.py` is new (54 lines: in tune, held, Digital, Grit, rolls, stamps). `tools/probe_mix.py` finds no pair wiped out except where the sound is already over (nothing is left to cut when Dies out has ended the note).
 
+**A cold reviewer** found fourteen things, all fixed, each that a test here can show with its own line in `tools/check_review.py`. The worst: repeats on a held sound went on in silence for a minute; Stop let notes through that were booked but not heard yet; a sketch going back and forth between this Scribe and an older one was turned down each time (the track code now carries the volume for both); one slider on two picked notes turned the other note's bend around; stacks of stamps from old sketches jumped when one was added (they now stay as they sounded, and only new stamps add up).
+
 **No guide was looked up for sound:** modern-web-guidance has nothing on it that fits.
 
 ## α1.3.1c · 1 Jan 2027 [SCR11]

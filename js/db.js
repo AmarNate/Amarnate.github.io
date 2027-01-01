@@ -497,7 +497,7 @@ const DB = Object.freeze({
     notes: "A notepad for writing a line down when you have no time to play it. Your own shorthand, nothing to learn.",
     preset:
       "A stamp is a whole shape in one tap. Stamps add up: put two on and you hear both, each one pushes the sliders further from where they are. A value shows who moved it (\u00b7 01 + 02 = the first and the second together). The x on a stamp takes it back off and gives back exactly what was there. As it is clears the whole stack. A slider you move yourself stays where you put it; a stamp you add after that pushes it on from there.",
-    roll: "On a voice it is your R: quiet r's rising into hard R's and back, then a gap, then the next burst. Speed is the tongue, Bursts is how many, Between bursts goes from a dip to dead silence. On a drum, a timpani or a taiko it is a drum roll, one long rumble: brrrrrr. There only Speed counts.",
+    roll: "On a voice it is your R: quiet r's rising into hard R's and back, then a gap, then the next burst. Speed is the tongue, Bursts is how many, Between bursts goes from a dip to dead silence. On a drum, a timpani or a taiko it is a drum roll, one long rumble: brrrrrr. There it only has Speed.",
     wub: "wub wub wub wub. The note stays, its mouth opens and closes. Speed is how fast, Depth is how far it opens.",
     wah: "One mouth opening once: wooOOAAH. Sweep is how much of the note it takes.",
     stairs: "Falls down the stairs, one key at a time. Drop is how many.",
@@ -527,7 +527,7 @@ const DB = Object.freeze({
     guitars:
       "They are not effects: each is a real recording of a guitar played a different way. See the note under Guitars in the sound picker.",
     touches:
-      "Tap a note in the picture to pick it, then give just that note something. Put on as many as you like, they all happen. Each one that is on has its own slider. 'All notes' copies this note's touches to every note in the layer.",
+      "Tap a note in the picture to pick it, then give just that note something. Put on as many as you like, they all happen. The ones with something to set get a slider of their own. 'All notes' copies this note's touches to every note in the layer.",
     vibrato:
       "A singer's shake: aaAaAaAaa. Speed is how fast it shakes: slow is 'vibrate', medium 'viBRate', fast 'viBRRRate'. Width is how far the note wobbles each time.",
     swell: "Starts tiny and comes at you: mmmMMMM. Grows for is how much of the note it takes to get there.",

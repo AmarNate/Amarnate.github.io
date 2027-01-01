@@ -15,7 +15,10 @@ function panelSlideTouch(e) {
     ev.fx[k] = k === "b" ? Math.sign(ev.fx.b) * least : least;
     /* α1.2: the same knob on every picked note */
     picked(l).forEach((o) => {
-      if (o !== ev && o.fx) o.fx[k] = ev.fx[k];
+      if (o === ev || !o.fx) return;
+      /* α1.4: an amount only reaches a note that has that touch, and a bend keeps its own direction */
+      if (["v", "s", "f", "b", "w", "wa", "st", "sl", "c", "e"].includes(k) && !o.fx[k]) return;
+      o.fx[k] = k === "b" ? Math.sign(o.fx.b) * Math.abs(ev.fx.b) : ev.fx[k];
     });
     const kd = Object.values(DB.TOUCH_KNOBS)
       .flat()
@@ -26,7 +29,7 @@ function panelSlideTouch(e) {
         : k === "v"
           ? Math.round(ev.fx.v * 100) + "%"
           : kd
-            ? knobWord(kd, Math.abs(ev.fx[k]))
+            ? knobWord(kd, Math.abs(ev.fx[k]), strikes(l, ev))
             : Math.round(v * 100) + "%";
     lightFaders($("panel"));
     document

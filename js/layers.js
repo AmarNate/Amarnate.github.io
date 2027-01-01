@@ -76,7 +76,8 @@ function layVol(l) {
 }
 /* the shape one note sounds in: the layer's shape with the note's own on top */
 function noteSh(l, e) {
-  return { ...(l && l.sh ? l.sh : shape), ...((e && e.sh) || {}) };
+  /* a shape of its own brings its own stamps and hand moves, never the layer's */
+  return { ...(l && l.sh ? l.sh : shape), ...(e && e.sh ? { st: [], you: {}, at: {}, old: 0, ...e.sh } : {}) };
 }
 /* whether a layer is sounding in what is playing now */
 function layerAudible(l) {

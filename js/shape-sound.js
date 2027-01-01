@@ -32,7 +32,7 @@ function curveGrit(k) {
   return c;
 }
 const SPAN = 4800; /* four octaves either way is as far as it goes */
-const speedCurve = Float32Array.from({ length: 4097 }, (_, i) => Math.pow(2, (((i / 4096) * 2 - 1) * SPAN) / 1200) - 1);
+const speedCurve = Float32Array.from({ length: 1025 }, (_, i) => Math.pow(2, (((i / 1024) * 2 - 1) * SPAN) / 1200) - 1);
 /* the pitch bus: everybody adds to it in hundredths of a key. half of it is worked out as speed for a recording (Safari
    has no detune on recordings), the other half goes as it is to anything that has one */
 function pitchBus() {
@@ -46,8 +46,23 @@ function pitchBus() {
   bus.speed = speed;
   return bus;
 }
+/* does anything on this note move its pitch? most notes stand still, and then there is no bus at all */
+const moves = (sh, fx, from) =>
+  sh.tune > 0.45 ||
+  sh.warp > 0.03 ||
+  (sh.tune > 0.03 && runsOn(from)) ||
+  (!!fx && ["b", "sl", "h", "st", "t", "v"].some((k) => !!fx[k]));
+/* the bus of one note, with everything that moves it */
+function pitchOf(sh, fx, t, dur, from, nodes) {
+  if (!moves(sh, fx, from)) return null;
+  const bus = pitchBus();
+  pitchShape(bus, sh, fx, t, dur, from, nodes);
+  fxPitch(bus, sh, fx, t, dur, from, nodes);
+  return bus;
+}
 /* a recording follows the bus */
 function follow(bus, src) {
+  if (!bus) return;
   const g = ctx.createGain();
   g.gain.value = src.playbackRate.value;
   bus.speed.connect(g);
@@ -230,6 +245,9 @@ function colourSwirl(node, sh, t, nodes) {
 }
 /* how much the curve has to be turned down again: it is tried on a piece of the sound itself, or on a plain wave */
 function evened(k, h) {
+  const kept = h && h.pack.even,
+    name = h && h.key + "/" + k.toFixed(2);
+  if (kept && kept[name]) return kept[name];
   const d = h ? h.buf.getChannelData(0) : null,
     from = h ? Math.floor(upAt(h) * h.buf.sampleRate) : 0,
     d1 = Math.tanh(k);
@@ -240,7 +258,9 @@ function evened(k, h) {
     a += x * x;
     b += Math.pow(Math.tanh(x * k) / d1, 2);
   }
-  return b ? Math.sqrt(a / b) : 1;
+  const r = b ? Math.sqrt(a / b) : 1;
+  if (kept) kept[name] = r;
+  return r;
 }
 /* Grit: the sound is pushed into the curve by the same amount whatever it is, and comes out as loud as it went in */
 function roughen(node, grit, peak, from) {
@@ -337,10 +357,8 @@ function fallback(id, midi, sh, fx, dur, vol, from, when) {
     f = mFreq(midi),
     nodes = [],
     hub = ctx.createGain(),
-    bus = pitchBus(),
+    bus = pitchOf(sh, fx, t, dur, from, nodes),
     lp = ctx.createBiquadFilter();
-  pitchShape(bus, sh, fx, t, dur, from, nodes);
-  fxPitch(bus, sh, fx, t, dur, from, nodes);
   lp.type = "lowpass";
   lp.Q.value = 3;
   lp.frequency.value = Math.min(f * 8, 7000);
@@ -352,7 +370,7 @@ function fallback(id, midi, sh, fx, dur, vol, from, when) {
     g.gain.value = g0;
     o.connect(g);
     g.connect(lp);
-    bus.connect(o.detune);
+    if (bus) bus.connect(o.detune);
     o.start(t);
     nodes.push(o);
   };
@@ -364,16 +382,16 @@ function fallback(id, midi, sh, fx, dur, vol, from, when) {
   const out = throughTheRow(hub, sh, fx, t, dur, nodes, { level: 0.95 * vol, hold: IN(id).hold, peak: 0.4 });
   fxEcho(id, midi, sh, fx, dur, vol, from, t);
   endBy(nodes, t + Math.max(dur, 1) + 60);
-  return { out, nodes, sh };
+  return { out, nodes, sh, at: t };
+}
+/* ends a source, never later than an end of its own (a stroke of a roll, a hit of a drum) */
+function endAt(n, at) {
+  try {
+    n.stop(n.ownEnd ? Math.min(n.ownEnd, at) : at);
+  } catch (e) {}
 }
 /* 0.23.1: whatever has no end of its own still stops: a minute past its length at the very most */
-function endBy(nodes, at) {
-  nodes.forEach((n) => {
-    try {
-      n.stop(at);
-    } catch (e) {}
-  });
-}
+const endBy = (nodes, at) => nodes.forEach((n) => endAt(n, at));
 /* connects a note to the dry path and sends some of it to the tail, the room and the echo */
 function wire(out, sh) {
   out.connect(dry);
@@ -550,6 +568,8 @@ function fxEcho(id, midi, sh, fx, dur, vol, from, t) {
       from,
       t + gap * k,
     );
+    /* it is let go like any note, or a sound that goes round would go on in silence */
+    releaseAt(v, t + gap * k + dur);
     if (OFF) continue;
     /* α1.3.1b: the copies are on a list too, so stop() can end them */
     echoVoices.add(v);

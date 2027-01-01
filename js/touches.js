@@ -79,7 +79,7 @@ function touchStrip(l) {
     (fx.v ? vibStrip(fx) : "") +
     Object.keys(DB.TOUCH_KNOBS)
       .filter((k) => fx[k])
-      .map((k) => knobStrip(k, fx))
+      .map((k) => knobStrip(k, fx, strikes(l, e)))
       .join("") +
     '<div class="row"><button class="btn sm" data-act="hearnote">hear this note</button>' +
     '<button class="btn sm" data-act="fxall">all notes</button>' +
@@ -161,8 +161,10 @@ function vibStrip(fx) {
     '" aria-label="Vibrato width"></div></div>'
   );
 }
+/* is this note a stroke on something: a pad, a timpani, a taiko? those roll with sticks, not with a tongue */
+const strikes = (l, e) => !!(e.pad || IN(l.inst).struck);
 /* α1.2: the knobs a switched-on touch carries. every one is a plain 0..1 in fx */
-function knobStrip(k, fx) {
+function knobStrip(k, fx, struck) {
   const T = DB.TOUCHES.find((t) => t.k === (k === "b" ? (fx.b > 0 ? "bu" : "bd") : k)),
     K = DB.TOUCH_KNOBS[k];
   return (
@@ -171,33 +173,35 @@ function knobStrip(k, fx) {
     '<i class="mth">' +
     (k.length > 1 ? "x" : "q") +
     "</i></div>" +
-    K.map((d) => {
-      const v = fx[d.k] == null ? 0.5 : Math.abs(fx[d.k]);
-      return (
-        '<div class="sl" style="margin:6px 0"><div class="st"><span>' +
-        esc(d.n) +
-        '</span><span class="sv" id="svFx' +
-        d.k +
-        '">' +
-        knobWord(d, v) +
-        "</span></div>" +
-        '<input type="range" min="0" max="100" step="1" data-fx="' +
-        d.k +
-        '" value="' +
-        Math.round(v * 100) +
-        '" aria-label="' +
-        esc(T.n + " " + d.n) +
-        '"></div>'
-      );
-    }).join("") +
+    K.filter((d) => !struck || (d.k !== "rb" && d.k !== "rg"))
+      .map((d) => {
+        const v = fx[d.k] == null ? 0.5 : Math.abs(fx[d.k]);
+        return (
+          '<div class="sl" style="margin:6px 0"><div class="st"><span>' +
+          esc(d.n) +
+          '</span><span class="sv" id="svFx' +
+          d.k +
+          '">' +
+          knobWord(d, v, struck) +
+          "</span></div>" +
+          '<input type="range" min="0" max="100" step="1" data-fx="' +
+          d.k +
+          '" value="' +
+          Math.round(v * 100) +
+          '" aria-label="' +
+          esc(T.n + " " + d.n) +
+          '"></div>'
+        );
+      })
+      .join("") +
     "</div>"
   );
 }
 /* what a touch slider says next to its number */
-function knobWord(d, v) {
+function knobWord(d, v, struck) {
   if (d.k === "rb") return String(1 + Math.round(v * 4)) + (v < 0.13 ? " burst" : " bursts");
   if (d.k === "st") return String(1 + Math.round(v * 11)) + (v < 0.05 ? " step" : " steps");
-  if (d.k === "rr") return (16 + 18 * v).toFixed(0) + "/s";
+  if (d.k === "rr") return (struck ? 13 + 11 * v : 16 + 18 * v).toFixed(0) + "/s";
   if (d.k === "wr") return (1.2 + v * 9).toFixed(1) + "/s";
   if (d.k === "e") return v > 0.5 ? "three" : "twice";
   return v <= 0.02 ? d.lo : v >= 0.98 ? d.hi : Math.round(v * 100) + "%";
@@ -218,7 +222,7 @@ function hearNote(l, e) {
   boot();
   if (ctx.resume) ctx.resume();
   if (e.pad) {
-    drum(e.pad, noteSh(l, e), layVol(l), 0, e.fx, e.dur / 1000);
+    hear(drum(e.pad, noteSh(l, e), layVol(l), 0, e.fx, e.dur / 1000), e.dur + 4000);
     return;
   }
   hear(voice(l.inst, e.midi, noteSh(l, e), e.fx, e.dur / 1000, layVol(l)), e.dur);
