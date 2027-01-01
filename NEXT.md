@@ -9,9 +9,11 @@ and two new things of his. It gets its own orchestration. It moves in pieces, on
    the health check found", by the step it belongs to. What couldn't wait went out as α1.3.1b.
 2. ~~**The split** of the one big file into pieces.~~ Done 1 Jan 2027, α1.3.1c: 34 code files, 11 style files, one that starts
    it all. Nothing he sees or hears changed.
-3. **Tempo, agreed with him first.** What it means, in words, before any code.
-4. **One shared beat grid** that every layer snaps to. The new song building and the singing both stand on it.
-5. **The effects:** everything stacks, works on every sound, and says exactly what it does. Then **the recorder for singing.**
+3. **The effects, moved up (1 Jan 2027):** everything stacks, works on every sound, and says exactly what it does. It leans on
+   neither tempo nor the beat grid, and it is what he has brought up most often (19 Nov, 23 Dec, 1 Jan).
+4. **Tempo, agreed with him first.** What it means, in words, before any code.
+5. **One shared beat grid** that every layer snaps to. The new song building and the singing both stand on it. Then **the recorder
+   for singing.**
 6. **Song building.**
 7. **The new look,** designed around all of it, with the fluid, living motion of the Shrouded Hours title card (the fold, the
    lights moving; 27 Dec 2026: "Feels expensive"). The bugs below go wherever their part is being worked on.
@@ -38,7 +40,11 @@ The rest waits for its step:
   - On a layer card the tick answers inside 17 pixels, ▶ and ♪ inside 23. A fingertip needs about 44.
   - "done with this block" is 567 pixels tall on the PC.
   - An icon for the home screen, and opening without a network. Neither exists.
+  - The home: the other four apps got an arrival and a quiet idle screen of their own on 7 Dec 2026. The Scribe was left out because
+    this overhaul was coming.
 - **No step yet, his call:** a finger that slides from one key onto the next doesn't play it.
+- **Never agreed, his call:** "hand the ending to" (one layer's ending passes into the next) came in with Grok in September. It was
+  named and left in. Stays, goes, or becomes part of the new transitions?
 
 **For his hands:** headphones on and record along (does the layer land late?); hum something real; two fingers on the phone; the
 silent switch; Mail and Share; whether everything is there after the phone drops the page.
@@ -88,13 +94,15 @@ He knows what reverb is. Others are hard to understand even in their simple vers
 - **A name people already know wins** where there is one (reverb, echo, vibrato). Where there is none, the name says what is heard.
 - **Every option says exactly what it does, in one line:** what changes in the sound, and what the two ends of the slider do. No
   picture words standing in for it ("smacks", "a cathedral", "full T-Pain" can stay beside it, not instead of it).
+- **Never a term explained with another term.** Sounds written out are clearer to him than any word: brrrr (even and soft), bRRrrr
+  (swells and lets go) and BRRR (hard and stays hard) are three different things. Where a sound can be spelled, it is spelled.
 - **He can hear it:** one tap plays the note without the option and then with it.
 - All of it, old next to new, goes to him as one table before it goes into the app: names are his.
 
 ## What he found playing α1.3.1 (19 Nov 2026)
 
 **Sound**
-- Roll on a drum silences it and brings it back in bursts. He wants one continuous rumble for a timpani intro, with no hit heard starting over; tapping it by hand restarts audibly.
+- Roll on a drum silences it and brings it back in bursts. He wants one continuous rumble for a timpani intro, with no hit heard starting over; tapping it by hand restarts audibly. The intro is written out in his own notepad, in that sketch: the roll is tuned against it.
 - Darken and Grit change how swell behaves: silence, then a sudden jump in volume. No setting may change another.
 - Every setting and touch has to work on every sound: drums, keys, voices.
 
