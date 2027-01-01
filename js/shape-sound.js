@@ -303,8 +303,8 @@ function breath(hub, sh, t, dur) {
   bp.Q.value = 0.5;
   const g = ctx.createGain();
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(0.18 * sh.breath, t + 0.07);
-  g.gain.exponentialRampToValueAtTime(0.035 * sh.breath, t + Math.max(0.3, dur * 0.6));
+  g.gain.linearRampToValueAtTime(0.36 * sh.breath, t + 0.07);
+  g.gain.exponentialRampToValueAtTime(0.07 * sh.breath, t + Math.max(0.3, dur * 0.6));
   src.connect(bp);
   bp.connect(g);
   g.connect(hub);
@@ -324,7 +324,7 @@ function throughTheRow(hub, sh, fx, t, dur, nodes, o) {
   if (o.eq) node = o.eq(node);
   node = colour(node, sh, t, nodes, o.peak, o.from);
   node = fxTone(node, fx, t, dur, nodes);
-  node = loudness(node, sh, fx, t, dur, { hold: o.hold, quick: o.quick, strokes: o.strokes, nodes });
+  node = loudness(node, sh, fx, t, dur, { hold: o.hold, quick: o.quick, strokes: o.strokes, up: o.up, nodes });
   const out = ctx.createGain();
   out.gain.value = o.level / (1 + Math.max(0, sh.harm - 0.03) * 0.6);
   node.connect(out);
@@ -456,8 +456,10 @@ function loudness(node, sh, fx, t, dur, o) {
   if (sh.fade > 0.02) {
     const f = Math.min(1, sh.fade);
     node = gainStep(node);
-    node.gain.setValueAtTime(1, t + 0.01);
-    node.gain.exponentialRampToValueAtTime(0.0008, t + 0.08 + (1 - f) * (1 - f) * (o.quick ? 0.9 : 2.3));
+    /* it starts dying once the recording has come up, or a slow one would be gone before it was ever heard */
+    const up = Math.max(0.01, o.up || 0);
+    node.gain.setValueAtTime(1, t + up);
+    node.gain.exponentialRampToValueAtTime(0.0008, t + up + 0.07 + (1 - f) * (1 - f) * (o.quick ? 0.9 : 2.3));
   }
   if (sh.pulse > 0.03) {
     node = gainStep(node);

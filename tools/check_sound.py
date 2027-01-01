@@ -98,6 +98,11 @@ with sync_playwright() as p:
         a, z = (db(play(id, [dict(midi=m, dur=900, sh=s)], 1)) for s in ({}, dict(grit=.8)))
         line(abs(z - a) < 3.5, f"Grit does not make {id} louder", f"{z - a:+.1f} dB")
 
+    for id, m in dict(strings=62, organ=60, aah=60, brass=55).items():
+        x = play(id, [dict(midi=m, dur=900, sh=dict(fade=.85, bite=1))], 1); y = play(id, [dict(midi=m, dur=900, sh=dict(bite=1))], 1)
+        top = lambda q: max(db(q[i:i + 1764]) for i in range(0, SR // 2, 441))
+        line(top(x) > top(y) - 9, f"{id}: a short sharp note is still heard", f"{top(x):.0f} dB, {top(y):.0f} held")
+
     print("-- the drum roll is one rumble")
     for pad in ("snare", "kick", "tomL"):
         x = play("drums", [dict(pad=pad, dur=1500, fx=dict(r=1))], 3); w = 1764 if pad == "kick" else 882; e = np.array([db(x[i:i + w]) for i in range(int(.15 * SR), int(1.4 * SR), w)])

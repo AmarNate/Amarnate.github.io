@@ -12,7 +12,7 @@ NAMES = {n: i for i, n in enumerate("C Db D Eb E F Gb G Ab A Bb B".split())}
 LO, HI = 21, 108
 UNPITCHED = {"taiko_drum", "fx_8_scifi", "fx_1_rain"}  # no one pitch to put right
 WIDE = re.compile(r"^(pad_|fx_|lead_|synth_choir|string_ens|brass_sec)")  # several voices on purpose: the whole set moves, not one note
-TARGET = -24.0  # where every sound sits, in dB
+TARGET = -18.0  # where every sound sits, in dB
 LOWCUT = butter(2, 90, "high", fs=SR, output="sos")
 PRESENCE = butter(1, 1500, "high", fs=SR, output="sos")
 
@@ -80,7 +80,7 @@ def measure(f):
     shape = smooth(db, 5)
     mid = float(np.median([v for k, v in db.items() if 40 <= k <= 84]))
     # a note that sticks out of its neighbours goes all the way back to them; the slow lean from low to high only half way
-    g = {k: max(-12.0, min(14.0, (TARGET - mid) + (shape[k] - db[k]) + 0.5 * (mid - shape[k]))) for k in db}
+    g = {k: max(-12.0, min(20.0, (TARGET - mid) + (shape[k] - db[k]) + 0.5 * (mid - shape[k]))) for k in db}
     row = lambda d: ",".join("" if k not in d else str(int(round(d[k]))) for k in range(LO, HI + 1))
     a = [v for k, v in c.items() if 40 <= k <= 84]
     print(f"{f.stem[:44]:44} notes {len(r):3}  off by {np.median(np.abs(a)) if a else 0:3.0f}, worst {max(a, key=abs) if a else 0:4.0f}"

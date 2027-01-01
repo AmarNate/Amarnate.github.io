@@ -21,7 +21,7 @@ function voice(id, midi, sh, fx, dur, vol, from, when) {
   fxPitch(bus, sh, fx, t, dur, from, nodes);
   /* a big drum that rolls is struck again and again, like the pads; anything else rolls like an R */
   const strokes = !!(IN(id).struck && fx && fx.r);
-  if (strokes) rollRecording(hub, hit, sh, fx, t, dur, nodes, bus);
+  if (strokes) rollRecording(hub, hit, midi, sh, fx, t, dur, nodes, bus);
   else playRecording(hub, hit, 1, sh, t, nodes, bus, IN(id).hold);
   /* harmonies: the same recording again at the fifth, the octave, the third, the
      sub-octave, each a hair off pitch so the stack breathes */
@@ -35,6 +35,7 @@ function voice(id, midi, sh, fx, dur, vol, from, when) {
     level: 0.95 * vol,
     hold: IN(id).hold || strokes,
     strokes,
+    up: sh.chrome > 0.6 ? 0 : upAt(hit) - skipped(hit, sh),
     peak: Math.min(1.5, hit.peak * hit.gain),
     from: hit,
     eq: EQ[id],
@@ -55,19 +56,25 @@ const shelfEq = (type, hz, db) => (node) => {
 const EQ = { bright: shelfEq("highshelf", 2600, 6.5), piano: shelfEq("lowshelf", 420, 2.2) };
 /* a roll on a timpani or a taiko: every stroke is the same recording, let in softly so no hit is heard starting over, and
    it lies over the three or four before it */
-function rollRecording(hub, h, sh, fx, t, dur, nodes, bus) {
-  const ring = 0.75;
-  drumRoll(fx, t, dur, (at, level) => {
+function rollRecording(hub, h, midi, sh, fx, t, dur, nodes, bus) {
+  const ring = 0.6,
+    wave = 1 / mFreq(midi);
+  drumRoll(fx, t, dur, (when, level) => {
+    /* a whole number of waves after the first one, so the strokes carry each other instead of cancelling out */
+    const at = t + Math.round((when - t) / wave) * wave;
     const g = ctx.createGain(),
       first = at === t;
     g.gain.setValueAtTime(0, at);
-    g.gain.linearRampToValueAtTime(level * 0.5, at + (first ? 0.02 : 0.045));
+    g.gain.linearRampToValueAtTime(level * 0.45, at + (first ? 0.02 : 0.045));
     g.gain.setTargetAtTime(0, at + 0.09, ring / 4);
     g.connect(hub);
     playRecording(g, h, 1, sh, at, nodes, bus, 0);
     endBy(nodes.slice(-2), at + ring * 2);
   });
 }
+/* some recordings take half a second to come up (a string orchestra, a choir). Bite, past the middle, jumps over that, so
+   a note that should smack does */
+const skipped = (h, sh) => Math.max(0, upAt(h) - 0.02) * Math.max(0, sh.bite - 0.5) * 2;
 /* one recording into the note: as it is, or held still and rubbing (Digital), or some of each on the way up the slider */
 function playRecording(hub, h, gain, sh, t, nodes, bus, hold) {
   const a = sh.chrome > 0.03 ? Math.min(1, sh.chrome * 1.6) : 0,
@@ -84,7 +91,7 @@ function playRecording(hub, h, gain, sh, t, nodes, bus, hold) {
       nodes.push(src);
       src.start(t, at);
     };
-  if (a < 1) start(1 - a, hub, 0, hold ? heldLoop(h) : null);
+  if (a < 1) start(1 - a, hub, skipped(h, sh), hold ? heldLoop(h) : null);
   if (!a) return;
   const held = ctx.createGain(),
     slice = sliceOf(h);
@@ -216,7 +223,13 @@ function drum(id, sh, vol, when, fx, dur, from) {
   if (rolling) drumRoll(fx, t, len, hit);
   else hit(t, 1);
   const into = sh.chrome > 0.03 ? rub(hub, Math.min(1, sh.chrome * 1.6), RUB, t, nodes) : hub,
-    out = throughTheRow(into, sh, fx, t, len, nodes, { level: vol, hold: 1, quick: 1, strokes: rolling, peak: 0.7 });
+    out = throughTheRow(into, sh, fx, t, len, nodes, {
+      level: vol / (1 + sh.harm),
+      hold: 1,
+      quick: 1,
+      strokes: rolling,
+      peak: 0.7,
+    });
   drumEcho(id, sh, vol, fx, dur, t);
   endBy(nodes, t + len + 2.2);
   return { out, nodes, sh };
