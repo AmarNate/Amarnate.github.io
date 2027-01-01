@@ -11,7 +11,7 @@ and two new things of his. It gets its own orchestration. It moves in pieces, on
    it all. Nothing he sees or hears changed.
 3. **The effects, moved up (1 Jan 2027):** everything stacks, works on every sound, and says exactly what it does. It leans on
    neither tempo nor the beat grid, and it is what he has brought up most often (19 Nov, 23 Dec, 1 Jan).
-4. **Tempo, agreed with him first.** What it means, in words, before any code.
+4. **Tempo that runs by itself** (his word of 1 January, below).
 5. **One shared beat grid** that every layer snaps to. The new song building and the singing both stand on it. Then **the recorder
    for singing.**
 6. **Song building.**
@@ -54,7 +54,9 @@ Everything may be reworked. What has to come out of it: the Song part lots bette
 
 - **The Song is built from parts, and a part is made of layers.** He records one instrument at a time, so layers stay exactly as they
   are: each its own, recorded, heard and shaped alone. A part is a few of them put together; the same layer can be in many parts.
-- **Tempo, proposed to him, not ruled yet:** how fast your head nods. Read from the drums, never a number he has to touch.
+- **Tempo is the app's job, not his.** He doesn't want to do anything about it or learn its logic now. The Scribe reads it from what
+  he plays and keeps the layers together by itself; no number stands in front of him and nothing asks him about it. A way to change
+  it by hand stays, out of the way. Explaining the logic of it is for another day, if he asks.
 - **"Hand the ending to"** sounds complicated to him. It goes as a thing of its own; what was good in it becomes part of the transitions.
 - **Digital is the wrong sound today.** It is a robot voice (the note multiplied by a low tone, crunch, a metallic band). What he
   means, described by him on two songs in December and confirmed on a picture of the sound:
