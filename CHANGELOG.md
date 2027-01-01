@@ -34,7 +34,8 @@ time on the phone. An arrival for an empty sketch. His mark as the icon. It open
 **Frames:** measured on a machine with no graphics card: 60 a second on the phone size, about 30 on the computer with the moving cloth and 60 without it.
 When a device falls behind while something plays, the cloth is drawn coarser first and then holds still.
 
-**Also:** a finger that slides across the keys plays them; the sounds are sorted in families, each with a line on what you hear; What's new is
+**Also:** in the note picture every drum has a row of its own (the snare lay on the kick, the hats were above the edge, so neither could be picked);
+a finger that slides across the keys plays them; the sounds are sorted in families, each with a line on what you hear; What's new is
 inside the app, with what every version brought; the old songs, exports and help were carried over.
 
 **A cold reviewer** found fifteen things, all fixed, each with its own line in `tools/check_song.py` or `tools/check_kept_work.py`. The worst: the
@@ -44,7 +45,7 @@ playing from the middle left the voice out.
 **Old sketches sound the same:** the sketch -109.1 dB apart (the old build against itself -109.6), the song -113.2 (-112.3). The track code keeps
 everything it held and adds three things (who leads the beat, the parts, their order). α1.4 opens what α1.5 writes.
 
-**Checks:** every control on the phone (142) and on the computer (145); work kept 62 of 62; beat, voice, parts and the frame guard 52 of 52 (new); sound 54 of 54; fingers
+**Checks:** every control on the phone (142) and on the computer (145); work kept 62 of 62; beat, voice, parts and the frame guard 53 of 53 (new); sound 54 of 54; fingers
 13 of 13; files 10 lines, the offline copy among them; the look on every screen at five sizes (new: `tools/check_look.py`, which replaces
 `check_screens.py`). Two lines failed in the long run and pass alone: one read the message a moment too early, one counted a sound that was still on its
 way to the shelf, and that one was the app's own fault and is fixed.

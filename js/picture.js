@@ -189,10 +189,13 @@ function yHz(hz, h) {
   return 4 + (1 - t) * (h - 8);
 }
 /* the picture's ground: where the beats are, and the heights the notes stand at */
-function scopeGround(g, w, h, span) {
+function scopeGround(g, l, w, h, span) {
   g.clearRect(0, 0, w, h);
   g.fillStyle = "rgba(127,216,216,.1)";
-  [100, 250, 500, 1000, 2000].forEach((hz) => g.fillRect(0, Math.round(yHz(hz, h)), w, 1));
+  if (l.inst === "drums") {
+    const rows = new Set(l.ev.map((e) => Math.round(noteY(l, e, h))));
+    rows.forEach((y) => g.fillRect(0, y, w, 1));
+  } else [100, 250, 500, 1000, 2000].forEach((hz) => g.fillRect(0, Math.round(yHz(hz, h)), w, 1));
   if (beatUnknown()) return;
   const q = 60000 / bpm;
   for (let t = 0, k = 0; t <= span; t += q, k++) {
@@ -202,14 +205,22 @@ function scopeGround(g, w, h, span) {
     g.fillRect(x, h - (bar ? 10 : 4), 1, bar ? 10 : 4);
   }
 }
-/* how high a note stands in the picture; a pad has a height of its own */
-const noteHz = (e) => (e.pad ? (e.midi < 40 ? 70 : e.midi < 46 ? 4000 : 180) : mFreq(e.midi));
+/* how high a note stands in the picture. a drum has no height, so every drum in the layer gets a row of its own: the kick at the
+   bottom, the cymbals on top (α1.5: the snare lay on the kick, and the hats were above the picture) */
+const DRUM_ROWS = ["kick", "tomL", "tomM", "tomH", "snare", "hhc", "hho", "crash"];
+function noteY(l, e, h) {
+  if (!e.pad) return yHz(mFreq(e.midi), h);
+  const rows = DRUM_ROWS.filter((p) => l.ev.some((x) => x.pad === p)),
+    at = Math.max(0, rows.indexOf(e.pad));
+  return h - 14 - ((at + (rows.length < 2 ? 0.5 : 0)) / Math.max(1, rows.length - 1)) * (h - 28);
+}
 /* one note: a lit piece of string. lifted when it is picked; a green seam when it carries a touch */
-function scopeNote(g, e, at, c, w, h, span) {
+function scopeNote(g, l, e, at, w, h, span) {
   const x = (e.start / span) * w,
     wide = Math.max(3, (e.dur / span) * w),
-    hz = noteHz(e),
-    y = yHz(hz, h),
+    c = IN(l.inst).c,
+    hz = mFreq(e.midi),
+    y = noteY(l, e, h),
     tall = e.pad ? 9 : 6,
     on = selNs.includes(at);
   const bar = (yy, hh, a) => {
@@ -276,8 +287,8 @@ function drawScope() {
   canvas.style.width = w + "px";
   canvas.style.height = h + "px";
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  scopeGround(g, w, h, span);
-  l.ev.forEach((e, i) => scopeNote(g, e, i, IN(l.inst).c, w, h, span));
+  scopeGround(g, l, w, h, span);
+  l.ev.forEach((e, i) => scopeNote(g, l, e, i, w, h, span));
   if (l.inst === "sing") scopeVoice(g, l, w, h, span);
   g.fillStyle = "rgba(3,18,23,.66)";
   g.fillRect(0, 0, (tIn / span) * w, h);
@@ -297,7 +308,7 @@ function scopeHit(l, wrap, ev) {
   l.ev.forEach((e, i) => {
     const x0 = (e.start / span) * w,
       x1 = x0 + Math.max(6, (e.dur / span) * w);
-    const y = yHz(noteHz(e), h);
+    const y = noteY(l, e, h);
     if (px < x0 - 10 || px > x1 + 10 || Math.abs(py - y) > 14) return;
     const d = Math.abs(py - y) + (px < x0 ? x0 - px : px > x1 ? px - x1 : 0);
     if (d < bd) {

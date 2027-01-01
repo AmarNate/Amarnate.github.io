@@ -95,6 +95,8 @@ with sync_playwright() as p:
     line(len(a) == 1 and len(c) == 1 and a != c and d == 0, "keys: a finger that slides plays the next key and lets go of the last", [a, c, d])
     r = e("""async () => { const was = playing; playing = true; const r = []; for (let i = 0; i < 4; i++) { guardJudge(10); r.push([FIELD.fine, FIELD.rests]) } guardJudge(10); guardJudge(10); const t = $('toast').textContent, d = GUARD.done; playing = was; Object.assign(FIELD, { fine: .5, rests: false }); Object.assign(GUARD, { done: false, low: 0 }); fieldSize(); return [r, t, d, /glass|crack/i.test(t)] }""")
     line(r[0] == [[.5, False], [.25, False], [.25, False], [.25, True]] and "background holds still" in r[1] and r[2] and not r[3], "slow device: the cloth is drawn coarser, then holds still, and it says so once", r)
+    r = e("""() => { const P = ['kick', 'snare', 'hhc', 'hho', 'tomL', 'tomM', 'tomH', 'crash'], l = { inst: 'drums', ev: P.map((p, i) => ({ pad: p, midi: DB.PADS.find(x => x.id === p).m, start: i, dur: 1 })) }, y = l.ev.map(q => Math.round(noteY(l, q, 112))); return y }""")
+    line(len(set(r)) == 8 and min(r) >= 8 and max(r) <= 104 and r[0] == max(r), "picture: every drum has a row of its own inside it, the kick at the bottom", r)
     er = [x for x in getattr(pg, "errors", [])]
     line(not er, "no errors on the page", er)
     print(f"\n{sum(ok)} of {len(ok)} pass"); b.close()
