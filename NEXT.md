@@ -11,6 +11,16 @@ and two new things of his. It gets its own orchestration. It moves in pieces, on
    it all. Nothing he sees or hears changed.
 3. **The effects, moved up (1 Jan 2027):** everything stacks, works on every sound, and says exactly what it does. It leans on
    neither tempo nor the beat grid, and it is what he has brought up most often (19 Nov, 23 Dec, 1 Jan).
+   **Built on the branch `sounds` (1 Jan 2027), not live. Waiting for his ears and his names.** He listens on the page "The Scribe:
+   hear it, name it" (artifact cb3a9ed2-a788-45b8-be9b-84f6a7f46683; his answers are its `picks`: f_ = is it right, the rest = names).
+   In it: every option its own step in a row (pitch bus, tone, loudness), all of them on drums too; Digital from scratch; a real roll
+   on drums, timpani, taiko; stamps add up; swell, fade and bend each with their own amount; held notes go round; every recording
+   tuned and levelled note by note (`js/tuned.js`, written by `tools/measure_sounds.py`); Contrabass and Timpani from the MusyngKite
+   set; an old sketch's layers are turned the other way so its balance stays. Proof: `tools/check_sound.py` 54 of 54, functions 132
+   and 136, kept work 59 of 60, hands 12 of 13 (the two left are for step 5: the next key under a sliding finger, a hum killed midway).
+   Still to do before it goes live: his rulings in, names into the db and every help line (Shape's and the touches' notes still
+   describe the old Digital), the cold review, the records, version, fallback folder, the lesson. Left for the new look: a shape on one
+   note is still a full copy of the layer's.
 4. **Tempo that runs by itself** (his word of 1 January, below).
 5. **One shared beat grid** that every layer snaps to. The new song building and the singing both stand on it. Then **the recorder
    for singing.**
