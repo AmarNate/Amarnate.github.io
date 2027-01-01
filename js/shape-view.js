@@ -100,62 +100,80 @@ function curShape() {
   if (notes.length) return noteSh(l, notes[0]);
   return l ? l.sh : shape;
 }
-/* ---- α1.2: the stamp stack ----------------------------------------------------
-   a shape carries two extra keys: st = the stamps on it, in order (indexes into
-   STAMPS), and you = the sliders you moved by hand. The slider values themselves
-   stay plain keys, so the audio never learned anything new. Rules he set:
-   stamps in order, later wins on a shared slider; a slider you move is yours until
-   a later stamp sets it; x takes a stamp off and its values fall back to whatever
-   is left under them; "As it is" clears the whole stack. */
-const cloneSh = (sh) => ({ ...sh, st: (sh.st || []).slice(), you: { ...(sh.you || {}) } });
-/* works a shape out again from its stamps, in order, with your own slider moves on top */
+/* ---- the stamp stack ------------------------------------------------------------
+   a shape carries extra keys: st = the stamps on it, in order (indexes into STAMPS),
+   you = the sliders you moved by hand, at = how many stamps were on when you moved each.
+   α1.4: stamps add up. it used to be "a later stamp wins on a shared slider", so two
+   stamps left a third of the first one. now each one pushes the slider from where it is:
+   two that push the same way go further than either, two that pull apart meet between.
+   a slider you moved is where the later ones push from. x takes a stamp off and gives
+   back exactly what was there; "As it is" clears the whole stack. */
+const cloneSh = (sh) => ({ ...sh, st: (sh.st || []).slice(), you: { ...(sh.you || {}) }, at: { ...(sh.at || {}) } });
+/* where a slider ends up when several stamps push it */
+function pushed(k, from, stamps) {
+  const rest = DB.SHAPE0[k];
+  let up = 1,
+    down = 1;
+  stamps.forEach((i) => {
+    const v = STAMPS[i].s[k];
+    if (v == null) return;
+    if (v > rest) up *= 1 - (v - rest) / (1 - rest);
+    else if (v < rest) down *= v / rest;
+  });
+  return Math.max(0, Math.min(1, from + (1 - up) * (1 - from) - (1 - down) * from));
+}
+/* works a shape out again from its stamps and your own slider moves */
 function restack(sh) {
   const st = (sh.st || []).filter((i) => STAMPS[i]),
-    you = sh.you || {};
-  const out = { ...DB.SHAPE0 };
-  st.forEach((i) => Object.assign(out, STAMPS[i].s));
-  Object.assign(out, you);
-  out.st = st;
-  out.you = { ...you };
-  return out;
+    you = sh.you || {},
+    at = sh.at || {},
+    out = {};
+  Object.keys(DB.SHAPE0).forEach((k) => {
+    const mine = you[k] != null;
+    out[k] = pushed(k, mine ? you[k] : DB.SHAPE0[k], mine ? st.slice(at[k] == null ? st.length : at[k]) : st);
+  });
+  return { ...out, st, you: { ...you }, at: { ...at } };
 }
 /* puts a stamp on the stack */
 function stampOn(sh, i) {
   sh = cloneSh(sh);
-  if (!STAMPS[i] || i === 0) {
-    sh.st = [];
-    sh.you = {};
-    return restack(sh);
-  }
-  sh.st = sh.st.filter((x) => x !== i);
-  sh.st.push(i);
-  Object.keys(STAMPS[i].s).forEach((k) => {
-    delete sh.you[k];
+  if (!STAMPS[i] || i === 0) return restack({ st: [], you: {}, at: {} });
+  Object.keys(sh.you).forEach((k) => {
+    if (sh.at[k] == null) sh.at[k] = sh.st.length;
   });
+  const was = sh.st.indexOf(i);
+  if (was >= 0) sh = stampOff(sh, was);
+  sh.st.push(i);
   return restack(sh);
 }
 /* takes one stamp off the stack */
 function stampOff(sh, pos) {
   sh = cloneSh(sh);
+  Object.keys(sh.you).forEach((k) => {
+    if (sh.at[k] == null) sh.at[k] = sh.st.length;
+    if (sh.at[k] > pos) sh.at[k]--;
+  });
   sh.st.splice(pos, 1);
   return restack(sh);
 }
-/* a slider moved by hand: it wins over the stamps */
+/* a slider moved by hand: it is there now, whatever stamps are on */
 function stampSet(sh, k, v) {
   sh = cloneSh(sh);
   sh[k] = v;
   sh.you[k] = v;
+  sh.at[k] = sh.st.length;
   return sh;
 }
-/* who set a value: 0 = nobody (rest), -1 = you, n = the n-th stamp on the stack (1-based) */
+/* who moves a slider: "you", the stamps that push it by their place on the stack, or both */
 function shOwner(sh, k) {
-  if (sh.you && sh.you[k] != null) return -1;
-  const st = sh.st || [];
-  for (let p = st.length - 1; p >= 0; p--) {
-    const S = STAMPS[st[p]];
-    if (S && S.s[k] != null) return p + 1;
-  }
-  return 0;
+  const st = sh.st || [],
+    mine = sh.you && sh.you[k] != null,
+    from = mine ? (sh.at && sh.at[k] != null ? sh.at[k] : st.length) : 0,
+    who = mine ? ["you"] : [];
+  st.forEach((i, p) => {
+    if (p >= from && STAMPS[i] && STAMPS[i].s[k] != null) who.push(p < 9 ? "0" + (p + 1) : String(p + 1));
+  });
+  return who.join(" + ");
 }
 /* changes the shape of the picked notes, or of the layer when none is picked */
 function withShape(fn) {
@@ -185,11 +203,7 @@ function syncSliders() {
       o = shOwner(s, d.k);
     $("sv_" + d.k).innerHTML =
       (v <= 0.02 ? d.lo : v >= 0.98 ? d.hi : Math.round(v * 100) + "%") +
-      (o > 0
-        ? ' <i class="own">\u00b7 ' + (o < 10 ? "0" + o : o) + "</i>"
-        : o < 0
-          ? ' <i class="own you">\u00b7 you</i>'
-          : "");
+      (o ? ' <i class="own' + (o.startsWith("you") ? " you" : "") + '">\u00b7 ' + o + "</i>" : "");
   });
   lightFaders($("panel"));
 }

@@ -57,7 +57,7 @@ function projPack(st) {
 /* the whole sketch, every project in it, ready for the track code */
 function sketchObj() {
   const pj = projects.map((p, i) => ({ nm: p.name, ...projPack(i === projIdx ? liveState() : p.data) }));
-  return { v: 10, name: fragName, shape: shape, pi: projIdx, pj };
+  return { v: LEVELLED, name: fragName, shape: shape, pi: projIdx, pj };
 }
 /* the track code: the whole sketch as one string */
 function pack() {
@@ -80,6 +80,12 @@ function cleanSh(raw) {
     DB.SLIDERS.forEach((d) => {
       if (typeof raw.you[d.k] === "number" && isFinite(raw.you[d.k])) sh.you[d.k] = c01(raw.you[d.k]);
     });
+    if (raw.at && typeof raw.at === "object") {
+      sh.at = {};
+      DB.SLIDERS.forEach((d) => {
+        if (Number.isInteger(raw.at[d.k]) && raw.at[d.k] >= 0) sh.at[d.k] = raw.at[d.k];
+      });
+    }
   }
   return sh;
 }
@@ -152,7 +158,7 @@ function unpack(code) {
   if (Array.isArray(o.pj) && o.pj.length) {
     const pj = o.pj
       .slice(0, MOST.projects)
-      .map((p, i) => ({ name: String(p.nm || "Project " + (i + 1)).slice(0, 40), st: readState(p, null) }));
+      .map((p, i) => ({ name: String(p.nm || "Project " + (i + 1)).slice(0, 40), st: readState(p, null, o.v) }));
     return {
       name: String(o.name || "sketch").slice(0, 60),
       shape: shp,
@@ -163,7 +169,7 @@ function unpack(code) {
   return {
     name: String(o.name || "sketch").slice(0, 60),
     shape: shp,
-    projects: [{ name: "Project 1", st: readState(o, legacy) }],
+    projects: [{ name: "Project 1", st: readState(o, legacy, o.v) }],
     pi: 0,
   };
 }
@@ -195,8 +201,21 @@ function readFreeNotes(o, legacy, L) {
     );
   }
 }
+const LEVELLED = 11;
+/* α1.4: every sound now plays at the same loudness. a sketch from before was balanced by ear on the old ones, so each of
+   its layers is turned by as much as its sound moved, the other way: it comes back as loud as he left it */
+function oldLevel(vol, id, v) {
+  const I = IN(id);
+  if (v >= LEVELLED || !I.sf) return vol;
+  const g = tunedRow(I)
+    .gain.slice(40 - TUNED_FROM, 85 - TUNED_FROM)
+    .filter((x) => x !== "")
+    .map(Number)
+    .sort((a, b) => a - b);
+  return g.length ? Math.min(1, vol / Math.pow(10, g[g.length >> 1] / 20)) : vol;
+}
 /* one project out of a track code */
-function readState(o, legacy) {
+function readState(o, legacy, v) {
   const L = [];
   const readEv = (e, id) =>
     (Array.isArray(e) ? e : []).slice(0, MOST.notes).map((f) => ({
@@ -224,7 +243,7 @@ function readState(o, legacy) {
       sh: cleanSh(l.s),
       loop: !!l.l,
       mute: !!l.m,
-      vol: l.g == null ? 1 : Math.max(0, Math.min(1, +l.g || 0)),
+      vol: oldLevel(l.g == null ? 1 : Math.max(0, Math.min(1, +l.g || 0)), id, v),
       even: l.evn == null ? 0 : Math.max(0, Math.min(1, +l.evn || 0)),
       holdMs: l.ho > 0 ? Math.max(80, Math.min(1600, +l.ho)) : undefined,
       trimIn: cleanMs(l.ti) || 0,

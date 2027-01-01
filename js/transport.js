@@ -153,7 +153,10 @@ function fireEv(ev, when, k) {
   const id = playInst(ev),
     dur = (ev.dur * k) / 1000;
   if (id === "drums") {
-    drum(ev.pad || "kick", ev.sh, ev.vol, when);
+    const d = drum(ev.pad || "kick", ev.sh, ev.vol, when, ev.fx, dur, ev.from);
+    if (OFF) return;
+    playVoices.add(d);
+    timers.push(setTimeout(() => playVoices.delete(d), Math.max(0, (when - ctx.currentTime + dur) * 1000 + 4000)));
     return;
   }
   const v = voice(id, ev.midi, ev.sh, ev.fx, dur, ev.vol, ev.from, when);

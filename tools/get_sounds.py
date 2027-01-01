@@ -6,8 +6,7 @@ from lib import ROOT, SF_DIR
 def sounds():
     s = (ROOT / "js/db.js").read_text()
     for m in re.finditer(r'(\w+): Object\.freeze\(\{([^}]*?)sf: "(\w+)"([^}]*)\}', s):
-        b = re.search(r'base: "([^"]+)"', m[4])
-        yield (b[1] if b else "https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/") + m[3] + "-mp3.js"
+        yield (re.search(r'const MUSYNG = "([^"]+)"', s)[1] if "base: MUSYNG" in m[4] else "https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/") + m[3] + "-mp3.js"
 
 def get(u):
     f = SF_DIR / u.split("soundfonts/")[1].replace("/", "__")

@@ -63,44 +63,36 @@ function touchStrip(l) {
     '<button class="qm" data-nn="1" aria-label="Next note"><svg class=ic-play aria-hidden=true><use href=#i-play></use></svg></button>' +
     '<button class="qm" data-help="touches" aria-label="What touches are">?</button></div>' +
     '<div class="chips sw">' +
-    DB.TOUCHES.filter((t) => !(e.pad && t.k !== "f" && t.k !== "s"))
-      .map(
-        (t) =>
-          '<button class="btn sm' +
-          (on(t.k) ? " on" : "") +
-          '" data-tk="' +
-          t.k +
-          '" role="switch" aria-checked="' +
-          (on(t.k) ? "true" : "false") +
-          '"><i class="led"></i>' +
-          t.n +
-          "</button>",
-      )
-      .join("") +
+    DB.TOUCHES.map(
+      (t) =>
+        '<button class="btn sm' +
+        (on(t.k) ? " on" : "") +
+        '" data-tk="' +
+        t.k +
+        '" role="switch" aria-checked="' +
+        (on(t.k) ? "true" : "false") +
+        '"><i class="led"></i>' +
+        t.n +
+        "</button>",
+    ).join("") +
     "</div>" +
     (fx.v ? vibStrip(fx) : "") +
     Object.keys(DB.TOUCH_KNOBS)
       .filter((k) => fx[k])
       .map((k) => knobStrip(k, fx))
       .join("") +
-    '<div class="sl" style="margin:8px 0"><div class="st"><span>Amount' +
-    (fx.v ? " (swell, fade, bend)" : "") +
-    '</span><span class="sv" id="svAmt">' +
-    Math.round(touchAmt * 100) +
-    "%</span></div>" +
-    '<input type="range" min="5" max="100" step="1" id="amt" value="' +
-    Math.round(touchAmt * 100) +
-    '" aria-label="Amount"></div>' +
     '<div class="row"><button class="btn sm" data-act="hearnote">hear this note</button>' +
     '<button class="btn sm" data-act="fxall">all notes</button>' +
     '<button class="btn sm" data-act="fxclear">clear</button></div></div>'
   );
 }
+/* how much of a swell, a fade or a bend a note gets when it is switched on */
+const TOUCH0 = 0.6;
 /* switches one touch on or off on a note */
 function setTouch(e, k, onOff) {
   const fx = { ...(e.fx || {}) };
-  if (k === "bu") fx.b = onOff ? touchAmt : 0;
-  else if (k === "bd") fx.b = onOff ? -touchAmt : 0;
+  if (k === "bu") fx.b = onOff ? Math.abs(fx.b) || TOUCH0 : 0;
+  else if (k === "bd") fx.b = onOff ? -(Math.abs(fx.b) || TOUCH0) : 0;
   else if (k === "t") fx.t = onOff ? 1 : 0;
   else if (k === "v") {
     fx.v = onOff ? 0.45 : 0;
@@ -124,17 +116,8 @@ function setTouch(e, k, onOff) {
   else if (k === "h") fx.h = onOff ? 1 : 0;
   else if (k === "c") fx.c = onOff ? fx.c || 0.5 : 0;
   else if (k === "e") fx.e = onOff ? fx.e || 0.6 : 0;
-  else fx[k] = onOff ? touchAmt : 0;
+  else fx[k] = onOff ? TOUCH0 : 0;
   e.fx = fxAny(fx) ? fx : undefined;
-}
-/* keeps a note's swell, fade and bend at the amount slider */
-function scaleTouch(e) {
-  const fx = e.fx;
-  if (!fx) return;
-  ["s", "f"].forEach((k) => {
-    if (fx[k]) fx[k] = touchAmt;
-  });
-  if (fx.b) fx.b = Math.sign(fx.b) * touchAmt;
 }
 /* the three words. speed is the thing that changes the word; width follows a little */
 /* α1.2: "wooow" is the fourth word - the slow, wide sway (a warped record) */
@@ -180,7 +163,7 @@ function vibStrip(fx) {
 }
 /* α1.2: the knobs a switched-on touch carries. every one is a plain 0..1 in fx */
 function knobStrip(k, fx) {
-  const T = DB.TOUCHES.find((t) => t.k === k),
+  const T = DB.TOUCHES.find((t) => t.k === (k === "b" ? (fx.b > 0 ? "bu" : "bd") : k)),
     K = DB.TOUCH_KNOBS[k];
   return (
     '<div class="vib"><div class="sec">' +
@@ -189,7 +172,7 @@ function knobStrip(k, fx) {
     (k.length > 1 ? "x" : "q") +
     "</i></div>" +
     K.map((d) => {
-      const v = fx[d.k] == null ? 0.5 : fx[d.k];
+      const v = fx[d.k] == null ? 0.5 : Math.abs(fx[d.k]);
       return (
         '<div class="sl" style="margin:6px 0"><div class="st"><span>' +
         esc(d.n) +
@@ -235,7 +218,7 @@ function hearNote(l, e) {
   boot();
   if (ctx.resume) ctx.resume();
   if (e.pad) {
-    drum(e.pad, noteSh(l, e), layVol(l));
+    drum(e.pad, noteSh(l, e), layVol(l), 0, e.fx, e.dur / 1000);
     return;
   }
   hear(voice(l.inst, e.midi, noteSh(l, e), e.fx, e.dur / 1000, layVol(l)), e.dur);

@@ -56,7 +56,7 @@ def open_app(b, size, url, seed=True, tour=False, online=True, storage=None, ini
 def reseed(pg, view="layers", sel="La"):
     pg.evaluate("""([mk, v, sel]) => { if (playing) stop(); if (recording) stopRec(); closeSheet(); if (tour.on) endTour(false);
       const st = eval('(' + mk + ')()'); projects = [{ id: 'P1', name: 'Project 1', data: st }]; fragName = 'sketch'; shape = { ...DB.SHAPE0 };
-      inst = 'piano'; octave = 4; rate = 1; $('bHalf').classList.remove('on'); clickOn = true; barSnap = true; fitKeys = true; pickMore = false; poolOpen = false; touchAmt = .6;
+      inst = 'piano'; octave = 4; rate = 1; $('bHalf').classList.remove('on'); clickOn = true; barSnap = true; fitKeys = true; pickMore = false; poolOpen = false;
       loadProj(0); selL = sel; kbOpen = false; recKb = false; collapsed = { Lay: false, Kb: false }; applyCollapse(); buildKB(); songSnap = true; songBW = 48; panelScroll = {};
       Object.keys(folds).forEach(k => folds[k] = true); setView(v); renderStrip(); save(); }""", [SEED, view, sel])
 

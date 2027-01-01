@@ -29,6 +29,7 @@ JS = r"""async (T) => {
 with sync_playwright() as p:
     u = serve(); b = launch(p); out = {}
     for name, T in {"Choir (held voice)": dict(id="aah", midi=60), "Clean grand": dict(id="cgrand", midi=60), "Timpani": dict(id="timpani", midi=43), "Snare (pad)": dict(id="drums", pad="snare")}.items():
+        if len(sys.argv) > 1 and sys.argv[1].lower() not in name.lower(): continue
         pg = open_app(b, "pc", u, seed=False); t = time.time(); r = pg.evaluate(JS, T); out[name] = r; pg.context.close()
         print(f"\n== {name} · {r.get('pack')} · {r.get('pairs')} pairs · {time.time()-t:.0f}s\n  does nothing: {r['dead']}\n  wiped out: " + "; ".join(f"{x} by {y}" for x, y in r["lost"]) + "\n  mostly: " + "; ".join(f"{x} by {y} {v}" for x, y, v in r["weak"]), flush=True)
     json.dump(out, open(OUT / "mix.json", "w"), indent=1)

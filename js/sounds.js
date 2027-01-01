@@ -46,7 +46,18 @@ function loadPack(id, prog) {
   if (PACKS[id] && PACKS[id].state === "ready") return Promise.resolve(true);
   if (PACKS[id] && PACKS[id].p) return PACKS[id].p;
   boot();
-  const r = (PACKS[id] = { state: "loading", map: {}, n: 0, total: 0, kept: false, silent: [] });
+  const r = (PACKS[id] = {
+    state: "loading",
+    map: {},
+    n: 0,
+    total: 0,
+    kept: false,
+    silent: [],
+    peak: {},
+    up: {},
+    loop: {},
+    slice: {},
+  });
   const decode = (b) =>
     new Promise((ok, no) => {
       const q = ctx.decodeAudioData(b, ok, no);
@@ -67,8 +78,12 @@ function loadPack(id, prog) {
     return pool(keys, 6, (k) =>
       decode(kept.map[k].slice(0))
         .then((buf) => {
-          if (isSilent(buf)) r.silent.push(+k);
-          else r.map[+k] = buf;
+          const pk = peakOf(buf);
+          if (pk < SILENT) r.silent.push(+k);
+          else {
+            r.map[+k] = buf;
+            r.peak[+k] = pk;
+          }
         })
         .catch(() => {})
         .then(() => {
@@ -197,7 +212,7 @@ function ensureLayers(quiet) {
    that the file exists but is silent. every note is measured as it is decoded
    and a silent one is dropped, so the nearest real note (up to an octave) is
    stretched to cover it instead of playing nothing. */
-function isSilent(buf) {
+function peakOf(buf) {
   let pk = 0;
   for (let c = 0; c < buf.numberOfChannels; c++) {
     const d = buf.getChannelData(c);
@@ -206,24 +221,113 @@ function isSilent(buf) {
       if (v > pk) pk = v;
     }
   }
-  return pk < 0.002;
+  return pk;
 }
-/* the recording closest to a key, and how far it has to be stretched to reach it */
+const SILENT = 0.002;
+const tunedRows = {};
+/* α1.4: what tools/measure_sounds.py heard in this recording: how far off its key it is, how much louder it has to be */
+function tunedRow(I) {
+  const K = sfKey(I),
+    T = TUNED[K];
+  if (!tunedRows[K]) tunedRows[K] = T ? { off: T.off.split(","), gain: T.gain.split(",") } : { off: [], gain: [] };
+  return tunedRows[K];
+}
+/* the recording closest to a key: how fast to play it so it lands on the key exactly, and how loud */
 function nearest(id, midi) {
-  const m = PACKS[id] && PACKS[id].map;
-  if (!m) return null;
-  if (m[midi]) return { buf: m[midi], rate: 1 };
-  let best = null,
-    bd = 99;
-  for (const k in m) {
-    const d = Math.abs(+k - midi);
-    if (d < bd) {
-      bd = d;
-      best = +k;
+  const r = PACKS[id];
+  if (!r || !r.map) return null;
+  let key = midi;
+  if (!r.map[key]) {
+    let bd = 99;
+    for (const k in r.map) {
+      const d = Math.abs(+k - midi);
+      if (d < bd) {
+        bd = d;
+        key = +k;
+      }
+    }
+    if (bd > 12) return null;
+  }
+  const row = tunedRow(IN(id)),
+    off = +row.off[key - TUNED_FROM] || 0;
+  return {
+    buf: r.map[key],
+    key,
+    off,
+    rate: Math.pow(2, (midi - key - off / 100) / 12),
+    gain: Math.pow(10, (+row.gain[key - TUNED_FROM] || 0) / 20),
+    peak: r.peak[key],
+    hold: IN(id).hold,
+    pack: r,
+  };
+}
+/* when a recording has come up to its full sound, in seconds. worked out once a note, when something asks */
+function upAt(h) {
+  const r = h.pack;
+  if (r.up[h.key] != null) return r.up[h.key];
+  const d = h.buf.getChannelData(0),
+    sr = h.buf.sampleRate,
+    w = Math.round(sr * 0.02),
+    e = [];
+  for (let i = 0; i + w < d.length && i < sr * 1.2; i += w) {
+    let s = 0;
+    for (let k = i; k < i + w; k += 4) s += d[k] * d[k];
+    e.push(s);
+  }
+  const top = Math.max(...e);
+  return (r.up[h.key] = (e.findIndex((v) => v > top * 0.6) + 1) * 0.02);
+}
+const JOIN = 0.18;
+/* α1.4: the recordings are three seconds long, so a note held longer used to fall silent. a sound that can be held goes
+   round instead: its last steady second flows back into the second before it. the join is mixed into the recording
+   once, where the sound would have ended. returns null for a sound that dies by itself (a plucked bass) */
+function heldLoop(h) {
+  const r = h.pack;
+  if (r.loop[h.key] !== undefined) return r.loop[h.key];
+  const sr = h.buf.sampleRate,
+    d = h.buf.getChannelData(0),
+    w = Math.round(sr * 0.05),
+    e = [];
+  for (let i = 0; i + w < d.length; i += w) {
+    let s = 0;
+    for (let k = i; k < i + w; k += 4) s += d[k] * d[k];
+    e.push(Math.sqrt(s));
+  }
+  const top = Math.max(...e),
+    mid = e.slice(Math.floor(e.length * 0.3), Math.floor(e.length * 0.7)).sort((a, b) => a - b),
+    steady = mid[mid.length >> 1] || 0;
+  let last = e.length - 1;
+  while (last > 0 && e[last] < steady * 0.7) last--;
+  const end = last * 0.05 - 0.05,
+    wave = 1 / (mFreq(h.key) * Math.pow(2, h.off / 1200)),
+    len = Math.max(1, Math.round(1.1 / wave)) * wave;
+  if (steady < top * 0.3 || end - len - JOIN < 0.3) return (r.loop[h.key] = null);
+  mixJoin(h.buf, end, len);
+  return (r.loop[h.key] = { start: end - len, end });
+}
+/* the last moment before the loop's end slowly becomes the moment before its start, so going round has no seam */
+function mixJoin(buf, end, len) {
+  const sr = buf.sampleRate,
+    n = Math.round(JOIN * sr),
+    a = Math.round((end - JOIN) * sr),
+    b = Math.round((end - len - JOIN) * sr);
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const d = buf.getChannelData(c);
+    let ab = 0,
+      aa = 0,
+      bb = 0;
+    for (let i = 0; i < n; i++) {
+      ab += d[a + i] * d[b + i];
+      aa += d[a + i] * d[a + i];
+      bb += d[b + i] * d[b + i];
+    }
+    const like = Math.max(0, ab / (Math.sqrt(aa * bb) || 1)); /* 1 = the two line up, 0 = strangers */
+    for (let i = 0; i < n; i++) {
+      const x = i / n,
+        fill = 1 / Math.sqrt(x * x + (1 - x) * (1 - x) + 2 * like * x * (1 - x));
+      d[a + i] = (d[a + i] * (1 - x) + d[b + i] * x) * fill;
     }
   }
-  if (best == null || bd > 12) return null;
-  return { buf: m[best], rate: Math.pow(2, (midi - best) / 12) };
 }
 
 /* the last line, so a file cut short never says it */

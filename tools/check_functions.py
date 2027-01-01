@@ -253,8 +253,12 @@ def _(pg, sz):
             if v is None or abs(v - .75) > .05: bad.append((k, v))
         tap(pg, f"[data-tk={t}]")
     return not bad, bad
-@line("Amount moves swell, fade and bend", "#amt", view="shape")
-def _(pg, sz): pick(pg, 1); tap(pg, "[data-tk=s]"); slide(pg, "#amt", .9); v = L(pg)["ev"][1]["fx"]["s"]; return v > .8, v
+@line("Swell, fade and bend each have their own amount, and one never moves another", "data-fx=s data-fx=f data-fx=b", view="shape")
+def _(pg, sz):
+    pick(pg, 1); tap(pg, "[data-tk=s]"); tap(pg, "[data-tk=f]"); tap(pg, "[data-tk=bd]"); slide(pg, "[data-fx=s]", .9); slide(pg, "[data-fx=b]", .3); v = L(pg)["ev"][1]["fx"]; return v["s"] > .8 and v["f"] == .6 and -.45 < v["b"] < -.15, v
+@line("A drum note takes every touch", view="shape", sel="Lc")
+def _(pg, sz):
+    pick(pg, 0); n = pg.locator("#panel [data-tk]").count(); tap(pg, "[data-tk=c]"); tap(pg, "[data-tk=r]"); tap(pg, A("hearnote")); v = L(pg, "Lc")["ev"][0]["fx"]; return n == 14 and v["c"] and v["r"], (n, v)
 @line("all notes copies the touches, clear takes them off", "data-act=fxall data-act=fxclear", view="shape")
 def _(pg, sz): pick(pg, 1); tap(pg, "[data-tk=t]"); tap(pg, A("fxall")); a = sum(1 for e in L(pg)["ev"] if (e.get("fx") or {}).get("t")); tap(pg, A("fxclear")); return a == 6 and not L(pg)["ev"][1].get("fx"), a
 # ---------------------------------------------------------------- Notes

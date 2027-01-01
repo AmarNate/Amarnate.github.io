@@ -82,6 +82,9 @@ const STAMPS = Object.freeze([
     }),
   }),
 ]);
+/* the second set of recordings on the sound server. α1.4: Contrabass and Timpani come from it too: the first set has
+   no contrabass above the middle C at all, and its timpani drums are not in tune with each other */
+const MUSYNG = "https://gleitz.github.io/midi-js-soundfonts/MusyngKite/";
 /* =========================== THE DB ==================================== */
 const DB = Object.freeze({
   version: "α1.3.1c",
@@ -198,15 +201,24 @@ const DB = Object.freeze({
     organ: Object.freeze({ n: "Organ", c: "#d7a8ff", o: 4, pg: 19, sf: "church_organ", hold: 1 }),
     violin: Object.freeze({ n: "Violin", c: "#ffc24a", o: 4, pg: 40, sf: "violin", hold: 1 }),
     cello: Object.freeze({ n: "Cello", c: "#e8a33d", o: 3, pg: 42, sf: "cello", hold: 1 }),
-    contrabass: Object.freeze({ n: "Contrabass", c: "#c98a2e", o: 2, pg: 43, sf: "contrabass", hold: 1 }),
+    contrabass: Object.freeze({ n: "Contrabass", c: "#c98a2e", o: 2, pg: 43, sf: "contrabass", hold: 1, base: MUSYNG }),
     strings: Object.freeze({ n: "Strings", c: "#ffe08a", o: 4, pg: 48, sf: "string_ensemble_1", hold: 1 }),
     bass: Object.freeze({ n: "Bass", c: "#3affa3", o: 2, pg: 33, sf: "electric_bass_finger", hold: 1 }),
     trumpet: Object.freeze({ n: "Trumpet", c: "#ffd24a", o: 4, pg: 56, sf: "trumpet", hold: 1 }),
     horn: Object.freeze({ n: "Horn", c: "#f0b23c", o: 3, pg: 60, sf: "french_horn", hold: 1 }),
     trombone: Object.freeze({ n: "Trombone", c: "#e0952f", o: 3, pg: 57, sf: "trombone", hold: 1 }),
     brass: Object.freeze({ n: "Brass", c: "#ffb03a", o: 4, pg: 61, sf: "brass_section", hold: 1 }),
-    timpani: Object.freeze({ n: "Timpani", c: "#ff9a6b", o: 2, pg: 47, sf: "timpani", hold: 0 }),
-    taiko: Object.freeze({ n: "Taiko", c: "#ff7a5b", o: 2, pg: 116, sf: "taiko_drum", hold: 0 }),
+    timpani: Object.freeze({
+      n: "Timpani",
+      c: "#ff9a6b",
+      o: 2,
+      pg: 47,
+      sf: "timpani",
+      hold: 0,
+      struck: 1,
+      base: MUSYNG,
+    }),
+    taiko: Object.freeze({ n: "Taiko", c: "#ff7a5b", o: 2, pg: 116, sf: "taiko_drum", hold: 0, struck: 1 }),
     aah: Object.freeze({ n: "Choir", c: "#8affd8", o: 4, pg: 52, sf: "choir_aahs", hold: 1 }),
     ooh: Object.freeze({ n: "Ooh choir", c: "#a0e8ff", o: 4, pg: 53, sf: "voice_oohs", hold: 1 }),
     drums: Object.freeze({ n: "Drums", c: "#ff6b8a", o: 3, pg: 0, sf: null, hold: 0, ch: 9 }),
@@ -228,7 +240,7 @@ const DB = Object.freeze({
       pg: 0,
       sf: "acoustic_grand_piano",
       hold: 0,
-      base: "https://gleitz.github.io/midi-js-soundfonts/MusyngKite/",
+      base: MUSYNG,
     }),
     acoustic: Object.freeze({ n: "Acoustic", c: "#fbe3c4", o: 3, pg: 25, sf: "acoustic_guitar_steel", hold: 0 }),
     nylon: Object.freeze({ n: "Nylon", c: "#d9b691", o: 3, pg: 24, sf: "acoustic_guitar_nylon", hold: 0 }),
@@ -318,6 +330,9 @@ const DB = Object.freeze({
   ]),
   /* the extra knobs a touch carries once it is on. k = key in fx, lo/hi = the words at the ends */
   TOUCH_KNOBS: Object.freeze({
+    s: Object.freeze([Object.freeze({ k: "s", n: "Grows for", lo: "a moment", hi: "the whole note" })]),
+    f: Object.freeze([Object.freeze({ k: "f", n: "Starts going", lo: "at the end", hi: "right away" })]),
+    b: Object.freeze([Object.freeze({ k: "b", n: "From how far", lo: "close", hi: "two keys away" })]),
     r: Object.freeze([
       Object.freeze({ k: "rr", n: "Speed", lo: "tongue slow", hi: "tongue fast" }),
       Object.freeze({ k: "rb", n: "Bursts", lo: "one", hi: "five" }),
@@ -472,7 +487,7 @@ const DB = Object.freeze({
       "Tap a note in the picture to pick it. Drag it to slide it in time. The buttons below move only the picked notes, so pick several if three of six should move together.",
     notes: "A notepad for writing a line down when you have no time to play it. Your own shorthand, nothing to learn.",
     preset:
-      "A stamp is a whole shape in one tap. Stamps stack in order: a later stamp wins where two set the same slider, and a value shows which stamp set it (\u00b7 02 = the second). The x on a stamp takes it back off and its values go with it. As it is clears the whole stack. A slider you move yourself stays yours until a later stamp sets it.",
+      "A stamp is a whole shape in one tap. Stamps add up: put two on and you hear both, each one pushes the sliders further from where they are. A value shows who moved it (\u00b7 01 + 02 = the first and the second together). The x on a stamp takes it back off and gives back exactly what was there. As it is clears the whole stack. A slider you move yourself stays where you put it; a stamp you add after that pushes it on from there.",
     roll: "The rolled R. The note is held but chopped at tongue-trill speed, and every burst swells in the middle: quiet r's rising into hard R's and back. Then a gap, then the next burst, each one shorter. Speed is the tongue, Bursts how many, Between bursts runs from a dip to dead silence. Stack it with bend down for the drop.",
     wub: "The pitch holds, the tone opens and closes: muffled to bright to muffled, over and over. The dubstep bass thing. Speed is how fast it opens, Depth is how far.",
     wah: "One sweep, muffled to bright, across the note. Sweep is how much of the note it takes.",

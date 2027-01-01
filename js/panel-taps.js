@@ -10,7 +10,9 @@ function panelSlideTouch(e) {
     if (!ev || !ev.fx) return true;
     const k = fxr.dataset.fx,
       v = Math.max(0, Math.min(1, (+fxr.value || 0) / 100));
-    ev.fx[k] = k === "v" ? Math.max(0.05, v) : v;
+    /* α1.4: swell, fade and bend each have their own amount. one slider used to set all three at once */
+    const least = ["v", "s", "f", "b"].includes(k) ? Math.max(0.05, v) : v;
+    ev.fx[k] = k === "b" ? Math.sign(ev.fx.b) * least : least;
     /* α1.2: the same knob on every picked note */
     picked(l).forEach((o) => {
       if (o !== ev && o.fx) o.fx[k] = ev.fx[k];
@@ -24,7 +26,7 @@ function panelSlideTouch(e) {
         : k === "v"
           ? Math.round(ev.fx.v * 100) + "%"
           : kd
-            ? knobWord(kd, ev.fx[k])
+            ? knobWord(kd, Math.abs(ev.fx[k]))
             : Math.round(v * 100) + "%";
     lightFaders($("panel"));
     document
@@ -34,18 +36,8 @@ function panelSlideTouch(e) {
     return true;
   }
 }
-/* the amount slider, a shape slider, the layer volume, even out the holds */
+/* a shape slider, the layer volume, even out the holds */
 function panelSlideShapeAndVolume(e) {
-  if (e.target.id === "amt") {
-    touchAmt = Math.max(0.05, Math.min(1, (+e.target.value || 60) / 100));
-    $("svAmt").textContent = Math.round(touchAmt * 100) + "%";
-    const l = layers.find((x) => x.id === selL);
-    if (l) {
-      picked(l).forEach(scaleTouch);
-      save();
-    }
-    return true;
-  }
   const r = e.target.closest("[data-k]");
   if (r) {
     setShape(r.dataset.k, (+r.value || 0) / 100);
@@ -628,7 +620,7 @@ function wirePanel() {
       paint();
       save();
     }
-    if (e.target.id === "amt" || e.target.closest("[data-fx]")) {
+    if (e.target.closest("[data-fx]")) {
       const l = layers.find((x) => x.id === selL),
         ev = l && l.ev[selN];
       if (ev) hearNote(l, ev);

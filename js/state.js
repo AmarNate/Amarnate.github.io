@@ -71,7 +71,6 @@ let song = [],
   selN = -1,
   selNs = [],
   pickMore = false,
-  touchAmt = 0.6,
   songBW = DB.SONG_BW,
   songDragged = false;
 let joins = [],
