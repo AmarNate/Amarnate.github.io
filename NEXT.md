@@ -7,19 +7,20 @@ and two new things of his. It gets its own orchestration. It moves in pieces, on
 
 1. ~~**Health check** of the live app, and the function list it never had.~~ Done 23 Dec 2026. What it found is under "What
    the health check found", by the step it belongs to. What couldn't wait went out as α1.3.1b.
-2. **The split** of the one big file into pieces. Its own pass; nothing he sees or hears changes.
+2. ~~**The split** of the one big file into pieces.~~ Done 1 Jan 2027, α1.3.1c: 34 code files, 11 style files, one that starts
+   it all. Nothing he sees or hears changed.
 3. **Tempo, agreed with him first.** What it means, in words, before any code.
 4. **One shared beat grid** that every layer snaps to. The new song building and the singing both stand on it.
 5. **The effects:** everything stacks, works on every sound, and says exactly what it does. Then **the recorder for singing.**
 6. **Song building.**
-7. **The new look,** designed around all of it. The bugs below go wherever their part is being worked on.
+7. **The new look,** designed around all of it, with the fluid, living motion of the Shrouded Hours title card (the fold, the
+   lights moving; 27 Dec 2026: "Feels expensive"). The bugs below go wherever their part is being worked on.
 
 ## What the health check found (α1.3.1a, 23 Dec 2026)
 
 Saving, backups, undo, two fingers, the phone's keyboard, double presses and code hidden in a track code are fixed in α1.3.1b.
 The rest waits for its step:
 
-- **The split:** a reader for typed notes that nothing uses goes out. A second pair of eyes reads it cold.
 - **The effects**
   - Held notes go silent after three seconds: every recording is 3.1 seconds long and nothing keeps it going, while the picture
     shows a long note.

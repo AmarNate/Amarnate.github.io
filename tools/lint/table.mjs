@@ -1,11 +1,17 @@
-/* the code table: takes index.html apart and measures it. node table.mjs <index.html> <folder for app.js and app.css> */
+/* the code table: reads every file index.html loads, puts them together in their order and measures them.
+   a build from before α1.3.1c, all in one file, is taken apart instead. node table.mjs <index.html> <folder for app.js and app.css> */
 import fs from "node:fs";
+import path from "node:path";
 import * as acorn from "acorn";
 const [file, out] = process.argv.slice(2);
 const html = fs.readFileSync(file, "utf8");
 const cut = (tag) => [...html.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "g"))].map((m) => m[1]).join("\n");
-const js = cut("script").replace(/^\n+/, ""),
-  css = cut("style");
+const files = (re) => [...html.matchAll(re)].map((m) => fs.readFileSync(path.join(path.dirname(file), m[1]), "utf8"));
+const scripts = files(/<script src="([^"?]+)/g),
+  sheets = files(/<link rel="stylesheet" href="([^"?]+)/g);
+const js = scripts.length ? `"use strict";\n${cut("script")}\n${scripts.map((t) => t.replace('"use strict";', "")).join("\n")}` : cut("script").replace(/^\n+/, ""),
+  sign = /\n\/\* this file's own sign[^\n]*\n:root \{\n  --in-[\w-]+: "[^"]+";\n\}\n/g,
+  css = sheets.length ? sheets.join("\n").replace(sign, "") : cut("style");
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(`${out}/app.js`, js);
 fs.writeFileSync(`${out}/app.css`, css);
@@ -45,4 +51,4 @@ console.log("lines over 140:", long.map((x) => x.join(":")).join(" ") || "none")
 console.log("functions over 80 lines:", fns.filter((f) => f.len > 80).map((f) => `${f.id} ${f.len}`).join(", ") || "none");
 console.log("longest:", fns.slice(0, 5).map((f) => `${f.id} ${f.len}`).join(", "));
 console.log("named functions with no line above them:", bare.join(" ") || "none");
-console.log('style="" in the markup:', (html.match(/style="/g) || []).length);
+console.log('style="" in the markup:', ((scripts.length ? html + js : html).match(/style="/g) || []).length);

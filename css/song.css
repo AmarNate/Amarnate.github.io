@@ -1,0 +1,240 @@
+/* The Scribe · song.css: projects, the tick on every card, the Song as its own page */
+/* ---- 0.24 ------------------------------------------------------------------
+   Projects above the strip, a tick on every card, the Song as its own page,
+   and the keys that show where a sound's real recordings stop. */
+.projb {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 46%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(143, 214, 255, 0.3);
+  background: var(--face);
+  box-shadow: var(--lift);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.projb span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.projb:active {
+  box-shadow: var(--press);
+  transform: translateY(1px);
+}
+#zLay .zhead #playAll {
+  flex: none;
+  min-height: 28px;
+  padding: 3px 10px;
+  font-size: 11px;
+}
+.lay-pick {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin: 0 6px -2px 0;
+  border-radius: 4px;
+  vertical-align: baseline;
+  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+  background: #03050a;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+  color: #04070b;
+}
+.lay-pick.on {
+  background: var(--grn);
+  border-color: transparent;
+  box-shadow:
+    0 0 6px rgba(182, 255, 60, 0.7),
+    0 0 10px var(--shine);
+}
+.lay .ln {
+  position: relative;
+}
+/* the song page: everything else steps aside */
+body.song-view #head,
+body.song-view #zLay,
+body.song-view #zKb,
+body.song-view #dock {
+  display: none !important;
+}
+body.song-view #panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+}
+.songpage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px;
+}
+.sp-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.sp-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-play {
+  width: 54px;
+  min-height: 40px;
+  flex: none;
+}
+.songpage .tl {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 0;
+  overscroll-behavior: contain;
+}
+.songpage .ruler {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  height: 20px;
+  margin-left: 0;
+  background: #060a11;
+  border-bottom: 1px solid rgba(143, 214, 255, 0.1);
+}
+.songpage .ruler-c {
+  flex: 0 0 92px;
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  background: #060a11;
+}
+.songpage .ruler-in {
+  flex: none;
+  height: 100%;
+}
+.songpage .lane-l {
+  z-index: 3;
+}
+.blk {
+  --c: #8fd6ff;
+  color: #04070b;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 92%, #fff), color-mix(in srgb, var(--c) 68%, #000));
+}
+.blk.sel {
+  box-shadow:
+    0 0 0 2px var(--grn),
+    0 0 14px var(--shine),
+    0 2px 5px rgba(0, 0, 0, 0.6);
+}
+.sp-tools {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(143, 214, 255, 0.18);
+  background: rgba(6, 12, 20, 0.7);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.4);
+}
+.sp-tools .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.sp-tools .row .btn {
+  flex: 1 1 auto;
+  min-height: 40px;
+}
+.sp-pos {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.reps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+.reps .btn {
+  flex: 0 0 44px !important;
+}
+.reps span {
+  min-width: 44px;
+  text-align: center;
+  font-weight: 900;
+  color: var(--grn);
+  font-variant-numeric: tabular-nums;
+}
+.sp-add {
+  max-height: 92px;
+  overflow-y: auto;
+}
+.sp-add .btn {
+  flex: 0 1 auto;
+  padding: 8px 12px;
+}
+/* range: far = a stretched neighbour covers it, none = nothing within an octave */
+.wk.far {
+  background: linear-gradient(180deg, #b9c6d2 0%, #98a9b8 70%, #76889a 100%);
+}
+.bk.far {
+  filter: brightness(0.8);
+}
+.wk.none {
+  background: linear-gradient(180deg, #5a6874 0%, #48545f 100%);
+  color: #2a333c;
+}
+.bk.none {
+  filter: brightness(0.55);
+}
+.wk.none.hit,
+.wk.far.hit {
+  background: linear-gradient(var(--hi), #dbe7f0);
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 959px) {
+  body.song-view {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* the narrow left column: the project name takes the room, the count steps aside */
+  #zLay .zhead .lbl {
+    display: none;
+  }
+  #zLay .zhead .projb {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+  #zLay .zhead .qm {
+    display: none;
+  }
+}
+/* on the song page a toast sits under the top bar, clear of the block tools */
+body.song-view .toast {
+  top: calc(64px + var(--sT, 0px));
+  bottom: auto;
+}
+
+/* this file's own sign: index.html looks for it to know the file arrived, and from which version */
+:root {
+  --in-song: "1.3.1c";
+}

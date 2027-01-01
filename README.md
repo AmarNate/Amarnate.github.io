@@ -22,3 +22,6 @@ Designed by me, built by directing Claude. I decide what it does, how it looks a
 The look is my own design language, **Frequency Realism**.
 
 **Status:** alpha, in active development.
+
+## Where things are
+`index.html` is the page and the list of files. `css/` is the look, `js/` the code, one thing to a file; `js/start.js` starts it all. `tools/` checks every build.

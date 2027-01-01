@@ -93,7 +93,7 @@ def same(b, old):
             for name, js in {"start": "0", "menu": "openMenu()", "guide": "openGuide()", "settings": "openSettings()"}.items():
                 try: page.evaluate("() => { closeSheet && closeSheet(); " + js + " }")
                 except Exception as e: got[name] = "ERR " + str(e)[:80]; continue
-                page.wait_for_timeout(500); got[name] = re.sub(r"α1\.3\.1a?", "V", page.inner_text("body")), page.evaluate("[...document.querySelectorAll('button,input,select,textarea')].map(e=>{const r=e.getBoundingClientRect();return [e.id,Object.values(e.dataset).join(),r.x|0,r.y|0,r.width|0,r.height|0].join('|')}).join('\\n')")
+                page.wait_for_timeout(500); got[name] = re.sub(r"α1\.3\.1[a-z]?", "V", page.inner_text("body")), page.evaluate("[...document.querySelectorAll('button,input,select,textarea')].map(e=>{const r=e.getBoundingClientRect();return [e.id,Object.values(e.dataset).join(),r.x|0,r.y|0,r.width|0,r.height|0].join('|')}).join('\\n')")
             shots.append(got); line(not page.errors, f"{size}: {'before' if f == old else 'now'}: no page errors", str(page.errors[:2])); page.context.close()
         for k in shots[0]: line(shots[0][k] == shots[1][k] and not str(shots[0][k]).startswith("ERR"), f"{size}: {k}: same words, same controls in the same places", str(shots[0][k])[:90] if str(shots[0][k]).startswith("ERR") else "")
 

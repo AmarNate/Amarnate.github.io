@@ -1,0 +1,835 @@
+/* The Scribe · bays.css: the bays every fold and sheet sits in, and the Matherin band */
+/* ---- α1.2 (28 Sept 2026): THE BAYS ----------------------------------------
+   The sub-menus read tech. A fold and a sheet are bays: a chamfered, pinned frame
+   with a two-tone edge; a band of Matherin glyphs down the left (the Rosh'Aran
+   towers, an homage); a black console well with a prompt line; faders in rails;
+   cut angular titles in the signature's language. Phone only: the PC layout
+   (min-width 960 and wide) is untouched.                                       */
+@font-face {
+  font-family: "Matherin";
+  src: url(data:font/ttf;base64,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b2YgQW1hcnRoYW4gTmF0ZQBNAGEAdABoAGUAcgBpAG4AIABBAGwAcABoAGEAUgBlAGcAdQBsAGEAcgBNAGEAdABoAGUAcgBpAG4AQQBsAHAAaABhAC0AMgAwADIANgAtADAAOAAtADMAMABNAGEAdABoAGUAcgBpAG4AIABBAGwAcABoAGEAIABSAGUAZwB1AGwAYQByAFYAZQByAHMAaQBvAG4AIAAwAC4AMQAgAC0AIABmAGkAcgBzAHQAIABuAGEAdABpAHYAZQAgAGwAZQB0AHQAZQByAGYAbwByAG0AcwAsACAAdgBlAGMAdABvAHIAaQB6AGUAZAAgAGYAcgBvAG0AIAB0AGgAZQAgADgALwAzADAALwAyADAAMgA2ACAAcwBrAGUAdABjAGgATQBhAHQAaABlAHIAaQBuAEEAbABwAGgAYQAtAFIAZQBnAHUAbABhAHIAVABoAGUAIABDAG8AZABlAHgAIABvAGYAIABBAG0AYQByAHQAaABhAG4AIABOAGEAdABlAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAMBAgEDAQQBBQVtdGhEWgVtdGhkegVtdGhUSAVtdGh0aAAA)
+    format("truetype");
+  font-display: block;
+}
+/* outside the phone: the bay parts stay out of the way, titles fall back to text,
+   and the stack / switches / prompt get plain, quiet rules so the PC layout keeps its look */
+.bay .face,
+.bay .pins,
+.bay .band,
+#sheetIn .pins,
+#sheetIn .band,
+.cutsvg,
+.led {
+  display: none;
+}
+.prm {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  color: var(--grn);
+  margin: 0 0 8px;
+  opacity: 0.85;
+}
+.prm b {
+  color: var(--blue);
+  font-weight: 400;
+}
+.cur {
+  display: none;
+}
+.sec {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-weight: 800;
+}
+.sec .mth {
+  display: none;
+}
+.sec .qm {
+  margin-left: auto;
+}
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.stack .slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 6px 8px 10px;
+  font-weight: 900;
+  color: var(--grn);
+  border-color: rgba(182, 255, 60, 0.4);
+}
+.stack .slot .n {
+  font-size: 10px;
+  color: var(--blue);
+}
+.stack .slot .x {
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 6px;
+}
+.stack .slot.empty {
+  border-style: dashed;
+  color: var(--dim);
+  font-weight: 800;
+}
+.pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 4px 0 8px;
+}
+.pchip {
+  border: 1px solid var(--edge);
+  background: var(--face);
+  box-shadow: var(--lift);
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 9px 10px;
+  font-size: 12px;
+  font-weight: 900;
+}
+.pchip.clear {
+  color: var(--rec);
+}
+.own {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--blue);
+  opacity: 0.85;
+}
+.own.you {
+  color: var(--dim);
+}
+@media all {
+  /* α1.3: the bays are on the PC too (below there is a PC block that makes them deeper) */
+  .bay .face,
+  .bay .pins,
+  .bay .band,
+  #sheetIn .pins,
+  #sheetIn .band,
+  .cutsvg,
+  .led {
+    display: block;
+  }
+  .led {
+    display: inline-block;
+  }
+  .cur {
+    display: inline-block;
+  }
+  .sec .mth {
+    display: inline;
+  }
+  .bay {
+    padding: 0 0 0 24px;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    margin: 0 0 9px;
+    overflow: visible;
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  }
+  .bay::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      135deg,
+      rgba(143, 214, 255, 0.55),
+      rgba(143, 214, 255, 0.22) 40%,
+      rgba(182, 255, 60, 0.3) 75%,
+      rgba(143, 214, 255, 0.2)
+    );
+  }
+  .bay.open::before {
+    background: linear-gradient(
+      135deg,
+      rgba(143, 214, 255, 0.7),
+      rgba(143, 214, 255, 0.28) 40%,
+      rgba(182, 255, 60, 0.42) 75%,
+      rgba(143, 214, 255, 0.25)
+    );
+  }
+  .bay .face {
+    position: absolute;
+    inset: 1px;
+    z-index: 0;
+    pointer-events: none;
+    clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px);
+    background: linear-gradient(180deg, #121d2a 0%, #0b131d 30%, #070d15 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(143, 214, 255, 0.12),
+      inset 0 -8px 16px rgba(0, 0, 0, 0.5);
+  }
+  .bay .pins {
+    position: absolute;
+    left: 0;
+    top: 16px;
+    bottom: 16px;
+    width: 5px;
+    z-index: 3;
+    pointer-events: none;
+    background: repeating-linear-gradient(180deg, #5d86a5 0 3px, transparent 3px 16px);
+    box-shadow: 0 0 3px rgba(143, 214, 255, 0.45);
+  }
+  .bay .band {
+    position: absolute;
+    left: 7px;
+    top: 14px;
+    bottom: 14px;
+    width: 14px;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .bay .band::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    z-index: -1;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      rgba(143, 214, 255, 0.28) 30%,
+      rgba(143, 214, 255, 0.28) 70%,
+      transparent
+    );
+  }
+  .bay .band b {
+    font-family: "Matherin", serif;
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1;
+    color: rgba(143, 214, 255, 0.26);
+    background: #0b131d;
+    padding: 2px 0;
+  }
+  .bay .band b.lit {
+    color: var(--grn);
+    text-shadow:
+      0 0 5px rgba(182, 255, 60, 0.9),
+      0 0 12px var(--shine);
+  }
+  .bay:not(.open) .band {
+    display: none;
+  }
+  .bay.open::after {
+    top: 1px;
+  }
+  .bay .fold-h {
+    position: relative;
+    z-index: 1;
+    padding: 9px 12px 8px 8px;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--blue);
+    gap: 0;
+  }
+  .bay .fold-h .cut {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    order: 0;
+  }
+  .bay .fold-h::before {
+    order: 1;
+  }
+  .bay .fold-h::after {
+    order: 2;
+  }
+  .bay .fold-h .cut + * {
+    display: none;
+  }
+  .bay .fold-h::before {
+    content: "";
+    flex: 1;
+    height: 2px;
+    margin: 0 10px;
+    background: linear-gradient(90deg, rgba(143, 214, 255, 0.85), rgba(143, 214, 255, 0.1));
+  }
+  .bay.open .fold-h::before {
+    background: linear-gradient(
+      90deg,
+      rgba(182, 255, 60, 0.8),
+      rgba(143, 214, 255, 0.5) 30%,
+      rgba(143, 214, 255, 0.08)
+    );
+  }
+  .bay .fold-h::after {
+    flex: none;
+    margin-left: 0;
+  }
+  .cutsvg {
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 0 3px rgba(143, 214, 255, 0.65));
+  }
+  .cut-t {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  /* the well: a black screen set into the plate */
+  .well {
+    position: relative;
+    z-index: 1;
+    margin: 0 9px 10px 0;
+    padding: 8px 9px 11px;
+    background: #01030a;
+    border: 1px solid rgba(143, 214, 255, 0.3);
+    clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+    box-shadow:
+      inset 0 0 0 1px #000,
+      inset 0 6px 18px rgba(0, 0, 0, 0.9),
+      inset 0 -2px 8px rgba(143, 214, 255, 0.05);
+  }
+  .well::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px);
+  }
+  .well > * {
+    position: relative;
+    z-index: 1;
+  }
+  .prm {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    color: var(--grn);
+    margin: 0 0 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 0 4px rgba(182, 255, 60, 0.45);
+  }
+  .prm b {
+    color: var(--blue);
+    font-weight: 400;
+  }
+  .cur {
+    display: inline-block;
+    width: 6px;
+    height: 11px;
+    margin-left: 4px;
+    vertical-align: -2px;
+    background: var(--grn);
+    box-shadow: 0 0 5px var(--grn);
+  }
+  .sec {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 6px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--dim);
+    font-weight: 700;
+  }
+  .sec::after {
+    content: "";
+    flex: 1;
+    order: 2;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(143, 214, 255, 0.35), transparent);
+  }
+  .sec .mth {
+    font-family: "Matherin", serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: rgba(143, 214, 255, 0.5);
+    order: 1;
+  }
+  .sec .qm {
+    order: 3;
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  .well .sl {
+    margin: 7px 0;
+  }
+  .well .sl .st {
+    margin-bottom: 3px;
+  }
+  .well .sl .st span {
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .well .sv,
+  .sheet .sv {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 0;
+  }
+  .own {
+    font-style: normal;
+    font-size: 10px;
+    color: var(--blue);
+    opacity: 0.85;
+  }
+  .own.you {
+    color: var(--dim);
+  }
+  .well .btn,
+  .well .mini,
+  .sheet .btn,
+  .sheet .mini,
+  .sheet .big,
+  .sheet .pfb,
+  .sheet .ins,
+  .sheet .slot,
+  .sheet textarea,
+  .sheet .xp {
+    border-radius: 4px;
+  }
+  .well .btn::before,
+  .sheet .btn::before,
+  .sheet .big::before {
+    border-radius: 3px;
+  }
+  .well .touch {
+    border: none;
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+  }
+  .well .note,
+  .well p {
+    font-size: 12px;
+  }
+  /* faders: a filament in a black rail, a diamond head. --p is the lit part */
+  input[type="range"] {
+    height: 32px;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 10px;
+    border-radius: 0;
+    border: 1px solid rgba(143, 214, 255, 0.24);
+    clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+    background:
+      linear-gradient(90deg, var(--grn) 0, var(--grn) var(--p, 0%), transparent var(--p, 0%)) 0 50%/100% 2px no-repeat,
+      linear-gradient(
+          90deg,
+          rgba(182, 255, 60, 0.35) 0,
+          rgba(182, 255, 60, 0.35) var(--p, 0%),
+          transparent var(--p, 0%)
+        )
+        0 50%/100% 6px no-repeat,
+      repeating-linear-gradient(90deg, transparent 0 24.5%, rgba(143, 214, 255, 0.22) 24.5% 25%) 0 0/100% 100%,
+      #000;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.95);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 0;
+    margin-top: -5px;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: radial-gradient(circle at 45% 40%, #f2ffc2 0%, var(--grn) 42%, #5aa61f 78%, #2f5f10 100%);
+    box-shadow: none;
+  }
+  /* touches are switches with an LED */
+  .chips.sw .btn {
+    flex: 1 1 30%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 7px;
+    padding: 9px 8px;
+    min-height: 38px;
+    border-radius: 0;
+    font-size: 11.5px;
+    text-transform: lowercase;
+    letter-spacing: 0.02em;
+    clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+    box-shadow:
+      inset 0 1px 0 rgba(143, 214, 255, 0.14),
+      inset 0 -3px 5px rgba(0, 0, 0, 0.55);
+  }
+  .chips.sw .btn::before,
+  .chips.sw .btn::after {
+    display: none;
+  }
+  .chips.sw .btn.on {
+    box-shadow:
+      inset 0 1px 0 rgba(200, 255, 140, 0.22),
+      inset 0 -3px 5px rgba(0, 0, 0, 0.45),
+      inset 0 0 14px rgba(182, 255, 60, 0.12);
+  }
+  .chips.sw .btn:active,
+  .chips.sw .btn.on:active {
+    transform: none;
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.85);
+  }
+  .led {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: #1c2a36;
+    box-shadow:
+      inset 0 1px 1px rgba(0, 0, 0, 0.8),
+      0 0 0 1px rgba(143, 214, 255, 0.22);
+  }
+  .btn.on .led,
+  .slot.stamp .led {
+    background: var(--grn);
+    box-shadow:
+      0 0 5px rgba(182, 255, 60, 0.9),
+      0 0 11px var(--shine);
+  }
+  /* the stamp stack */
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .stack .slot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0 5px 0 8px;
+    min-height: 32px;
+    border-radius: 0;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--grn);
+    background: linear-gradient(180deg, #1b3324, #0f2216 55%, #0a1810);
+    border: 1px solid rgba(182, 255, 60, 0.42);
+    clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+    box-shadow:
+      inset 0 1px 0 rgba(200, 255, 140, 0.18),
+      inset 0 -3px 5px rgba(0, 0, 0, 0.5);
+  }
+  .stack .slot .n {
+    font-size: 9px;
+    color: var(--blue);
+    opacity: 0.85;
+    font-weight: 400;
+  }
+  .stack .slot .x {
+    border: 0;
+    background: none;
+    color: var(--dim);
+    font-size: 16px;
+    line-height: 1;
+    padding: 4px 6px;
+    margin-left: 1px;
+    min-height: 0;
+  }
+  .stack .slot.empty {
+    background: transparent;
+    border: 1px dashed rgba(143, 214, 255, 0.38);
+    color: var(--dim);
+    text-transform: none;
+    letter-spacing: 0.02em;
+    padding: 0 12px;
+    box-shadow: none;
+  }
+  .stack .slot.empty.on {
+    color: var(--blue);
+    border-style: solid;
+  }
+  .pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 6px 0 6px;
+    padding-top: 7px;
+    border-top: 1px dashed rgba(143, 214, 255, 0.18);
+  }
+  .pchip {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #9db9cc;
+    padding: 8px 9px;
+    min-height: 34px;
+    border: 1px solid rgba(143, 214, 255, 0.22);
+    background: #071019;
+    border-radius: 0;
+    clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+  }
+  .pchip.clear {
+    color: var(--rec);
+    border-color: rgba(255, 61, 102, 0.4);
+  }
+  /* glass: a pane you look through at the rails behind it. it refracts the traces */
+  .glass,
+  .well .vib {
+    position: relative;
+    margin-top: 5px;
+    padding: 6px 9px 3px;
+    clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+    background: linear-gradient(
+      160deg,
+      rgba(143, 214, 255, 0.085),
+      rgba(143, 214, 255, 0.025) 45%,
+      rgba(182, 255, 60, 0.035)
+    );
+    border: 1px solid rgba(143, 214, 255, 0.3);
+    box-shadow:
+      inset 1px 1px 0 rgba(255, 255, 255, 0.13),
+      inset -1px -1px 0 rgba(0, 0, 0, 0.6);
+  }
+  .glass::before,
+  .well .vib::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(143, 214, 255, 0.09) 22px 23px);
+    transform: skewX(-6deg) translateX(3px);
+  }
+  .glass::after,
+  .well .vib::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55) 30%, transparent 70%);
+  }
+  .glass > *,
+  .well .vib > * {
+    position: relative;
+    z-index: 1;
+  }
+  /* sheets are bays too */
+  .sheet {
+    border-radius: 0;
+    border-color: rgba(143, 214, 255, 0.45);
+    padding: 14px 12px calc(18px + var(--sB)) 12px;
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%, 0 14px);
+  }
+  #sheetIn {
+    position: relative;
+    padding-left: 22px;
+    min-height: 120px;
+  }
+  #sheetIn .pins {
+    position: absolute;
+    left: 0;
+    top: 14px;
+    bottom: 14px;
+    width: 5px;
+    z-index: 3;
+    pointer-events: none;
+    background: repeating-linear-gradient(180deg, #5d86a5 0 3px, transparent 3px 16px);
+    box-shadow: 0 0 3px rgba(143, 214, 255, 0.45);
+  }
+  #sheetIn .band {
+    position: absolute;
+    left: 7px;
+    top: 8px;
+    bottom: 8px;
+    width: 14px;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #sheetIn .band::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    z-index: -1;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      rgba(143, 214, 255, 0.28) 30%,
+      rgba(143, 214, 255, 0.28) 70%,
+      transparent
+    );
+  }
+  #sheetIn .band b {
+    font-family: "Matherin", serif;
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1;
+    color: rgba(143, 214, 255, 0.26);
+    background: #080e17;
+    padding: 2px 0;
+  }
+  #sheetIn .band b.lit {
+    color: var(--grn);
+    text-shadow:
+      0 0 5px rgba(182, 255, 60, 0.9),
+      0 0 12px var(--shine);
+  }
+  .sheet-w {
+    position: relative;
+    z-index: 1;
+  }
+  .sheet h2.cut {
+    display: flex;
+    align-items: center;
+    margin: 0 0 5px;
+    color: var(--blue);
+    text-shadow: none;
+  }
+  .sheet .prm {
+    margin-bottom: 12px;
+  }
+  .sheet .lbl.mh {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.26em;
+  }
+  .sheet textarea {
+    border-radius: 0;
+    clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cur {
+    box-shadow: none;
+  }
+}
+/* ---- α1.3: the PC bays go deeper. bigger chamfers, a second machined rim inside the
+   face, a larger band, more relief in the well, the fold titles a size up. ---- */
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+  .bay {
+    padding-left: 30px;
+    margin: 0 0 12px;
+    clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+  }
+  .bay .face {
+    inset: 2px;
+    clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+    background: linear-gradient(180deg, #16233a 0%, #0d1622 26%, #080e17 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(143, 214, 255, 0.16),
+      inset 0 -14px 26px rgba(0, 0, 0, 0.6),
+      inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  }
+  .bay .face::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    pointer-events: none;
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    border: 1px solid rgba(143, 214, 255, 0.11);
+    border-bottom-color: rgba(0, 0, 0, 0.5);
+    border-right-color: rgba(0, 0, 0, 0.35);
+  }
+  .bay .pins {
+    width: 7px;
+    top: 22px;
+    bottom: 22px;
+    background: repeating-linear-gradient(180deg, #6b95b5 0 4px, transparent 4px 20px);
+  }
+  .bay .band {
+    left: 11px;
+    width: 16px;
+    top: 20px;
+    bottom: 20px;
+  }
+  .bay .band b {
+    font-size: 18px;
+  }
+  .bay .fold-h {
+    padding: 12px 16px 10px 10px;
+  }
+  .bay .fold-h .cutsvg {
+    height: 14px;
+    width: auto;
+  }
+  .well {
+    margin: 0 12px 14px 0;
+    padding: 10px 12px 14px;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    box-shadow:
+      inset 0 0 0 1px #000,
+      inset 0 10px 26px rgba(0, 0, 0, 0.95),
+      inset 0 -3px 10px rgba(143, 214, 255, 0.06),
+      0 0 0 1px rgba(143, 214, 255, 0.06);
+  }
+  .prm {
+    font-size: 11.5px;
+  }
+  .sheet {
+    clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%, 0 20px);
+    padding-left: 14px;
+  }
+  #sheetIn {
+    padding-left: 28px;
+  }
+  #sheetIn .pins {
+    width: 7px;
+  }
+  #sheetIn .band {
+    left: 10px;
+    width: 16px;
+  }
+  #sheetIn .band b {
+    font-size: 18px;
+  }
+  .sheet h2.cut .cutsvg {
+    height: 16px;
+    width: auto;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 12px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -5px;
+  }
+}
+
+/* this file's own sign: index.html looks for it to know the file arrived, and from which version */
+:root {
+  --in-bays: "1.3.1c";
+}

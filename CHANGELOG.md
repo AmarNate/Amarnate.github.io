@@ -2,6 +2,29 @@
 
 Carried from memory on 5 Dec 2026 (the builds before this file existed). Newest first. Track code versions in brackets.
 
+## α1.3.1c · 1 Jan 2027 [SCR11]
+Asked: "do we do Scribe finally, like full on?" Step 2 of NEXT.md, the split, first and alone.
+
+**What the test before touching showed:** phone 131 of 131, PC 135 of 135, work kept 59 of 60, fingers and sound 10 of 13 (the four fails were known and wait for their steps).
+
+**What was done**
+- The one file of 15,142 lines is now a page, 34 code files and 11 style files, each holding one thing and saying what in its first lines. The files are in `js/` and `css/`; `index.html` lists them in their order.
+- **The code files do nothing while they load.** What used to run on the way down the single file (buttons, listeners, the first look at the shelf) is now in 32 starters, and `js/start.js` calls them in one go, in the same order. Why: between two files the browser can let a tap, a closing page or another tab through, and that would have met half a Scribe.
+- **A file that is missing, broken or from another version stops everything** before it starts. Every file says its own version and all 45 have to match the page. The page says so, and its button fetches every file fresh. Nothing that was made can be touched in that state.
+- Taken out: the reader for typed notes that nothing used (`parseLine` and its three helpers) and `slideLayer`, unused too. The shorthand's signs stay in the db. The long note of versions moved from the code to `tools/history.md`, word for word.
+
+**How it was proven the same**
+- The code, as the browser reads it: 481 pieces identical, the 98 statements that run on opening identical and in the same order, every style rule identical and in the same order. The first cut had lost three pieces; this check caught it.
+- Pictures: every screen at five sizes. An exact match on all but two, and those two differ by no more than the old build differs from itself on two openings.
+- Sound: the sketch -109.3 dB apart (the old build against itself -110.1), the song -115.6 (-114.2), the track code the same letter for letter.
+- Every check of the build before, with the same result on every line.
+
+**New checks:** `tools/check_files.py` (each of the 45 files missing and from another version; cut, dropped, hanging, late; starting that breaks halfway; an add-on's stylesheet; opened from the disk). `tools/set_version.py` moves the version in all files at once. The linters read all files, the watcher in the page included.
+
+**A cold reviewer** found ten things, none in the order or the code: most in the watcher (a mix of versions went unnoticed, starting could break halfway without a word, an add-on could have stopped the app) and in the new check. All fixed, each with its own line where a test here can show it.
+
+**Needs his hands:** the iPhone, in Chrome and from the home screen: that it opens and his sketches are there.
+
 ## α1.3.1b · 23 Dec 2026 [SCR11]
 Asked: "we can't allow it like dis", after the health check of α1.3.1a. Everything marked "First" there, and no sketch may sound different.
 

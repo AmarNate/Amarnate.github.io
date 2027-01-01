@@ -222,3 +222,8 @@ Run: `python3 tools/get_sounds.py` once, then `check_functions.py phone`, `check
 - The keyboard on the phone shows whole keys, names included
 - What plays is on time: starts of 60 notes against where they belong
 - The meter, the picture and the page keep going through a long play with nothing piling up
+
+## The files (`check_files.py`)
+
+Each file missing or from another version, cut short, dropped, hanging or late; starting that breaks halfway; an add-on's own
+stylesheet; opened from the disk. Takes about seven minutes.

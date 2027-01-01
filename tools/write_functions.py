@@ -7,4 +7,5 @@ o="# The Scribe · the function list\n\nOne line per control: what is pressed an
 o+="Run: `python3 tools/get_sounds.py` once, then `check_functions.py phone`, `check_functions.py pc`, `check_kept_work.py`, `check_hands.py`,\n`check_screens.py`, one after the other, never side by side.\n\n| What is used | Where | Needs his hands |\n| --- | --- | --- |\n"
 for n,cov,only,view,sel,f,hands in c.LINES: o+=f"| {n.replace('|','/')} | {'PC' if only=='pc' else 'phone' if only=='phone' else 'both'} | {hands or ''} |\n"
 o+="\n## Your work kept (`check_kept_work.py`)\n\n"+"".join(f"- {n}\n" for n,f in k.LINES)+"\n## Under fingers, and what is heard after (`check_hands.py`)\n\n"+"".join(f"- {n}\n" for n,f in h.LINES)
+o+="\n## The files (`check_files.py`)\n\nEach file missing or from another version, cut short, dropped, hanging or late; starting that breaks halfway; an add-on's own\nstylesheet; opened from the disk. Takes about seven minutes.\n"
 open(HERE / 'functions.md', 'w').write(o.replace("Your work kept","His work kept"))

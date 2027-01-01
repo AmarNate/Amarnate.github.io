@@ -1,0 +1,221 @@
+/* The Scribe · phone.css: the phone turned sideways, and the phone's own sizes */
+/* ---- PHONE LANDSCAPE -------------------------------------------------------
+   Turned sideways, the point is width: the scope and the layers get the room.
+   Left: the note readout, the layers. Right: the control panel (scope, shape,
+   notes), full height. Keyboard and dock span the bottom. Needs BOTH a short
+   screen and landscape, so tablets and desktops keep their own rules. */
+/* iPhone 16 Pro portrait: 402 × 874, safe 62 / 34. Safari chrome on top of that.
+   Head + layer strip + keyboard + dock are capped so the tools pane keeps a
+   real scrolling slice under a short rail. */
+@media (orientation: portrait) and (max-width: 430px) {
+  :root {
+    --scopeH: 52px;
+  }
+  #head {
+    padding: 6px 8px;
+  }
+  #nBig {
+    font-size: 26px;
+    min-width: 56px;
+  }
+  .freq-meter {
+    max-width: 200px;
+  }
+  #zLay #bLay {
+    padding: 0 8px 6px;
+  }
+  #strip .lay {
+    width: 108px;
+  }
+  #zKb .zhead {
+    padding: 5px 8px;
+  }
+  body.tool-view #zKb .zbody {
+    max-height: 108px;
+    overflow: hidden;
+    padding: 0 8px 6px;
+  }
+  body.tool-view #kb {
+    max-height: 96px;
+  }
+  /* α1.3.1b: a take gets the keys at their full height */
+  body.tool-view.kb-tall #zKb .zbody {
+    max-height: 162px;
+  }
+  body.tool-view.kb-tall #kb {
+    max-height: 150px;
+  }
+  #dock {
+    padding: 5px;
+  }
+  .seg button {
+    min-height: 42px;
+  }
+  #panel .sticky-scope {
+    max-height: none;
+  }
+  body.song-view #zKb {
+    display: none;
+  } /* arranging, not playing: the timeline gets the room */
+  body.song-view #panel {
+    min-height: 200px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 959px) {
+  :root {
+    --scopeH: 64px;
+  }
+  /* phone on its side: layers + the panel (song / layer edit) own the width.
+     keyboard and the note readout shrink. dock stays reachable at the bottom. */
+  body {
+    display: grid;
+    grid-template-columns: minmax(132px, 0.38fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    gap: 5px;
+    column-gap: 7px;
+    padding: calc(2px + var(--sT) + var(--chromeT)) calc(6px + env(safe-area-inset-right, 0px))
+      calc(6px + var(--sB) + var(--chromeB)) calc(6px + env(safe-area-inset-left, 0px));
+  }
+  #head {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 4px 8px;
+    gap: 5px;
+  }
+  #nBig {
+    font-size: 18px;
+    min-width: 44px;
+  }
+  #nHz {
+    display: none;
+  }
+  #nSub {
+    display: none;
+  }
+  .freq-meter {
+    display: none;
+  }
+  #head .ico {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+  }
+  #zLay {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #zLay #bLay {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 7px 7px;
+  }
+  #strip {
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-snap-type: y proximity;
+    max-height: 100%;
+  }
+  #strip .lay {
+    width: 100%;
+  }
+  #strip .addlay {
+    width: 100%;
+    padding: 8px 0;
+  }
+  #panel {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    min-height: 0;
+  }
+  #panel .sticky-scope {
+    max-height: none;
+  }
+  #panel .panel-rest {
+    min-height: 0;
+  }
+  .scope {
+    height: var(--scopeH);
+  }
+  body.song-view .sticky-scope {
+    display: none;
+  }
+  #zKb {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  body.song-view #zKb {
+    display: none;
+  }
+  #zKb .zhead {
+    padding: 4px 8px;
+  }
+  #zKb .zbody {
+    padding: 0 8px 6px;
+  }
+  #dock {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    padding: 4px 6px;
+  }
+  .seg button {
+    min-height: 36px;
+    font-size: 11px;
+  }
+  .tbtn {
+    min-height: 36px;
+    width: 50px;
+  }
+  .toast {
+    bottom: calc(72px + var(--sB) + var(--chromeB));
+  }
+}
+/* iPhone 16 Pro on its side: 874 × 402 after rotation, island + home on the
+   left/right (62px), home bar 21px. Height is the scarce thing. */
+@media (orientation: landscape) and (max-height: 430px) {
+  :root {
+    --scopeH: 60px;
+  }
+  #head {
+    padding: 3px 6px;
+  }
+  #head .ico {
+    width: 30px;
+    height: 30px;
+  }
+  #zLay .zhead {
+    padding: 4px 6px;
+  }
+  #strip .lay {
+    padding: 5px 30px 5px 6px;
+  }
+  #panel .sticky-scope {
+    max-height: none;
+    padding: 3px 6px 2px;
+  }
+  #panel .rail-bar .btn {
+    min-height: 26px;
+  }
+  #zKb .zbody {
+    padding: 0 6px 4px;
+  }
+  body.tool-view #zKb .zbody {
+    max-height: 72px;
+    overflow: hidden;
+  }
+  .tbtn {
+    width: 44px;
+    min-height: 32px;
+  }
+  .seg button {
+    min-height: 32px;
+  }
+}
+
+/* this file's own sign: index.html looks for it to know the file arrived, and from which version */
+:root {
+  --in-phone: "1.3.1c";
+}

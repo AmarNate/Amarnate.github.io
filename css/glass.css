@@ -1,0 +1,536 @@
+/* The Scribe · glass.css: the glass, console type, lamps, drawn icons, his mark, the lit key */
+/* ======================================================================
+   α1.3.1 · THE GLASS, AND WHAT IS MACHINED INTO IT
+   The look Ay-Vee Utopia α1.3.1 wears, carried over. Every stylesheet before this one is the
+   Scribe as it was; the rules below sit on top of it. What changes:
+     - the five panes (header, layers, work panel, keyboard, dock) are smoked glass over the field
+     - labels and numbers wear console type
+     - a layer's tick is a lamp
+     - the icons are drawn, not font characters
+     - his mark: the runic th in a chip seat, a trace into the name, the idle spark
+   What does not change: the bays, their faders and switches (they were built for the Scribe in α1.2),
+   the sheets (solid plates, read over a darkened field), every instrument colour.
+   ====================================================================== */
+:root {
+  /* softer ink for what is read, not pressed; the type every readout and label wears;
+     the sunk look of a well; the lit rim of a lamp */
+  --soft: #9fb4c8;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+  --rim: rgba(143, 214, 255, 0.22);
+  --pit: #020409;
+  --sunk: inset 0 3px 9px rgba(0, 0, 0, 0.95), inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(143, 214, 255, 0.1);
+  --led: radial-gradient(circle at 40% 35%, #f1ffd0 0%, #b6ff3c 45%, #6aa814 100%);
+  --led-glow: 0 0 4px rgba(182, 255, 60, 0.95), 0 0 11px rgba(143, 214, 255, 0.7);
+  --led-off: inset 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(143, 214, 255, 0.22);
+  /* the grain of the glass: fine noise, drawn once by the browser and tiled */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .84 0 0 0 0 1 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* how wide the rim of a pane is, and which side of a pane is lit. The Scribe's light is the cool
+     pocket at the top left of the field, so every pane catches it on its top and left edge. */
+  --rimW: 9px;
+  --lx: 1.5px;
+  --ly: 1.5px;
+}
+
+/* ---- the hidden drawings: the ink block and the lamp ---- */
+#ink,
+.defs {
+  position: absolute;
+}
+
+/* ----------------------------------------------------------------------
+   THE GLASS
+   A pane is its own body (it dims the field and carries the grain) and a rim, the last few pixels,
+   where the field brightens and, in Chrome on a computer, bends. The rim is the pane's ::after and
+   sits under the pane's content. The pane itself never gets a backdrop-filter: its rim would then
+   see only the pane, not the field.
+   ---------------------------------------------------------------------- */
+.card {
+  z-index: 0;
+  border: 0;
+  border-radius: 6px 16px 6px 16px;
+  background:
+    var(--grain), radial-gradient(200px 80px at 0 0, rgba(143, 214, 255, 0.11), transparent 72%),
+    linear-gradient(160deg, rgba(13, 24, 40, 0.52) 0%, rgba(6, 11, 19, 0.62) 55%, rgba(3, 6, 11, 0.72) 100%);
+  box-shadow:
+    inset 0 0 16px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 36px rgba(0, 0, 0, 0.62),
+    0 2px 0 rgba(2, 5, 10, 0.9);
+}
+.card::after,
+.card:not(#panel)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  padding: var(--rimW);
+  background: linear-gradient(
+    135deg,
+    rgba(74, 140, 255, 0.15),
+    rgba(155, 92, 255, 0.1) 40%,
+    rgba(214, 122, 200, 0.08) 70%,
+    rgba(255, 214, 74, 0.1)
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(143, 214, 255, 0.32),
+    inset var(--lx) var(--ly) 0 0 rgba(223, 243, 255, 0.78);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  -webkit-backdrop-filter: blur(1px) brightness(1.45) saturate(1.8);
+  backdrop-filter: blur(1px) brightness(1.45) saturate(1.8);
+}
+/* the bend. the script puts .bend on the body only where it can be drawn (Chrome on a computer) */
+body.bend .card::after {
+  backdrop-filter: url(#bend) brightness(1.45) saturate(1.8);
+}
+
+/* the guard's one notch. Measured: the rim's backdrop-filter owns the frame on a machine that draws without
+   a graphics card (playing, PC window: 11 frames a second with it, 50 without; α1.3 gave 41). So when frames
+   run short while the Scribe plays, the script puts .glass-flat on the body: the rim stops reading the field
+   and wears a tint of its own, matched to what the lit rim measured (the same red, 10 more green, 23 more
+   blue). On a machine with frames to spare nothing changes. */
+body.glass-flat .card::after {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background:
+    linear-gradient(rgba(33, 116, 228, 0.15), rgba(33, 116, 228, 0.15)),
+    linear-gradient(
+      135deg,
+      rgba(74, 140, 255, 0.15),
+      rgba(155, 92, 255, 0.1) 40%,
+      rgba(214, 122, 200, 0.08) 70%,
+      rgba(255, 214, 74, 0.1)
+    );
+}
+
+/* ----------------------------------------------------------------------
+   CONSOLE TYPE
+   labels speak the way his signature does: console type, spaced capitals, in the structure colour.
+   numbers that are read (Hz, tempo, a slider's value, a card's note count) wear the same type.
+   ---------------------------------------------------------------------- */
+.lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--blue);
+  font-weight: 700;
+}
+#nHz,
+#nSub,
+.ico.t b,
+.ico.t small,
+.sl .sv,
+.lay .lm,
+.lay .lt,
+.scope-x span,
+.scope-ylab {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+#nSub {
+  color: var(--soft);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+.lay .lm {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+/* ----------------------------------------------------------------------
+   THE STYLES THAT WERE WRITTEN INTO THE MARKUP
+   moved here, by name
+   ---------------------------------------------------------------------- */
+#readout {
+  flex: 1;
+  min-width: 0;
+}
+#freqMeter {
+  color: var(--gold);
+}
+#bSound {
+  flex: 0 0 108px;
+}
+#bDn,
+#bUp {
+  flex: 0 0 46px;
+}
+
+/* ----------------------------------------------------------------------
+   LAMPS, NOT TICKS
+   a layer that plays with play wears a lit lamp; one that does not, a dark socket
+   ---------------------------------------------------------------------- */
+.lay-pick {
+  width: 15px;
+  height: 15px;
+  margin: 0 5px 0 -2px;
+  vertical-align: -3px;
+  border: 0;
+  border-radius: 50%;
+  /* the socket and, when lit, the lamp with its shine are drawn inside the box: a layer's name line
+     cuts off anything that reaches outside it, so a glow thrown outward came out as a square */
+  background: radial-gradient(
+    circle closest-side,
+    var(--pit) 0 50%,
+    rgba(143, 214, 255, 0.34) 53% 62%,
+    transparent 66%
+  );
+  box-shadow: none;
+  font-size: 0;
+}
+.lay-pick.on {
+  /* a defined core, then the shine: green close in, baby blue further out */
+  background: radial-gradient(
+    circle closest-side,
+    #f1ffd0 0,
+    #b6ff3c 26%,
+    #7cc01c 50%,
+    rgba(182, 255, 60, 0.6) 56%,
+    rgba(143, 214, 255, 0.34) 74%,
+    rgba(143, 214, 255, 0) 100%
+  );
+  box-shadow: none;
+}
+
+/* ----------------------------------------------------------------------
+   THE DRAWN ICONS
+   each at the size it was drawn for; they take the colour of the button they sit in
+   ---------------------------------------------------------------------- */
+svg[class*="ic-"] {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  vertical-align: -1px;
+}
+svg.ic-play,
+svg.ic-stop,
+svg.ic-rec {
+  width: 11px;
+  height: 12px;
+}
+svg.ic-more {
+  width: 16px;
+  height: 14px;
+}
+svg.ic-find {
+  width: 16px;
+  height: 16px;
+}
+svg.ic-mail {
+  width: 18px;
+  height: 14px;
+}
+svg.ic-undo {
+  width: 17px;
+  height: 13px;
+}
+svg.ic-back {
+  width: 14px;
+  height: 10px;
+}
+svg.ic-repeat {
+  width: 13px;
+  height: 13px;
+}
+/* the big play and record tiles of the dock carry bigger icons */
+.tbtn svg.ic-play,
+.tbtn svg.ic-rec,
+.tbtn svg.ic-stop {
+  width: 17px;
+  height: 18px;
+}
+.tbtn svg.ic-undo {
+  width: 19px;
+  height: 14px;
+}
+
+/* ----------------------------------------------------------------------
+   HIS MARK
+   the runic th seated like a chip, its legs down the left side, a trace running from it into the
+   name, the version under the name. only his mark wears the prism colours.
+   ---------------------------------------------------------------------- */
+.mark {
+  position: relative;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+}
+.mark .seat {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: var(--pit);
+  border: 1px solid rgba(143, 214, 255, 0.25);
+  border-radius: 4px 9px 4px 9px;
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.95),
+    inset 0 0 10px rgba(155, 92, 255, 0.16),
+    0 1px 0 rgba(143, 214, 255, 0.12);
+}
+.mark .seat::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 7px;
+  bottom: 7px;
+  width: 4px;
+  background: repeating-linear-gradient(180deg, #7f8fb0 0 2px, transparent 2px 6px);
+}
+.mark .rune {
+  width: 24px;
+  height: 30px;
+}
+.mark .lead {
+  flex: none;
+  width: 26px;
+  height: 16px;
+  margin: 0 3px 0 1px;
+}
+.mark .name {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.mark .n1 {
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--blue);
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+}
+.mark .n1 b {
+  font-size: inherit;
+  letter-spacing: inherit;
+  color: var(--grn);
+  text-shadow: 0 0 8px rgba(182, 255, 60, 0.55);
+}
+.mark .n2 {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--soft);
+  line-height: 1;
+  white-space: nowrap;
+}
+/* the mark as it sits at the top of the Menu */
+.mark.in-sheet {
+  display: flex;
+  margin: 2px 0 12px 6px;
+}
+/* the idle spark: every eleven seconds a short streak of lamp light runs along the mark's lit top edge.
+   it moves by transform only, so nothing is laid out or repainted around it while it runs */
+.mark .spark {
+  position: absolute;
+  top: -5px;
+  left: 44px;
+  right: 14px;
+  height: 10px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mark .spark::before {
+  content: "";
+  position: absolute;
+  inset: 4px 0;
+  background: linear-gradient(90deg, rgba(182, 255, 60, 0), #b6ff3c 70%, #f1ffd0) no-repeat 100% 0 / 22px 2px;
+  filter: drop-shadow(0 0 3px rgba(182, 255, 60, 0.9));
+  transform: translateX(calc(-100% + 22px));
+  opacity: 0;
+  animation: sparkRun 11s linear infinite;
+}
+@keyframes sparkRun {
+  0% {
+    transform: translateX(calc(-100% + 22px));
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  13% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  17%,
+  100% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+}
+/* for anyone who asked their device for less motion: no spark */
+@media (prefers-reduced-motion: reduce) {
+  .mark .spark::before {
+    animation: none;
+  }
+}
+
+/* ----------------------------------------------------------------------
+   SCROLL BARS
+   Seen in his own Chrome on Windows, 4 Oct 2026: the browser drew its scroll bars in white, on the sheets,
+   the layers rail and the work panel. A dark rail and a thumb in the edge colour instead.
+   ---------------------------------------------------------------------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #24506e var(--bg);
+}
+
+/* ----------------------------------------------------------------------
+   THE LAMP (his pick C, 4 Oct 2026)
+   No object sits on a held key any more. The mass is the key: the light is bound behind the key's own
+   face, strongest near the top where the gem used to sit, and the key's edge keeps a seam of glow.
+   A held pad was already lit from its face. On the playhead the line itself is the light.
+   The gem's drawing (#mdiv) and the script's lampOn stay (index.html, js/keys.js), unseen, so A can come back.
+   ---------------------------------------------------------------------- */
+.lamp {
+  display: none;
+}
+.wk.hit {
+  background:
+    radial-gradient(
+      60% 34% at 50% 16%,
+      rgba(214, 255, 140, 0.95) 0,
+      rgba(182, 255, 60, 0.75) 30%,
+      rgba(182, 255, 60, 0) 100%
+    ),
+    linear-gradient(var(--hi), #dbe7f0);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(143, 214, 255, 0.75),
+    inset 0 0 14px rgba(182, 255, 60, 0.55),
+    0 0 22px var(--hi);
+}
+.bk.hit {
+  background:
+    radial-gradient(
+      70% 34% at 50% 18%,
+      rgba(214, 255, 140, 0.9) 0,
+      rgba(182, 255, 60, 0.6) 34%,
+      rgba(182, 255, 60, 0) 100%
+    ),
+    linear-gradient(#22344a, #0c1420);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(143, 214, 255, 0.75),
+    inset 0 0 10px rgba(182, 255, 60, 0.5),
+    0 0 16px rgba(182, 255, 60, 0.55);
+  /* the held black key stays dark now, so its name is written in light ink (it was black on the lit key) */
+  color: var(--ink);
+}
+.scope-play,
+.tl-play {
+  box-shadow:
+    0 0 6px rgba(182, 255, 60, 0.95),
+    0 0 14px rgba(143, 214, 255, 0.6);
+}
+
+/* ----------------------------------------------------------------------
+   THE COMPUTER
+   ---------------------------------------------------------------------- */
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+  .mark {
+    flex-direction: row;
+    justify-content: flex-start;
+    min-width: 0;
+    padding: 8px 16px 8px 16px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  /* the header is tall here, so the mark is drawn a size up, and its spark runs along the pane's own top edge */
+  .mark .seat {
+    width: 46px;
+    height: 46px;
+  }
+  .mark .seat::before {
+    left: -6px;
+    top: 9px;
+    bottom: 9px;
+  }
+  .mark .rune {
+    width: 32px;
+    height: 40px;
+  }
+  .mark .lead {
+    width: 32px;
+    height: 20px;
+  }
+  .mark .n1 {
+    font-size: 16px;
+  }
+  .mark .n2 {
+    font-size: 11px;
+  }
+  .mark .name {
+    gap: 5px;
+  }
+  .mark .spark {
+    top: -19px;
+    left: 70px;
+    right: 0;
+  }
+}
+
+/* ----------------------------------------------------------------------
+   THE PHONE
+   the same glass, a thinner rim, no bend
+   ---------------------------------------------------------------------- */
+@media (max-width: 959px), (max-aspect-ratio: 5/4) {
+  :root {
+    --rimW: 5px;
+  }
+  .card {
+    border-radius: 5px 13px 5px 13px;
+  }
+}
+
+/* ----------------------------------------------------------------------
+   THE PHONE, UPRIGHT: THE CRACKS MOVE CLEAR
+   in α1.3 three cracks sat over things that are read or pressed (the Hz readout, the project button,
+   the record button). each one moves along its own pane's edge to where nothing is, and stays
+   seated in that edge.
+   ---------------------------------------------------------------------- */
+@media (orientation: portrait) and (max-width: 430px) {
+  #head::before {
+    top: auto;
+    bottom: -13px;
+    left: auto;
+    right: 16px;
+    transform: scale(0.62);
+    transform-origin: 100% 50%;
+  }
+  #zLay::before {
+    top: auto;
+    bottom: -14px;
+    left: 14px;
+  }
+  #dock::before {
+    bottom: -17px;
+    right: 18px;
+    transform: scale(0.5);
+    transform-origin: 100% 50%;
+  }
+  #zKb::before {
+    top: -19px;
+    left: 14px;
+    right: auto;
+    transform: scale(0.62);
+    transform-origin: 0 50%;
+  }
+}
+
+/* this file's own sign: index.html looks for it to know the file arrived, and from which version */
+:root {
+  --in-glass: "1.3.1c";
+}

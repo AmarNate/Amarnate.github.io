@@ -4,7 +4,7 @@ import concurrent.futures as cf, re, subprocess
 from lib import ROOT, SF_DIR
 
 def sounds():
-    s = (ROOT / "index.html").read_text()
+    s = (ROOT / "js/db.js").read_text()
     for m in re.finditer(r'(\w+): Object\.freeze\(\{([^}]*?)sf: "(\w+)"([^}]*)\}', s):
         b = re.search(r'base: "([^"]+)"', m[4])
         yield (b[1] if b else "https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/") + m[3] + "-mp3.js"
