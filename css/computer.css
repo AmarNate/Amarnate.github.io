@@ -242,7 +242,7 @@
 
   .part {
     min-width: 220px;
-    flex: 0 1 calc(var(--w) * 84px);
+    flex: 0 1 calc(var(--w) * var(--per) * 1px);
   }
 
   .part.sel {
@@ -250,17 +250,17 @@
   }
 
   .part-h {
-    grid-template-rows: auto 110px;
+    grid-template-rows: auto clamp(130px, 24vh, 230px);
   }
 
   .weave {
-    height: 110px;
+    height: clamp(130px, 24vh, 230px);
   }
 
   .knot {
     display: grid;
     width: 92px;
-    min-height: 160px;
+    min-height: calc(clamp(130px, 24vh, 230px) + 60px);
     flex: none;
     align-content: center;
     font-size: 13px;

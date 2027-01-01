@@ -169,6 +169,9 @@ function hearKnot(at) {
   });
   if (list.length) play(list, false, null, "moment");
 }
+/* on the computer: how wide one bar is, so a short song fills the width and every part is drawn to the same measure */
+const barWide = () =>
+  Math.round(Math.max(84, Math.min(170, (innerWidth - 60 - 92 * (arr.length - 1)) / Math.max(1, arrEnd()))));
 /* draws the Song: the parts, or the lanes when he lays them out by hand */
 function paintSong() {
   if (byHand) return paintLanes();
@@ -177,7 +180,9 @@ function paintSong() {
       ? '<div class="empty-say"><p>Record something first. Then this is where your layers turn into parts, and the parts into a song.</p></div>'
       : !arr.length
         ? '<div class="empty-say"><p>A <b>part</b> is a few layers playing together: a beginning, the bit that comes back, the end. Put one in, then the next.</p></div>'
-        : '<div class="weaves">' +
+        : '<div class="weaves" style="--per:' +
+          barWide() +
+          '">' +
           arr.map((a, i) => (i ? knotHtml(a, i) : "") + partCardHtml(a, i)).join("") +
           "</div>";
   return (

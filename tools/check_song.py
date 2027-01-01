@@ -93,6 +93,8 @@ with sync_playwright() as p:
     r = e("""async () => { layers = []; selL = null; boot(); await ctx.resume(); inst = 'ooh'; kbOpen = true; setView('layers'); kbFold(); buildKB(); await new Promise(r => setTimeout(r, 200)); const ks = [...$('kb').querySelectorAll('[data-m]')].filter(k => k.getBoundingClientRect().width > 20).slice(0, 12), w = ks.filter(k => !k.classList.contains('bk') && !k.classList.contains('black')); const c = k => { const q = k.getBoundingClientRect(); return [q.left + q.width / 2, q.bottom - 12] }; return [c(w[0]), c(w[1])] }""")
     pg.mouse.move(*r[0]); pg.mouse.down(); a = e("[...live.values()].map(v => v.midi)"); pg.mouse.move(*r[1], steps=4); c = e("[...live.values()].map(v => v.midi)"); pg.mouse.up(); d = e("live.size")
     line(len(a) == 1 and len(c) == 1 and a != c and d == 0, "keys: a finger that slides plays the next key and lets go of the last", [a, c, d])
+    r = e("""async () => { const was = playing; playing = true; const r = []; for (let i = 0; i < 4; i++) { guardJudge(10); r.push([FIELD.fine, FIELD.rests]) } guardJudge(10); guardJudge(10); const t = $('toast').textContent, d = GUARD.done; playing = was; Object.assign(FIELD, { fine: .5, rests: false }); Object.assign(GUARD, { done: false, low: 0 }); fieldSize(); return [r, t, d, /glass|crack/i.test(t)] }""")
+    line(r[0] == [[.5, False], [.25, False], [.25, False], [.25, True]] and "background holds still" in r[1] and r[2] and not r[3], "slow device: the cloth is drawn coarser, then holds still, and it says so once", r)
     er = [x for x in getattr(pg, "errors", [])]
     line(not er, "no errors on the page", er)
     print(f"\n{sum(ok)} of {len(ok)} pass"); b.close()

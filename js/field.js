@@ -10,6 +10,8 @@ const FIELD = {
   on: false,
   level: 0,
   aim: 0,
+  fine: 0.5 /* how much of the screen's own size it is drawn at */,
+  rests: false,
   tint: [0.2, 0.66, 0.66],
   want: [0.2, 0.66, 0.66],
   x: 0.5,
@@ -104,10 +106,19 @@ function fieldStart() {
 function fieldSize() {
   const { cv, gl } = FIELD;
   if (!gl) return;
-  cv.width = Math.max(2, Math.round(innerWidth * 0.5));
-  cv.height = Math.max(2, Math.round(innerHeight * 0.5));
+  cv.width = Math.max(2, Math.round(innerWidth * FIELD.fine));
+  cv.height = Math.max(2, Math.round(innerHeight * FIELD.fine));
   gl.viewport(0, 0, cv.width, cv.height);
   fieldDraw();
+}
+/* the device can't keep up (guard.js): first the cloth is drawn coarser, then it holds still. true while there was something to give */
+function fieldEases() {
+  if (!FIELD.gl || FIELD.rests) return false;
+  if (FIELD.fine > 0.3) {
+    FIELD.fine = 0.25;
+    fieldSize();
+  } else FIELD.rests = true;
+  return true;
 }
 const stillEyes = window.matchMedia("(prefers-reduced-motion: reduce)");
 /* one picture of it */
@@ -126,7 +137,7 @@ function fieldDraw() {
 function fieldTick(now) {
   FIELD.raf = requestAnimationFrame(fieldTick);
   const gap = now - FIELD.last;
-  if (gap < 32 || document.hidden) return;
+  if (gap < 32 || document.hidden || FIELD.rests) return;
   FIELD.last = now;
   const dt = Math.min(0.1, gap / 1000),
     rises = FIELD.aim > FIELD.level;
